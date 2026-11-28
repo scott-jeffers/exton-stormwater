@@ -3,7 +3,7 @@
  "models": {
   "M03": {
    "model": "Upper East Branch Brandywine & Marsh Creek",
-   "status": "In progress",
+   "status": "Built, calibrating",
    "phase": 1,
    "towns": "Honey Brook, Wallace, Upper Uwchlan",
    "notes": "Built: 60 sq mi, 279k cells. Barneston, Marsh Creek and Wharton Blvd dams now modeled as structures (embankments restored, outlets added); Struble's spillway is in the terrain. 10-yr 6-hr test with dams: outlet peak 2,508 cfs (was 3,361 before the dams), Barneston pool stays 8 ft below its spillway as in the Flood Study. To do: import storm pipes, Ida check, then NEER. Marsh Creek and Wharton outlet sizes are assumed until as-builts arrive.",
@@ -25,7 +25,7 @@
   },
   "M02": {
    "model": "East Branch Brandywine - Downingtown",
-   "status": "In progress",
+   "status": "Built, calibrating",
    "phase": 1,
    "towns": "Downingtown, Uwchlan, East Caln",
    "notes": "Built: 42 sq mi, 199k cells, inflows from M03 and Exton, 75 mi of storm pipes. Beaver Creek Dam now modeled (outlet size assumed). To do: set up in RAS Mapper, test, then Ida check against Brandywine Flood Study high-water marks. Borough flood study (GEI) and Mary Street design are under way.",
@@ -36,7 +36,7 @@
   },
   "M12": {
    "model": "Buck Run & Doe Run",
-   "status": "In progress",
+   "status": "Built, calibrating",
    "phase": 1,
    "towns": "Parkesburg, Sadsbury, Highland",
    "notes": "Built: 48.5 sq mi, 229k cells. Fixed a Parkesburg railroad-embankment diversion of 6 sq mi. To do: RAS Mapper setup and test. Brandywine Flood Study flagged Buck Run for further analysis; Buck Run at Doe Run needs an official flood stage.",
@@ -47,7 +47,7 @@
   },
   "M04": {
    "model": "West Branch Brandywine - Coatesville",
-   "status": "In progress",
+   "status": "Built, calibrating",
    "phase": 1,
    "towns": "Coatesville, Caln, Valley, Modena",
    "notes": "Built: 86 sq mi, 407k cells, inflow from M12. Hibernia Dam now modeled (outlet size assumed); Rock Run embankment is intact in the terrain. To do: RAS Mapper setup and test. Coatesville Gibbons Run FEMA design under way.",
@@ -58,7 +58,7 @@
   },
   "M05": {
    "model": "Brandywine main stem - Chadds Ford",
-   "status": "In progress",
+   "status": "Built, calibrating",
    "phase": 1,
    "towns": "West Chester (east), Pocopson, Chadds Ford",
    "notes": "Built: 34 sq mi, 163k cells, inflows from M02 and M04, ends at the Chadds Ford gauge. To do: RAS Mapper setup and test; Ida check (~49,000 cfs at Chadds Ford); run the Flood Study's Chadds Ford projects (railroad bridge, US 1, PA Dam No. 1).",

@@ -26,7 +26,7 @@ for x in m:
     if not k: un['multiloss: ' + x['communityName']] += 1; continue
     s = S[k]; s['rl'] += 1; s['srl'] += bool(x.get('nfipSrl') or x.get('fmaSrl')); s['rl_mitigated'] += bool(x.get('mitigatedIndicator'))
 print('not matched to a Chester County municipality:', un.most_common(8))
-for k in S: S[k]['top_years'] = {str(a): b for a, b in yrs[k].most_common(3)}; S[k]['paid'] = round(S[k]['paid']); S[k]['ida_paid'] = round(S[k]['ida_paid'])
+for k in S: S[k]['by_year'] = {str(a): b for a, b in sorted(yrs[k].items())}; S[k]['top_years'] = {str(a): b for a, b in yrs[k].most_common(3)}; S[k]['paid'] = round(S[k]['paid']); S[k]['ida_paid'] = round(S[k]['ida_paid'])
 g['geometry'] = g.geometry.simplify(0.0004)
 feats = []
 for r in g.itertuples():

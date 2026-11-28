@@ -3,303 +3,207 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chester County Flood Modeling</title>
-<meta name="description" content="2D flood models for Chester County watersheds, starting with the Brandywine: status, results, checks against the 2025 Brandywine Flood Study and USGS gauges, and sources.">
+<title>Brandywine Flood Atlas · Chester County</title>
+<meta name="description" content="Flood history, studies, projects and open 2D flood models for the Brandywine and Chester County: for planners, officials and residents.">
 <link rel="icon" href="../Dashboard/favicon.svg?v=1" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<style>
-:root{
-  --ink:#13243b;--muted:#5d6878;--line:#e2e6ec;--bg:#f4f6f9;--card:#fff;--acc:#0f5f8c;--acc2:#e6f0f7;
-  --ok:#2e7d32;--warn:#b45309;--bad:#b91c1c;--pend:#64748b;
-  --done:#2e7d32;--p1:#f59e0b;--p2:#2f80ed;--p3:#8e5cd9;--p4:#9aa5b1;--prog:#0ea5e9;--next:#ef6c00;
-}
-*{box-sizing:border-box}
-html,body{margin:0;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
-a{color:var(--acc)}
-/* ---------- header + nav ---------- */
-.top{background:var(--ink);color:#fff}
-.top .in{max-width:1280px;margin:0 auto;padding:14px 20px 0;display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
-.brand h1{margin:0;font-size:20px;letter-spacing:-.01em}
-.brand .sub{font-size:12.5px;opacity:.75}
-.live{margin-left:auto;font-size:13px;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:4px 12px;white-space:nowrap}
-.live:hover{background:rgba(255,255,255,.1)}
-nav.main{position:sticky;top:0;z-index:1000;background:var(--ink);border-top:1px solid rgba(255,255,255,.08)}
-nav.main .in{max-width:1280px;margin:0 auto;padding:0 12px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
-nav.main a{color:#cbd5e1;text-decoration:none;font-weight:600;font-size:14px;padding:11px 12px;border-bottom:3px solid transparent;white-space:nowrap}
-nav.main a.on{color:#fff;border-color:#7dd3fc}
-.draft{background:#fff8eb;border-bottom:1px solid #f3dfb8;color:#6b4a12;font-size:13px}
-.draft .in{max-width:1280px;margin:0 auto;padding:7px 20px}
-/* ---------- page sections ---------- */
-section.page{display:none}
-section.page.on{display:block}
-.wrap{max-width:1100px;margin:0 auto;padding:22px 20px 60px}
-h2{font-size:22px;margin:6px 0 8px;letter-spacing:-.01em}
-h3{font-size:16px;margin:24px 0 8px}
-h4{font-size:12px;margin:18px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
-.lead{font-size:17px;color:#253a55;max-width:820px}
-.muted{color:var(--muted)}.fine{font-size:12.5px;color:var(--muted)}
-.grid{display:grid;gap:14px}
-.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
-.card h3{margin:0 0 6px;font-size:16px}
-a.card{display:block;text-decoration:none;color:inherit;transition:border-color .15s,box-shadow .15s}
-a.card:hover{border-color:#9cc3dc;box-shadow:0 2px 10px rgba(15,95,140,.08)}
-a.card .go{color:var(--acc);font-weight:600;font-size:13.5px;margin-top:8px;display:inline-block}
-.kpi b{display:block;font-size:28px;letter-spacing:-.02em;line-height:1.1}
-.kpi span{font-size:13px;color:var(--muted)}
-.find{border-left:4px solid var(--acc)}
-.find .ftag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--acc)}
-.steps{list-style:none;padding:0;margin:0}
-.steps li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
-.steps li:last-child{border:0}
-.st{font-size:11px;font-weight:700;border-radius:10px;padding:2px 9px;white-space:nowrap;color:#fff;align-self:flex-start;margin-top:2px}
-.st.ok{background:var(--ok)}.st.warn{background:var(--warn)}.st.pend{background:var(--pend)}.st.run{background:var(--prog)}
-table{border-collapse:collapse;width:100%;font-size:13.5px;margin:6px 0;background:#fff}
-th{text-align:left;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line);padding:6px 8px;font-size:12px;vertical-align:bottom}
-td{border-bottom:1px solid #eef1f5;padding:6px 8px;vertical-align:top}
-td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-tr.click{cursor:pointer}tr.click:hover td{background:#f3f7fb}
-.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;background:#fff}
-.tw table{margin:0}
-.neg{color:var(--bad)}.pos{color:var(--ok)}.mid{color:var(--warn)}
-.note{background:var(--acc2);border-left:3px solid var(--acc);padding:10px 12px;font-size:13.5px;margin:12px 0;border-radius:0 8px 8px 0}
-.warnbox{background:#fff8eb;border-left:3px solid var(--warn);padding:10px 12px;font-size:13.5px;margin:12px 0;border-radius:0 8px 8px 0}
-.src{list-style:none;padding:0;margin:0}
-.src li{padding:8px 0;border-bottom:1px solid var(--line)}
-.src li:last-child{border:0}
-.src .what{font-size:13px;color:var(--muted)}
-.chip{display:inline-block;font-size:11px;font-weight:700;color:#fff;border-radius:4px;padding:1px 6px;margin-right:6px;vertical-align:1px}
-/* ---------- map + panel layouts ---------- */
-.split{display:grid;grid-template-columns:minmax(360px,420px) 1fr;height:calc(100vh - 128px);min-height:560px}
-.split .panel{overflow:auto;background:#fff;border-right:1px solid var(--line)}
-.split .mapbox{position:relative}
-.split .mapbox>div.map{position:absolute;inset:0}
-.ptabs{position:sticky;top:0;z-index:5;background:#fff;display:flex;gap:2px;border-bottom:1px solid var(--line);padding:0 10px;overflow-x:auto;scrollbar-width:none}
-.ptabs button{flex:0 0 auto;border:0;background:none;font:600 13px system-ui;color:var(--muted);padding:11px 7px;border-bottom:2px solid transparent;cursor:pointer}
-.ptabs button.on{color:var(--ink);border-color:var(--acc)}
-.pp{display:none;padding:6px 18px 40px}.pp.on{display:block}
-.pp h3:first-child{margin-top:14px}
-.pp table{font-size:12.5px}
-.ctl{position:absolute;top:10px;right:10px;z-index:500;background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.15);padding:10px 12px;font-size:13px;width:260px}
-.ctl select{width:100%;font:14px system-ui;padding:6px;margin:2px 0 6px;border:1px solid var(--line);border-radius:6px;background:#fff}
-.ctl label{display:block;margin:3px 0;cursor:pointer}
-.ctl .cov{font-size:12px;color:var(--muted);margin-bottom:6px}
-.ctl .lbtn{display:none}
-.leg i{display:inline-block;width:14px;height:10px;margin-right:4px;vertical-align:-1px}
-.mk{width:14px;height:14px;border-radius:3px;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
-.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
-.kp div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fbfcfd}
-.kp b{display:block;font-size:20px}.kp span{font-size:11.5px;color:var(--muted)}
-/* county program side list */
-.model{display:flex;gap:8px;align-items:flex-start;padding:7px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent}
-.model:hover,.model.sel{background:#f1f5ff;border-color:#d5e1ff}
-.sw{width:12px;height:12px;border-radius:3px;margin-top:4px;flex:none}
-.model .n{font-weight:600;font-size:13.5px}.model .m{font-size:12px;color:var(--muted)}
-.tag{font-size:11px;padding:1px 6px;border-radius:10px;background:#eef1f6;color:#374151;margin-left:4px;white-space:nowrap}
-#pDetail{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;display:none;background:#fbfcff;font-size:13.5px}
-#pDetail h3{margin:0 0 4px}
-.study{padding:7px 9px;border-radius:8px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:#fff;font-size:13.5px}
-.study:hover{background:#f8fafc}
-.filters{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
-.filters button{font:12px system-ui;border:1px solid var(--line);background:#fff;border-radius:12px;padding:3px 10px;cursor:pointer}
-.filters button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.legend{background:#fff;padding:8px 10px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.2);font-size:12px;line-height:1.7}
-.legend .sw{display:inline-block;vertical-align:-1px;margin-right:6px;margin-top:0}
-.chartbox{position:relative;height:200px;margin:6px 0 4px}
-.leaflet-popup-content{font-size:13px}
-/* ---------- story / projects / library ---------- */
-.story{display:grid;grid-template-columns:minmax(380px,540px) 1fr}
-.story .chs{padding:22px 26px 40vh;background:#fff;border-right:1px solid var(--line)}
-.story .intro{padding:10px 0 30px}
-.story .ftag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--acc)}
-.chap{min-height:72vh;padding:22px 0;border-top:1px solid var(--line);opacity:.4;transition:opacity .3s}
-.chap.on{opacity:1}
-.chap h3{font-size:20px;margin:4px 0 10px}
-.chap ul{padding-left:18px}.chap li{margin:4px 0}
-.story .smap{position:sticky;top:44px;height:calc(100vh - 44px)}
-.story .smap .map{position:absolute;inset:0}
-.slegend{position:absolute;left:10px;bottom:22px;z-index:500;background:#fff;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.2);padding:8px 10px;font-size:12px;line-height:1.6;max-width:260px}
-.slegend:empty{display:none}
-.slegend .lh{display:none;font-weight:600;cursor:pointer}
-.search{width:100%;font:14px system-ui;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin:8px 0 4px}
-.prj{padding:9px 10px;border-radius:9px;border:1px solid var(--line);margin:7px 0;cursor:pointer;background:#fff;font-size:13.5px}
-.prj:hover,.prj.sel{background:#f3f7fb;border-color:#9cc3dc}
-.prj .t{font-weight:600}
-.prj .m{font-size:12px;color:var(--muted)}
-.lib{padding:12px 14px;border:1px solid var(--line);border-radius:10px;margin:8px 0;background:#fff}
-.lib a.ti{font-weight:600;text-decoration:none}.lib a.ti:hover{text-decoration:underline}
-.lib .m{font-size:12.5px;color:var(--muted)}
-.lib p{margin:5px 0 0;font-size:13.5px}
-@media (max-width:900px){
-  .story{display:flex;flex-direction:column}
-  .story .smap{order:-1;position:sticky;top:44px;height:38vh;z-index:5;border-bottom:1px solid var(--line)}
-  .story .chs{padding:12px 14px 30vh;border-right:0}
-  .chap{min-height:0;opacity:1;padding:18px 0}
-  .slegend{bottom:8px;left:8px;font-size:11px;padding:5px 8px;max-width:210px}
-  .slegend .lh{display:block}.slegend .lb{display:none}.slegend.open .lb{display:block}
-}
-/* ---------- phones ---------- */
-@media (max-width:900px){
-  html,body{font-size:14.5px}
-  .top .in{padding:10px 14px 0}.brand h1{font-size:17px}.brand .sub{display:none}
-  .live{font-size:12px;padding:3px 10px}
-  .draft .in{padding:6px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
-  .draft.open .in{white-space:normal}
-  .wrap{padding:16px 14px 50px}
-  h2{font-size:19px}.lead{font-size:15.5px}
-  .g4{grid-template-columns:repeat(2,1fr)}.g3,.g2{grid-template-columns:1fr}
-  .kpi b{font-size:22px}
-  .split{display:flex;flex-direction:column;height:auto;min-height:0}
-  .split .mapbox{order:-1;height:52vh;flex:0 0 auto}
-  .split .panel{border-right:0;overflow:visible}
-  .ptabs{top:44px}
-  .pp{padding:4px 14px 40px}
-  .tw table{min-width:480px}
-  .ctl{width:auto;max-width:74%;padding:6px 8px}
-  .ctl .t{display:none}.ctl .cov,.ctl .rest{display:none}
-  .ctl.open .rest,.ctl.open .cov{display:block}
-  .ctl .lbtn{display:block;width:100%;margin-top:4px;font:600 12px system-ui;border:1px solid var(--line);background:#f8fafc;border-radius:6px;padding:5px}
-  .ctl label{padding:4px 0}
-}
-</style>
+<link rel="stylesheet" href="style.css?v=20261128a">
 </head>
 <body>
-<div class="top"><div class="in">
-  <div class="brand"><h1>Chester County Flood Modeling</h1><div class="sub">Flood history, studies, projects and open 2D flood models for Chester County planners · an independent open project, not an agency product</div></div>
-  <a class="live" href="#dashboards">Live flood dashboards ↗</a>
-</div></div>
-<nav class="main"><div class="in" id="nav">
-  <a href="#story" data-p="story">The story</a>
-  <a href="#program" data-p="program">Map</a>
-  <a href="#projects" data-p="projects">Projects</a>
-  <a href="#library" data-p="library">Library</a>
-  <a href="#brandywine" data-p="brandywine">Brandywine models</a>
-  <a href="#checks" data-p="checks">Checks</a>
-  <a href="#sources" data-p="sources">Sources &amp; methods</a>
-</div></nav>
-<div class="draft" id="draft"><div class="in"><b>Working draft, updated <span id="asof">Nov 28, 2026</span>.</b> Results are preliminary while calibration against USGS gauges continues. Screening-level results, not regulatory flood maps. Not engineering work: not sealed by a licensed PE or reviewed or endorsed by any agency. <a href="https://github.com/scott-jeffers/exton-stormwater/blob/main/NOTICE.md" target="_blank" rel="noopener">License &amp; disclaimer</a>.</div></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="in">
+    <a class="mark" href="#story" aria-label="Brandywine Flood Atlas, home">
+      <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><rect x="12" y="2" width="4" height="24" rx="1" fill="#16232e"/><g fill="#16232e"><rect x="16" y="6" width="5" height="1.6"/><rect x="16" y="11" width="3.5" height="1.6"/><rect x="16" y="16" width="5" height="1.6"/><rect x="16" y="21" width="3.5" height="1.6"/></g><path d="M2 18c3-2 5-2 8 0s5 2 8 0 5-2 8 0v8H2z" fill="#4f9fd0" opacity=".85"/></svg>
+      <span><b>Brandywine Flood Atlas</b><small>Chester County, Pennsylvania</small></span>
+    </a>
+    <nav class="main" id="nav" aria-label="Main">
+      <a href="#story" data-p="story">The story</a>
+      <a href="#places" data-p="places">Places</a>
+      <a href="#projects" data-p="projects">Projects</a>
+      <a href="#library" data-p="library">Library</a>
+      <a href="#technical" data-p="technical">Technical</a>
+      <a class="ext" href="../Brandywine/" target="_blank" rel="noopener">Flood Watch<span class="sr"> (opens in a new tab)</span></a>
+    </nav>
+  </div>
+  <div class="draft" id="draft"><div class="in">Working draft, updated <span id="asof">Nov 28, 2026</span>. <span class="long">Screening results for planning and discussion, not engineering or regulatory flood maps.</span><span class="short">Screening results, not engineering work.</span> <a href="#about">About and disclaimer</a></div></div>
+</header>
+<main id="main">
 
 <!-- ======================= STORY ======================= -->
-<section class="page" id="p-story"><div class="story">
-  <div class="chs" id="chs">
-    <div class="intro">
-      <div class="ftag">Brandywine Creek · Chester County</div>
-      <h2 style="font-size:26px;margin-top:4px">Five years after Ida: what we know, what's planned, and what's still open</h2>
-      <p class="lead">A guide for planners to the Brandywine's floods, the 2025 Flood Study, the projects under way since, and open 2D flood models that anyone can use to test what comes next. Scroll; the map follows along.</p>
-    </div>
-
-    <div class="chap" data-v="ida">
-      <div class="ftag">1 · September 1, 2021</div>
-      <h3>The flood of record</h3>
-      <p>The remnants of Hurricane Ida dropped about 8 inches of rain on Downingtown and 7 on Coatesville, most of it in six hours. At Modena, the six-hour total was beyond NOAA's 1,000-year estimate.</p>
-      <div class="kp"><div><b>21.0 ft</b><span>crest at Chadds Ford, 4 ft above the 1999 record</span></div><div><b>~49,000 cfs</b><span>peak at Chadds Ford, roughly an 800-year flood</span></div><div><b>~$45M</b><span>damage to homes and public infrastructure</span></div></div>
-      <p>Flood-insurance claims alone came to <b>$12.9 million</b> in Chester County: 178 claims, 87 of them in Downingtown.</p>
-      <div class="fine">Sources: <a href="https://issuu.com/thebrandywine/docs/brandywine_flood_study_report" target="_blank" rel="noopener">Brandywine Flood Study</a>; <a href="https://www.weather.gov/media/marfc/Category/SEPA/ChaddsFord.pdf" target="_blank" rel="noopener">NWS Chadds Ford</a>; FEMA NFIP claims (OpenFEMA).</div>
-    </div>
-
-    <div class="chap" data-v="history">
-      <div class="ftag">2 · Not the first time</div>
-      <h3>Floods return, to the same places</h3>
-      <p>Since 1978 the National Flood Insurance Program has paid <b>$37.6 million</b> on 1,914 claims in Chester County. Ida (2021) tops the list, followed by 2006, 1999, 2011 and 2003.</p>
-      <p>The losses cluster. Downingtown has the most claims (390, $8.3M), followed by Pocopson, West Chester, Avondale and Tredyffrin. FEMA counts <b>223 properties</b> in the county that have flooded more than once; 57 are in Downingtown, and only 4 county-wide are marked as mitigated.</p>
-      <p class="fine">The map shows insurance payouts by municipality. Tap one for details. These are insured losses only; most flood damage is uninsured.</p>
-      <div class="fine">Source: FEMA OpenFEMA NFIP claims and multiple-loss properties, as of Nov 2026.</div>
-    </div>
-
-    <div class="chap" data-v="why">
-      <div class="ftag">3 · Why the Brandywine floods</div>
-      <h3>Steep land, more pavement, tight bridges</h3>
-      <ul>
-        <li><b>Terrain:</b> steep Piedmont valleys funnel water quickly toward Chadds Ford and Wilmington.</li>
-        <li><b>Pavement:</b> impervious cover rose 12–17% in the Route 30 and West Chester subwatersheds between 2001 and 2021.</li>
-        <li><b>Crossings:</b> the Study screened 291 bridges, culverts and dams and found that 172 of them raise flood levels upstream.</li>
-        <li><b>Exposure:</b> 1,707 buildings sit in the 100-year floodplain, including 194 in West Whiteland and 172 in Downingtown. Twenty-two places flood out of bank every 3–5 years.</li>
-      </ul>
-      <p class="fine">The map shows the Study's priority crossings: bridges and dams that back water up.</p>
-      <div class="fine">Source: <a href="https://brandywine.org/sites/default/files/2025-01/BrandywineFloodStudy_SummaryReportDRAFT_1.16.25.pdf" target="_blank" rel="noopener">Flood Study summary</a>.</div>
-    </div>
-
-    <div class="chap" data-v="plan">
-      <div class="ftag">4 · The 2025 Flood Study</div>
-      <h3>What the Study recommends</h3>
-      <p>The Brandywine Conservancy, CCWRA and the University of Delaware's Water Resources Center studied about 300 sites. Their main recommendations:</p>
-      <ul>
-        <li><b>Barneston Dam:</b> a labyrinth-weir upgrade, with the largest modeled effect of any project. It cuts the dam's 100-year outflow by about two-thirds.</li>
-        <li><b>Beaver Creek Dam:</b> run it as a dry dam to free up flood storage.</li>
-        <li><b>Bridge and dam fixes:</b> replace about 10 bridges and remove 4 old dams.</li>
-        <li><b>Floodplain restoration:</b> on Conservancy land at Chadds Ford, with further study at Mary Street (Downingtown) and the Valley Run/Beaver Creek confluence (Caln).</li>
-        <li><b>Policy:</b> stronger floodplain ordinances, voluntary buyouts for repeatedly flooded homes, and better flood alerts.</li>
-      </ul>
-      <p>The Study found that dry ponds at nine candidate sites would make little difference. It gives no cost estimates; every project still needs engineering design.</p>
-      <div class="fine">Source: <a href="https://issuu.com/thebrandywine/docs/brandywine_flood_study_report" target="_blank" rel="noopener">Brandywine Flood Study (2025)</a>.</div>
-    </div>
-
-    <div class="chap" data-v="since">
-      <div class="ftag">5 · Since the Study</div>
-      <h3>What has happened</h3>
-      <ul>
-        <li><b>Dams:</b> two of the four recommended dam removals are done, the latest just upstream of the Brandywine Museum in October 2026. Earlier, the Beaver Creek (2021–22) and Hibernia (2020) flood-control dams were rehabilitated.</li>
-        <li><b>Museum:</b> the Brandywine Museum's $30 million flood-proofing is nearly complete.</li>
-        <li><b>Downingtown:</b>
-          <ul>
-            <li>FEMA approved $2.9 million to buy out 9 flood-damaged buildings after Ida, and a second $2.8 million application for 9 more is pending.</li>
-            <li>The Borough hired GEI Consultants for a flood-mitigation study (2026), but its optional 2D-modeling add-on was not selected.</li>
-            <li>A $375,000 state grant funds work at Beaver Creek and Mary Street.</li>
-          </ul>
-        </li>
-        <li><b>Coatesville:</b> design is under way on the Gibbons Run culvert, with about $9 million in construction expected.</li>
-      </ul>
-      <p>For the rest there is no timetable, and the funding is unclear; the Philadelphia Inquirer reported in October 2026 that federal money is drying up.</p>
-      <div class="fine">Sources: <a href="https://www.inquirer.com/news/brandywine-flooding-ida-20261024.html" target="_blank" rel="noopener">Philadelphia Inquirer, Oct 2026</a>; FEMA Hazard Mitigation Assistance data; Downingtown and Coatesville records. See <a href="#projects">Projects</a> for every item.</div>
-    </div>
-
-    <div class="chap" data-v="models">
-      <div class="ftag">6 · What the open models add</div>
-      <h3>A way to test before building</h3>
-      <p>Six linked 2D HEC-RAS models now cover the Brandywine above Chadds Ford (292 sq mi), with the region's flood-control dams built in. Anyone can download them.</p>
-      <ul>
-        <li><b>Ida check:</b> with radar rainfall and soil already soaked by earlier rain, the model's Ida peak at Dowlin Forge is 14,000 cfs against 16,100 measured. In Downingtown it is within 0.1 ft of the Rte 322 high-water mark. The marks at three other bridges are still 2–3 ft low; bridges are the next fix.</li>
-        <li><b>First project test, the Mary Street floodplain cut:</b> about 1 ft lower near the site in the 100-year flood, but no change at the Downingtown bridges. Smaller storms are next.</li>
-        <li><b>Gap filled:</b> Downingtown's study left out 2D modeling, and these models can supply it.</li>
-      </ul>
-      <p class="fine">Screening tools, not engineering work. See <a href="#checks">Checks</a> for how well they match gauges and marks.</p>
-    </div>
-
-    <div class="chap" data-v="next">
-      <div class="ftag">7 · Where to go from here</div>
-      <h3>Explore</h3>
-      <div class="grid g2" style="margin-top:8px">
-        <a class="card" href="#program"><h3>Map</h3><div class="muted">Watersheds, models, gauges, flood-insurance claims and projects on one map.</div><span class="go">Open →</span></a>
-        <a class="card" href="#projects"><h3>Projects</h3><div class="muted">Every past, funded and recommended flood project, with status, cost, sources and model results.</div><span class="go">Open →</span></a>
-        <a class="card" href="#library"><h3>Library</h3><div class="muted">Studies, plans, RFPs, grants, datasets and model downloads, searchable.</div><span class="go">Open →</span></a>
-        <a class="card" href="#brandywine"><h3>Brandywine models</h3><div class="muted">Flood maps by storm, Downingtown, dams and the Flood Study comparison.</div><span class="go">Open →</span></a>
+<section class="page" id="p-story">
+  <div class="hero">
+    <div class="in">
+      <div class="hero-text">
+        <p class="kicker">The Brandywine, five years after Ida</p>
+        <h1>The creek rose four feet past any flood on record. What has changed since, and what comes next?</h1>
+        <p class="lede">On September 2, 2021, the Brandywine at Chadds Ford crested at 21 feet. The previous record, set in 1999, was 17. This atlas brings together what is known about the Brandywine's floods, what the 2025 Flood Study recommended, the projects funded or built since, and open flood models that anyone can use to test what comes next.</p>
+        <div class="facts">
+          <div><b>~49,000 <abbr title="cubic feet per second, a measure of how much water flows past a point">cfs</abbr></b><span>Ida's peak flow at Chadds Ford, roughly an 800-year flood</span></div>
+          <div><b>$12.9 million</b><span>in flood-insurance payouts in Chester County from Ida alone</span></div>
+          <div><b>45 projects</b><span>completed, funded or recommended, tracked in one place</span></div>
+        </div>
+        <p class="cta"><a class="btn" href="#places">Look up a place</a> <a class="btn ghost" href="#s-ida">Read the story</a></p>
       </div>
-      <h3 id="dashboards">Live flood dashboards</h3>
-      <p class="muted" style="margin-top:0">Built for emergency managers: live radar, rain, NWS alerts and USGS gauges, with the model's flood map for the storm that matches the forecast.</p>
-      <div class="grid g2">
-        <a class="card" href="../Brandywine/" target="_blank" rel="noopener"><h3>Brandywine Flood Watch</h3><div class="muted">East and West Branch, Downingtown, Coatesville and the main stem.</div><span class="go">Open ↗</span></a>
-        <a class="card" href="../" target="_blank" rel="noopener"><h3>Valley Creek Flood Watch</h3><div class="muted">Exton and West Whiteland, with storm sewers.</div><span class="go">Open ↗</span></a>
-        <a class="card" href="https://scott-jeffers.github.io/Upper-Providence-Model/Dashboard/" target="_blank" rel="noopener"><h3>Upper Providence River Flood Watch</h3><div class="muted">Schuylkill River and Perkiomen Creek (Montgomery County).</div><span class="go">Open ↗</span></a>
-      </div>
-      <h3>Open questions for planners</h3>
-      <ul>
-        <li><b>Barneston:</b> how much would the labyrinth weir lower floods in Downingtown and below? The models can test it.</li>
-        <li><b>Downingtown:</b> which projects work in the storms that come every 10 years, not just the 100-year?</li>
-        <li><b>Repeat-flood homes:</b> where do the repeatedly flooded properties and the modeled flood depths overlap, as candidates for buyouts and elevation?</li>
-        <li><b>Data gaps:</b> who holds as-built drawings for the dam outlets and key bridges, so the models can replace assumptions?</li>
-      </ul>
-      <p class="fine" style="margin-top:20px">An independent, open project; not engineering work and not endorsed by any agency. <a href="https://github.com/scott-jeffers/exton-stormwater/blob/main/NOTICE.md" target="_blank" rel="noopener">License &amp; disclaimer</a>.</p>
+      <figure class="staff" aria-labelledby="staffcap">
+        <svg id="staff" viewBox="0 0 345 470" role="img" aria-label="Flood gauge at Chadds Ford showing the highest crests on record. Ida in 2021 reached 21.04 feet; the next highest was 17.15 feet in 1999."></svg>
+        <figcaption id="staffcap">Highest crests at the Brandywine Creek gauge at Chadds Ford, in feet, with National Weather Service flood stages. Source: <a href="https://www.weather.gov/media/marfc/Category/SEPA/ChaddsFord.pdf" target="_blank" rel="noopener">NWS</a>.</figcaption>
+      </figure>
     </div>
   </div>
-  <div class="smap"><div class="map" id="mapS"></div><div class="slegend" id="sLeg"></div></div>
+
+  <div class="story">
+    <div class="chs" id="chs">
+      <article class="chap" data-v="ida" id="s-ida">
+        <p class="cnum">1 of 7</p>
+        <h2>September 1, 2021: the flood of record</h2>
+        <p>The remnants of Hurricane Ida dropped about 8 inches of rain on Downingtown and 7 on Coatesville, most of it within six hours. At Modena, six-hour rainfall exceeded NOAA's estimate for a once-in-1,000-years storm.</p>
+        <p>The water reached Chadds Ford overnight, peaking near 49,000 cubic feet per second. Damage to homes and public infrastructure came to about $45 million. Flood-insurance claims alone paid $12.9 million in Chester County, 87 of the 178 claims in Downingtown.</p>
+        <p class="src-line">Sources: <a href="https://issuu.com/thebrandywine/docs/brandywine_flood_study_report" target="_blank" rel="noopener">Brandywine Flood Study (2025)</a>; FEMA flood-insurance claims (OpenFEMA).</p>
+      </article>
+
+      <article class="chap" data-v="history">
+        <p class="cnum">2 of 7</p>
+        <h2>Not the first time, and the same places</h2>
+        <p>Since 1978, the National Flood Insurance Program has paid <b>$37.6 million</b> on 1,914 claims in Chester County. Ida tops the list, followed by floods in 2006, 1999, 2011 and 2003.</p>
+        <p>Losses cluster. Downingtown has the most claims (390, $8.3 million), followed by Pocopson, West Chester, Avondale and Tredyffrin. FEMA lists <b>223 properties</b> in the county that have flooded more than once; 57 are in Downingtown, and only 4 county-wide are recorded as mitigated.</p>
+        <p class="note-sm">The map shows insurance payouts by municipality. Tap one for its history. These are insured losses only; much flood damage is never insured.</p>
+        <p class="src-line">Source: FEMA OpenFEMA, flood-insurance claims and multiple-loss properties, as of November 2026.</p>
+      </article>
+
+      <article class="chap" data-v="why">
+        <p class="cnum">3 of 7</p>
+        <h2>Why the Brandywine floods</h2>
+        <dl class="reasons">
+          <dt>Steep land</dt><dd>Piedmont valleys funnel water quickly toward Chadds Ford and Wilmington.</dd>
+          <dt>More pavement</dt><dd>Impervious cover rose 12 to 17 percent in the Route 30 and West Chester areas between 2001 and 2021.</dd>
+          <dt>Tight crossings</dt><dd>Of 291 bridges, culverts and dams the Flood Study screened, 172 raise flood levels upstream.</dd>
+          <dt>Homes in harm's way</dt><dd>1,707 buildings sit in the 100-year floodplain, including 194 in West Whiteland and 172 in Downingtown. Twenty-two places flood out of their banks every three to five years.</dd>
+        </dl>
+        <p class="note-sm">The map shows the crossings and dams the Study ranked as priorities.</p>
+        <p class="src-line">Source: <a href="https://brandywine.org/sites/default/files/2025-01/BrandywineFloodStudy_SummaryReportDRAFT_1.16.25.pdf" target="_blank" rel="noopener">Flood Study summary</a>.</p>
+      </article>
+
+      <article class="chap" data-v="plan">
+        <p class="cnum">4 of 7</p>
+        <h2>What the 2025 Flood Study recommends</h2>
+        <p>The Brandywine Conservancy, the Chester County Water Resources Authority and the University of Delaware's Water Resources Center assessed about 300 sites. Their main recommendations:</p>
+        <ul>
+          <li><b>Upgrade Barneston Dam</b> with a labyrinth weir. It has the largest modeled effect of any project, cutting the dam's 100-year outflow by about two-thirds.</li>
+          <li><b>Run Beaver Creek Dam dry</b> to free its pool for flood storage.</li>
+          <li><b>Replace about ten bridges and remove four old dams</b> that back water up.</li>
+          <li><b>Restore floodplains</b> on Conservancy land at Chadds Ford, with further study at Mary Street in Downingtown and the Valley Run and Beaver Creek confluence in Caln.</li>
+          <li><b>Change policy:</b> stronger floodplain ordinances, voluntary buyouts for repeatedly flooded homes, and better alerts.</li>
+        </ul>
+        <p>Dry ponds at nine candidate sites would make little difference. The Study gives no cost estimates; every project still needs engineering design.</p>
+        <p class="src-line">Source: <a href="https://issuu.com/thebrandywine/docs/brandywine_flood_study_report" target="_blank" rel="noopener">Brandywine Flood Study (2025)</a>.</p>
+      </article>
+
+      <article class="chap" data-v="since">
+        <p class="cnum">5 of 7</p>
+        <h2>What has happened since</h2>
+        <ul>
+          <li><b>Dams.</b> Two of the four recommended dam removals are done, the latest just upstream of the Brandywine Museum in October 2026. The Beaver Creek and Hibernia flood-control dams were rehabilitated in 2020–22.</li>
+          <li><b>Brandywine Museum.</b> Its $30 million flood-proofing is nearly complete.</li>
+          <li><b>Downingtown.</b> FEMA approved $2.9 million to buy out nine flood-damaged buildings; a second $2.8 million request for nine more is pending. The Borough hired GEI Consultants for a flood-mitigation study, without its optional 2D-modeling task, and has a $375,000 state grant for work at Beaver Creek and Mary Street.</li>
+          <li><b>Coatesville.</b> Design is under way to replace the Gibbons Run culvert, with construction estimated at about $9 million.</li>
+        </ul>
+        <p>For most of the rest there is no timetable and no identified funding. In October 2026 the Philadelphia Inquirer reported that federal money is drying up.</p>
+        <p class="src-line">Sources: <a href="https://www.inquirer.com/news/brandywine-flooding-ida-20261024.html" target="_blank" rel="noopener">Philadelphia Inquirer, Oct 2026</a>; FEMA Hazard Mitigation Assistance records; municipal records. Every item is on the <a href="#projects">Projects</a> page.</p>
+      </article>
+
+      <article class="chap" data-v="models">
+        <p class="cnum">6 of 7</p>
+        <h2>A way to test projects before building them</h2>
+        <p>Six linked 2D flood models now cover the Brandywine above Chadds Ford, 292 square miles, with the region's flood-control dams built in. They are free to download and review.</p>
+        <ul>
+          <li><b>They reproduce Ida reasonably well.</b> With radar rainfall and ground already soaked by earlier rain, the model's water level at Rte 322 in Downingtown is about an inch from the surveyed high-water mark. At three other bridges it is still 2 to 3 feet low; modeling the bridges in detail is the next step.</li>
+          <li><b>They can test a project.</b> The first test, a floodplain cut at Mary Street, lowers the 100-year flood by about a foot near the site but makes no difference at the Downingtown bridges. Smaller, more frequent storms are next.</li>
+          <li><b>They fill a gap.</b> Downingtown's study left out 2D modeling; these models can supply it.</li>
+        </ul>
+        <p class="note-sm">Screening tools, not engineering work. The <a href="#checks">checks against gauges and high-water marks</a> show how well they match.</p>
+      </article>
+
+      <article class="chap" data-v="next">
+        <p class="cnum">7 of 7</p>
+        <h2>Where to go from here</h2>
+        <div class="paths">
+          <a href="#places"><b>Places</b><span>Every municipality's flood history, projects, documents and modeled flooding. Look up an address.</span></a>
+          <a href="#projects"><b>Projects</b><span>Every past, funded and recommended project, with status, cost and sources.</span></a>
+          <a href="#library"><b>Library</b><span>Studies, plans, RFPs, grants, data and model downloads.</span></a>
+          <a href="../Brandywine/" target="_blank" rel="noopener"><b>Flood Watch</b><span>Live rain, river gauges and alerts for emergency managers.</span></a>
+        </div>
+        <h3>Open questions for planners</h3>
+        <ul>
+          <li>How much would the Barneston Dam upgrade lower floods in Downingtown and below? The models can test it.</li>
+          <li>Which Downingtown projects help in the storms that come every ten years, not only the 100-year flood?</li>
+          <li>Where do repeatedly flooded properties and modeled flood depths overlap, as candidates for buyouts or elevation?</li>
+          <li>Who holds as-built drawings for the dam outlets and key bridges, so the models can replace assumptions?</li>
+        </ul>
+      </article>
+    </div>
+    <div class="smap"><div class="map" id="mapS" aria-label="Map that follows the story"></div><div class="slegend" id="sLeg"></div></div>
+  </div>
+</section>
+
+<!-- ======================= PLACES ======================= -->
+<section class="page" id="p-places"><div class="split">
+  <div class="panel" id="plPanel"><div class="pad">
+    <h1 class="ptitle">Places</h1>
+    <p class="muted">Look up an address, or choose a municipality to see its flood history, projects, documents and modeled flooding.</p>
+    <form id="geoF" class="lookup" role="search" autocomplete="off">
+      <label for="geoQ" class="sr">Address or place</label>
+      <input id="geoQ" type="search" placeholder="Address, e.g. 101 E Lancaster Ave, Downingtown">
+      <button type="submit" class="btn sm">Check</button>
+    </form>
+    <p class="hint">Or tap anywhere on the map.</p>
+    <div id="locOut"></div>
+    <label for="muniSel" class="lbl">Municipality</label>
+    <select id="muniSel" class="sel"></select>
+    <div id="plBody"></div>
+  </div></div>
+  <div class="mapbox"><div class="map" id="mapPl"></div>
+    <div class="ctl" id="ctlPl">
+      <button class="lbtn" type="button" aria-expanded="false">Map layers</button>
+      <div class="rest">
+        <fieldset><legend>Show</legend>
+          <label><input type="radio" name="plTheme" value="claims" checked> Flood-insurance payouts</label>
+          <label><input type="radio" name="plTheme" value="flood"> Modeled flooding</label>
+          <label><input type="radio" name="plTheme" value="none"> Municipal boundaries only</label>
+        </fieldset>
+        <label for="plStorm" class="lbl">Storm for modeled flooding</label>
+        <select id="plStorm" class="sel"></select>
+        <label><input type="checkbox" id="plProj" checked> Projects</label>
+        <label><input type="checkbox" id="plFema"> FEMA flood zones</label>
+        <div class="leg" id="plLeg"></div>
+      </div>
+    </div>
+  </div>
 </div></section>
 
+<!-- ======================= TECHNICAL HUB ======================= -->
+<section class="page" id="p-technical"><div class="wrap">
+  <h1 class="ptitle">Technical</h1>
+  <p class="lede-sm">For engineers, reviewers and anyone who wants to check the work: the models, how well they match what was measured, the methods and data, and the downloads.</p>
+  <div class="hub">
+    <a href="#brandywine"><b>Brandywine models</b><span>Flood maps for each storm, Downingtown flood points, dams, the Flood Study's priority projects and each model's flows.</span></a>
+    <a href="#checks"><b>Checks against measurements</b><span>Model flows and water levels against USGS gauges and surveyed Ida high-water marks, and radar rainfall against rain gauges.</span></a>
+    <a href="#status"><b>Model status and roadmap</b><span>Which watersheds are modeled, which are next, and how the models link together.</span></a>
+    <a href="#sources"><b>Methods and sources</b><span>How the models are built, their limits, and every dataset and document used.</span></a>
+    <a href="https://github.com/scott-jeffers/exton-stormwater/tree/main/BrandywineModels" target="_blank" rel="noopener"><b>Model files and downloads</b><span>HEC-RAS project files and scripts on GitHub, with ready-to-run zips for each model.</span></a>
+    <a href="#news"><b>What's new</b><span>A dated log of model runs, fixes and additions to this atlas.</span></a>
+  </div>
+  <h2 id="news" class="sec">What's new</h2>
+  <ol class="log" id="logList"></ol>
+</div></section>
 <!-- ======================= PROJECTS ======================= -->
 <section class="page" id="p-projects"><div class="split">
-  <div class="panel"><div style="padding:14px 16px 30px">
-    <h2 style="font-size:18px">Flood projects</h2>
+  <div class="panel"><div class="pad">
+    <h1 class="ptitle">Projects</h1>
     <div class="fine">Past, under way, funded and recommended flood projects in and around the Brandywine, from FEMA grant records, the 2025 Flood Study, municipal records and the news. Tap one to see it on the map.</div>
     <div class="kp" id="prKpis"></div>
     <input id="prQ" type="search" placeholder="Search projects, places, streams…" class="search">
@@ -313,8 +217,8 @@ tr.click{cursor:pointer}tr.click:hover td{background:#f3f7fb}
 
 <!-- ======================= LIBRARY ======================= -->
 <section class="page" id="p-library"><div class="wrap">
-  <h2>Library</h2>
-  <p class="lead" style="font-size:15.5px">Studies, plans, RFPs, grants, reports, datasets, model downloads and dashboards in one place. Search, or filter by type.</p>
+  <h1 class="ptitle">Library</h1>
+  <p class="lede-sm">Studies, plans, RFPs, grants, reports, datasets, model downloads and dashboards in one place. Search, or filter by type.</p>
   <input id="libQ" type="search" placeholder="Search titles, organizations, summaries…" class="search" style="max-width:520px">
   <div class="filters" id="libT"></div>
   <div class="fine" id="libN"></div>
@@ -322,16 +226,16 @@ tr.click{cursor:pointer}tr.click:hover td{background:#f3f7fb}
 </div></section>
 
 <!-- ======================= COUNTY PROGRAM ======================= -->
-<section class="page" id="p-program"><div class="split">
+<section class="page" id="p-status"><div class="split">
   <div class="panel">
     <div style="padding:14px 16px 30px">
-      <h2 style="font-size:18px">County program</h2>
-      <div class="fine">Area modeled</div>
+      <p class="crumb"><a href="#technical">Technical</a></p><h1 class="ptitle">Model status and roadmap</h1><p class="muted">The county is being modeled watershed by watershed, starting with the Brandywine. Tap a watershed for details.</p>
+      <p class="lbl">Area modeled</p>
       <div style="height:10px;background:#e8ebf1;border-radius:6px;overflow:hidden;margin:4px 0 2px"><i id="barDone" style="display:block;height:100%;background:var(--done)"></i></div>
       <div class="fine" id="barText"></div>
       <div id="pDetail"></div>
       <div id="pList"></div>
-      <h4>Studies, plans, RFPs &amp; grants</h4>
+      <h3 class="sub">Studies, plans, RFPs and grants on the map</h3>
       <div class="fine">Other flood work in the county: what it found and what it means for the models. Tap one to see where it is.</div>
       <div class="filters" id="sfilters"></div>
       <div id="studies"></div>
@@ -341,17 +245,17 @@ tr.click{cursor:pointer}tr.click:hover td{background:#f3f7fb}
 </div></section>
 
 <!-- ======================= BRANDYWINE ======================= -->
-<section class="page" id="p-brandywine"><div class="split">
+<section class="page" id="p-brandywine"><div class="split"><!-- brandywine -->
   <div class="panel">
     <div class="ptabs" id="btabs">
-      <button data-t="sum" class="on">Summary</button><button data-t="dtn">Downingtown</button><button data-t="bfs">Flood Study</button><button data-t="dam">Dams</button><button data-t="run">Runs</button>
+      <a class="back" href="#technical">Technical</a><button data-t="sum" class="on">Summary</button><button data-t="dtn">Downingtown</button><button data-t="bfs">Flood Study</button><button data-t="dam">Dams</button><button data-t="run">Flows</button>
     </div>
     <div class="pp on" id="b-sum">
       <h3>Brandywine above Chadds Ford</h3>
       <p>Six linked models cover 292 sq mi. Upstream outflows feed the next model down: Upper East Branch and Valley Creek into Downingtown, Buck &amp; Doe Run into Coatesville, and both branches into the main stem.</p>
       <div class="kp" id="bKpis"></div>
       <div class="fine" id="bKpiNote"></div>
-      <h4>Models</h4>
+      <h3 class="sub">Models</h3>
       <div class="tw"><table id="tModels"></table></div>
       <p class="fine">Tap a model to zoom to it. Storms not yet run for a model show no flooding there; that does not mean it stays dry.</p>
     </div>
@@ -359,22 +263,22 @@ tr.click{cursor:pointer}tr.click:hover td{background:#f3f7fb}
       <h3>Downingtown</h3>
       <p>The Borough's May 2026 RFP (awarded to GEI Consultants) calls for modeling of the 10, 25, 50 and 100-year storms and Ida, then ten capital projects with concepts, costs and a ranking. The models supply the flood mapping and before-and-after testing; concepts, costs and ranking remain GEI's. <a href="https://www.downingtown.org/DocumentCenter/View/662/RFP-Flood-Mitigation-Planning-Engineering-Analysis-and-Project-Prioritization-Study-5-6-26" target="_blank" rel="noopener">Read the RFP ↗</a></p>
       <div class="tw"><table id="tRfp"></table></div>
-      <h4>Flood points</h4>
+      <h3 class="sub">Flood points</h3>
       <p class="fine" style="margin-top:0">Water surface elevation (ft NAVD88). Tap a row to zoom.</p>
       <div class="tw"><table id="tDt"></table></div>
-      <h4>Buildings touched by water (0.5 ft or more alongside)</h4>
+      <h3 class="sub">Buildings touched by water (0.5 ft or more alongside)</h3>
       <div class="tw"><table id="tBld"></table></div>
       <p class="fine">A screening count of footprints with water alongside, not a first-floor damage count.</p>
-      <h4>Mary Street wetland concept</h4>
+      <h3 class="sub">Mary Street wetland concept</h3>
       <p>About 40 acres of Beaver Creek floodplain upstream of Mary Street lowered 1.5 ft on average (up to 3.5 ft, about 100,000 cubic yards), kept 40 ft from buildings and 35 ft from roads. Drawn on open floodplain, not the actual buyout parcels; it lines up with the Borough's $375,000 LSA grant for Beaver Creek at Mary Street (<a href="https://citizenportal.ai/articles/9750332/Pennsylvania/Chester-County/Downingtown/Flood-Advisory-Committee-advances-draft-RFP-and-folds-375000-LSA-grant-into-study-scope" target="_blank" rel="noopener">source ↗</a>). The 100-year test is done: water levels drop about 1 ft near the site, but nothing changes measurably at the Downingtown bridges or the confluence (23,707 vs 23,723 cfs). A 10-year test is next; the footprint is on the map. The Flood Advisory Committee's other ideas are listed in <a href="https://www.downingtown.org/DocumentCenter/View/665" target="_blank" rel="noopener">its project list ↗</a>.</p>
     </div>
     <div class="pp" id="b-bfs">
       <h3>2025 Brandywine Flood Study</h3>
       <p>Prepared by the Brandywine Conservancy, CCWRA and the University of Delaware Water Resources Center (<a href="https://issuu.com/thebrandywine/docs/brandywine_flood_study_report" target="_blank" rel="noopener">final report ↗</a>, <a href="https://www.brandywine.org/sites/default/files/2025-01/Brandywine%20Flood%20Study_FullTechnical%20DRAFT_1.16.25.pdf" target="_blank" rel="noopener">technical report ↗</a>). The models add 2D flood mapping and a way to test the Study's recommendations before they are built.</p>
-      <h4>Priority projects in Pennsylvania</h4>
+      <h3 class="sub">Priority projects in Pennsylvania</h3>
       <p class="fine" style="margin-top:0">All twelve sit inside a model and can be tested as before-and-after runs. Tap a row to zoom.</p>
       <div class="tw"><table id="tProj"></table></div>
-      <h4>Gauge flood-stage recommendations</h4>
+      <h3 class="sub">Gauge flood-stage recommendations</h3>
       <div class="tw"><table id="tGage"></table></div>
       <p class="fine">The Study recommends new or revised NWS flood stages at nine gauges. The models can tie each stage to the roads and buildings that flood at that level.</p>
       <p class="fine">Flow and Ida comparisons are on the <a href="#checks">Checks</a> page.</p>
@@ -386,7 +290,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#f3f7fb}
       <div class="warnbox">Outlets for Hibernia, Marsh Creek and Wharton are assumed until as-built data is in hand. In Ida, the Marsh Creek pool rose 2.3 ft in the model against about 6 ft observed, which is consistent with the low upstream runoff on the Checks page.</div>
     </div>
     <div class="pp" id="b-run">
-      <h3>Model runs</h3>
+      <h3>Flows by model</h3>
       <p class="fine" style="margin-top:0">Outlet hydrograph for the storm picked on the map. Pick a model:</p>
       <select id="runSel" style="font:14px system-ui;padding:6px;border:1px solid var(--line);border-radius:6px;width:100%"></select>
       <div class="chartbox"><canvas id="hyd"></canvas></div>
@@ -395,49 +299,74 @@ tr.click{cursor:pointer}tr.click:hover td{background:#f3f7fb}
   </div>
   <div class="mapbox"><div class="map" id="mapB"></div>
     <div class="ctl" id="ctlB">
-      <div class="t" style="font-weight:700">Storm</div>
+      <label for="storm" class="lbl t">Storm</label>
       <select id="storm"></select>
       <div class="cov" id="cov"></div>
-      <button class="lbtn" id="lbtn" type="button">Layers ▾</button>
+      <button class="lbtn" id="lbtn" type="button" aria-expanded="false">Map layers</button>
       <div class="rest">
         <label><input type="checkbox" id="lDepth" checked> Flood depth</label>
-        <label><input type="checkbox" id="lBld"> Buildings touched</label>
-        <label><input type="checkbox" id="lProj" checked> Flood Study projects</label>
-        <label><input type="checkbox" id="lDam" checked> Dams</label>
-        <label><input type="checkbox" id="lGauge" checked> USGS gauges</label>
-        <label><input type="checkbox" id="lHwm"> Ida high-water marks</label>
-        <label><input type="checkbox" id="lMary" checked> Mary St wetland concept</label>
-        <div class="leg fine" style="margin-top:6px"><i style="background:#c6dbef"></i>0.5–1 ft <i style="background:#6baed6"></i>2–4 <i style="background:#08519c"></i>8+ ft</div>
+        <label><input type="checkbox" id="lBld"> <span class="mk" style="display:inline-block;vertical-align:-2px;margin:0 4px 0 2px;background:#dc2626;border-radius:50%"></span>Buildings touched</label>
+        <label><input type="checkbox" id="lProj" checked> <span class="mk" style="display:inline-block;vertical-align:-2px;margin:0 4px 0 2px;background:#8a5a12;border-radius:3px"></span>Flood Study projects</label>
+        <label><input type="checkbox" id="lDam" checked> <span class="mk" style="display:inline-block;vertical-align:-2px;margin:0 4px 0 2px;background:#4f5d6b;border-radius:3px"></span>Dams</label>
+        <label><input type="checkbox" id="lGauge" checked> <span class="mk" style="display:inline-block;vertical-align:-2px;margin:0 4px 0 2px;background:#16232e;border-radius:50%"></span>USGS gauges</label>
+        <label><input type="checkbox" id="lHwm"> <span class="mk" style="display:inline-block;vertical-align:-2px;margin:0 4px 0 2px;background:#a3361f;border-radius:50%"></span>Ida high-water marks</label>
+        <label><input type="checkbox" id="lMary" checked> Mary Street floodplain cut</label>
+        <div class="leg"><span class="ramp"></span><span class="rl"><span>0.5 ft</span><span>2</span><span>4</span><span>8+ ft</span></span></div>
       </div>
     </div>
   </div>
 </div></section>
 
+
 <!-- ======================= CHECKS ======================= -->
 <section class="page" id="p-checks"><div class="wrap">
-  <h2>Checks against gauges and marks</h2>
-  <p class="lead">A model is only as useful as its match to what was measured. These are the three tests so far, and where each stands.</p>
+  <p class="crumb"><a href="#technical">Technical</a></p>
+  <h1 class="ptitle">Checks against measurements</h1>
+  <p class="lede-sm">A flood model is only as useful as its match to what actually happened. These are the comparisons so far, with what each one shows.</p>
 
-  <h3>1. Flows: gauge records, the Flood Study and the model</h3>
+  <div class="verdicts">
+    <div class="v ok"><b>Rainfall</b><span>Radar rainfall for Ida matches the rain gauges within 1–6% at four of seven sites.</span></div>
+    <div class="v ok"><b>100-year flows</b><span>Within 6% of the gauge record at Dowlin Forge; 17% above it below Downingtown.</span></div>
+    <div class="v mid"><b>Ida water levels</b><span>About an inch at Rte 322 and 0.9 ft at Dowlin Forge; 2–3 ft low at three Downingtown bridges.</span></div>
+    <div class="v mid"><b>Ida flows</b><span>Normal and fully wet soil bracket the measured peak below Downingtown: the ground was partly wet.</span></div>
+  </div>
+
+  <h2 class="sec">1. Design-storm flows against the gauge record</h2>
+  <p>How often a given flow comes back, estimated from each gauge's annual peaks, compared with the model's 10-year and 100-year storms and the Flood Study's figures. Flows in cubic feet per second.</p>
   <div class="tw"><table id="cFlow"></table></div>
-  <p class="fine">Gauge values are a quick Log-Pearson III fit to USGS annual peaks through 2022 (<a href="https://doi.org/10.3133/tm4B5" target="_blank" rel="noopener">Bulletin 17C method ↗</a>), not official USGS frequency flows. Model design storms are 24-hour SCS Type II with NOAA Atlas 14 depths.</p>
-  <div class="note">The 100-year agrees with the gauge record at Dowlin Forge; the 10-year runs about a quarter low. FEMA's 100-year in the Flood Study sits well below both the gauge record and the model at this site.</div>
+  <p class="fine">Gauge values are a Log-Pearson III fit to USGS annual peaks through 2022 (<a href="https://doi.org/10.3133/tm4B5" target="_blank" rel="noopener">Bulletin 17C method</a>), not official USGS frequency flows. Model storms are 24-hour NOAA Atlas 14 rainfall with a standard (SCS Type II) pattern. "Not yet run" means that storm has not been computed for that model.</p>
+  <div class="finding"><b>What it shows.</b> At Dowlin Forge the 100-year matches the gauge record, but the 10-year runs about a quarter low: the model holds back too much water in moderate storms. Below Downingtown the 100-year runs 17% high. The FEMA 100-year flow the Flood Study used at Dowlin Forge (6,549) is about half the gauge record's, which may be worth revisiting in light of the 2011–2021 floods.</div>
 
-  <h3>2. Ida rainfall: radar against the Flood Study's rain gauges</h3>
-  <div class="tw"><table id="cRain"></table></div>
-  <p class="fine">Heaviest 6 hours, inches. Radar is NOAA MRMS gauge-corrected hourly rainfall (<a href="https://www.nssl.noaa.gov/projects/mrms/" target="_blank" rel="noopener">MRMS ↗</a>). Gauge totals from the Flood Study.</p>
+  <h2 class="sec">2. Ida rainfall: radar against rain gauges</h2>
+  <p>Heaviest six hours of Ida, in inches, from NOAA's gauge-corrected radar (<a href="https://www.nssl.noaa.gov/projects/mrms/" target="_blank" rel="noopener">MRMS</a>) against the rain gauges reported in the Flood Study.</p>
+  <div class="tw narrow"><table id="cRain"></table></div>
+  <div class="finding"><b>What it shows.</b> Over the East Branch, where the calibration gauges are, radar and gauges agree within 1–6%. The larger differences at Marshallton, Hibernia and Chadds Ford are single gauges under very uneven rain. The rainfall is not why the first Ida runs came out low.</div>
 
-  <h3>3. Ida water levels and peak flows</h3>
+  <h2 class="sec">3. Ida: water levels and peak flows</h2>
+  <p>Surveyed high-water marks on the East Branch, in feet above sea level (NAVD88), against three versions of the model: even rainfall from gauge totals, radar rainfall on normal ground, and radar rainfall on ground already soaked by earlier rain (the best match so far).</p>
   <div class="tw"><table id="cHwm"></table></div>
-  <div class="tw" style="margin-top:12px"><table id="cIdaQ"></table></div>
-  <div class="warnbox">With rainfall checked, the 3–4 ft shortfall at every mark points to runoff, not rain: most likely ground already soaked by Tropical Storm Henri a week earlier. The wet-soil test of the Upper East Branch (soils at AMC III, plus a morning rain band of about 0.3–0.4 in that the first run left out) brought the Dowlin Forge peak to 13,984 cfs at 8:00 pm, against 16,100 cfs measured at 7:37 pm, and the Dowlin Forge Rd mark to within 0.9 ft. In Downingtown, the wet-soil run matches the Rte 322 mark within 0.1 ft. The three upstream marks are still 1.9–3.0 ft low; the Valley Creek inflow there is still a dry-soil estimate. The wet-soil peak at the confluence, 37,300 cfs, is well above the Flood Study estimate of 25,000 cfs. At the gauge below Downingtown (21,000 cfs measured), the model gives about 18,000 cfs with normal soil and 28,000 cfs with fully wet soil, so the truth lies in between: soils were partly wet, not saturated everywhere. Taken together with the marks that are still low at three bridges, this points to two fixes: a partly-wet soil setting for the lower basin, and modeling the bridges themselves, which back water up more than the current terrain notches do. Buck/Doe Run with wet soil peaks at 23,000 cfs (17,100 with normal soil); Coatesville is next.</div>
+  <div class="tw" style="margin-top:14px"><table id="cIdaQ"></table></div>
+  <div class="finding">
+    <b>What it shows.</b>
+    <ul>
+      <li><b>Rain was not the problem; the ground was.</b> With rainfall confirmed, the 3–4 ft shortfall in the first runs pointed to runoff. Tropical Storm Henri had soaked the ground a week earlier, and a band of morning rain on September 1 added more.</li>
+      <li><b>Fully wet soil fixes the upper East Branch.</b> Treating the soils as saturated brings the Dowlin Forge peak to 13,984 cfs at 8:00 pm, against 16,100 measured at 7:37 pm, and the water level there to within 0.9 ft of the mark.</li>
+      <li><b>Downingtown needs something in between.</b> Below Downingtown the model gives about 18,000 cfs on normal soil and 28,000 on fully wet soil, against 21,000 measured. The ground there was partly wet.</li>
+      <li><b>The bridges need detail.</b> The model carries enough water past Downingtown, yet three bridge marks are still 2–3 ft low. Bridge decks and piers back water up more than the simple openings the models use now.</li>
+    </ul>
+  </div>
+  <h3 class="sub">Next steps</h3>
+  <ol class="steps2">
+    <li>Use a partly wet soil setting in the lower East Branch, and fully wet upstream where Henri's rain fell.</li>
+    <li>Model the bridges at the high-water marks with their decks and piers.</li>
+    <li>Finish the West Branch (Coatesville, running now) and the main stem, then compare with the Modena and Chadds Ford gauges.</li>
+  </ol>
 </div></section>
-
 <!-- ======================= SOURCES ======================= -->
 <section class="page" id="p-sources"><div class="wrap">
-  <h2>Sources &amp; methods</h2>
+  <p class="crumb"><a href="#technical">Technical</a></p><h1 class="ptitle">Methods and sources</h1>
 
-  <h3>How the models are built</h3>
+  <h2 class="sec">How the models are built</h2>
   <div class="card"><ul style="margin:0;padding-left:18px">
     <li>HEC-RAS 7.0.1, 2D rain-on-grid: rain falls on every cell and runs off over 1-meter lidar terrain.</li>
     <li>Losses use SCS curve numbers from county land cover and SSURGO soils; roughness from land cover.</li>
@@ -447,13 +376,13 @@ tr.click{cursor:pointer}tr.click:hover td{background:#f3f7fb}
     <li>Long runs are computed in the cloud on NEER; tests run on a local workstation.</li>
   </ul></div>
 
-  <h3>Download the models</h3>
+  <h2 class="sec">Download the models</h2>
   <div class="card"><ul class="src">
     <li><a href="https://github.com/scott-jeffers/exton-stormwater/tree/main/BrandywineModels" target="_blank" rel="noopener">Brandywine HEC-RAS models on GitHub</a><div class="what">Every model's project, geometry, plan and flow files, the build and linking scripts, and a guide to running them.</div></li>
     <li><a href="https://github.com/scott-jeffers/exton-stormwater/releases/tag/brandywine-models-v0.9" target="_blank" rel="noopener">Ready-to-run model zips (release v0.9, draft)</a><div class="what">One zip per model (0.3–0.9 GB) with terrain, land cover, soils and all plans. Opens in HEC-RAS 7.0.1.</div></li>
   </ul></div>
 
-  <h3>Limits</h3>
+  <h2 class="sec">Limits</h2>
   <div class="card"><ul style="margin:0;padding-left:18px">
     <li>Screening-level results, not regulatory flood maps.</li>
     <li>Storm sewers are modeled only in Valley Creek (Exton), so street ponding elsewhere is approximate.</li>
@@ -462,7 +391,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#f3f7fb}
     <li>Not every storm has been run for every model yet; the Brandywine map says which models each storm covers.</li>
   </ul></div>
 
-  <h3>Studies, plans and documents</h3>
+  <h2 class="sec">Studies, plans and documents</h2>
   <div class="card"><ul class="src">
     <li><a href="https://issuu.com/thebrandywine/docs/brandywine_flood_study_report" target="_blank" rel="noopener">Brandywine Flood Study, final report (2025)</a><div class="what">Brandywine Conservancy, CCWRA, University of Delaware Water Resources Center. Reference flows, Ida high-water marks and rainfall, dams, priority projects, gauge recommendations.</div></li>
     <li><a href="https://www.brandywine.org/sites/default/files/2025-01/Brandywine%20Flood%20Study_FullTechnical%20DRAFT_1.16.25.pdf" target="_blank" rel="noopener">Brandywine Flood Study, full technical report (public draft, Jan 2025)</a> · <a href="https://brandywine.org/sites/default/files/2025-01/BrandywineFloodStudy_SummaryReportDRAFT_1.16.25.pdf" target="_blank" rel="noopener">summary report draft</a></li>
@@ -470,10 +399,10 @@ tr.click{cursor:pointer}tr.click:hover td{background:#f3f7fb}
     <li><a href="https://www.downingtown.org/DocumentCenter/View/665" target="_blank" rel="noopener">Downingtown Flood Advisory Committee project ideas</a></li>
     <li><a href="https://doi.org/10.3133/sir20235086" target="_blank" rel="noopener">USGS Scientific Investigations Report 2023-5086: Ida peak streamflows in Pennsylvania</a></li>
     <li><a href="https://storymaps.arcgis.com/stories/7c85bb3a588a4f0bbb985ff923373a3d" target="_blank" rel="noopener">Beaver Creek Dam rehabilitation (NRCS / CCWRA story map)</a> · <a href="https://watershedcoalition.org/wp-content/uploads/2021/11/Hibernia-Dam-Rehabilitation-Project-PA.pdf" target="_blank" rel="noopener">Hibernia Dam rehabilitation fact sheet</a></li>
-    <li>More county studies, plans, RFPs and grants are on the <a href="#program">County program</a> map, each with a link.</li>
+    <li>Every document is also in the <a href="#library">Library</a>.</li>
   </ul></div>
 
-  <h3>Data</h3>
+  <h2 class="sec">Data</h2>
   <div class="card"><ul class="src">
     <li><a href="https://waterdata.usgs.gov/monitoring-location/01480700/" target="_blank" rel="noopener">USGS gauges</a> (annual peaks: <a href="https://nwis.waterdata.usgs.gov/nwis/peak?site_no=01480700" target="_blank" rel="noopener">Dowlin Forge</a>, <a href="https://nwis.waterdata.usgs.gov/nwis/peak?site_no=01480870" target="_blank" rel="noopener">below Downingtown</a>, <a href="https://nwis.waterdata.usgs.gov/nwis/peak?site_no=01480617" target="_blank" rel="noopener">Modena</a>, <a href="https://nwis.waterdata.usgs.gov/nwis/peak?site_no=01481000" target="_blank" rel="noopener">Chadds Ford</a>)<div class="what">Flow records for calibration; CCWRA and USGS have run a cooperative gauge program in the county since 1969 (<a href="https://www.usgs.gov/centers/pa-water/science/chester-county-studies" target="_blank" rel="noopener">USGS ↗</a>).</div></li>
     <li><a href="https://registry.opendata.aws/noaa-mrms-pds/" target="_blank" rel="noopener">NOAA MRMS radar rainfall</a><div class="what">Gauge-corrected hourly rainfall (MultiSensor QPE Pass 2) for Ida, Sept 1–2, 2021.</div></li>
@@ -484,440 +413,50 @@ tr.click{cursor:pointer}tr.click:hover td{background:#f3f7fb}
     <li><a href="https://www.fema.gov/flood-maps/national-flood-hazard-layer" target="_blank" rel="noopener">FEMA National Flood Hazard Layer</a><div class="what">Effective flood zones, for comparison.</div></li>
   </ul></div>
 
-  <h3>Tools</h3>
+  <h2 class="sec">Tools</h2>
   <div class="card"><ul class="src">
     <li><a href="https://www.hec.usace.army.mil/software/hec-ras/" target="_blank" rel="noopener">HEC-RAS (US Army Corps of Engineers)</a></li>
     <li><a href="https://github.com/gpt-cmdr/ras-commander" target="_blank" rel="noopener">ras-commander</a><div class="what">Used to load radar rainfall into HEC-RAS.</div></li>
     <li><a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a> and <a href="https://www.chartjs.org/" target="_blank" rel="noopener">Chart.js</a> for these pages; basemaps from Esri.</li>
   </ul></div>
 
-  <h3>License, credit and disclaimer</h3>
-  <div class="card fine" style="font-size:13.5px">© 2026 Scott Jeffers. Models, maps, results and text: <a href="https://github.com/scott-jeffers/exton-stormwater/blob/main/LICENSES/CC-BY-4.0.txt" target="_blank" rel="noopener">CC BY 4.0</a>. Code: <a href="https://github.com/scott-jeffers/exton-stormwater/blob/main/LICENSES/Apache-2.0.txt" target="_blank" rel="noopener">Apache 2.0</a>. Credit: <i>"Brandywine and Valley Creek HEC-RAS flood models by Scott Jeffers (2026), github.com/scott-jeffers/exton-stormwater, CC BY 4.0."</i><br><b>Not engineering work.</b> These are screening and planning tools for discussion. They are not prepared or sealed by a licensed Professional Engineer, not regulatory flood maps, and not reviewed or endorsed by FEMA, PA DEP, Chester County, CCWRA or any municipality. Do not use them for design, permitting, insurance or life-safety decisions. Provided as is, without warranty; use at your own risk. Third-party data keep their own terms (<a href="https://github.com/scott-jeffers/exton-stormwater/blob/main/NOTICE.md" target="_blank" rel="noopener">NOTICE</a>).</div>
-
-  <h3>Keeping this page current</h3>
-  <div class="card fine" style="font-size:13.5px">Model status lives in <code>County/data/program.json</code> and the studies list in <code>County/data/studies.json</code>. Brandywine results come from <code>County/results/results.json</code>, rebuilt from each model run. Code and data: <a href="https://github.com/scott-jeffers/exton-stormwater" target="_blank" rel="noopener">github.com/scott-jeffers/exton-stormwater</a>.</div>
+  <h2 class="sec">Keeping this atlas current</h2>
+  <div class="card fine">Model status lives in <code>County/data/program.json</code>, projects in <code>projects.json</code>, documents in <code>library.json</code> and <code>studies.json</code>, and flood-insurance summaries in <code>nfip_munis.geojson</code> (rebuilt by <code>County/tools/build_nfip_munis.py</code>). Model results come from <code>County/results/results.json</code>, rebuilt after each run.</div>
 </div></section>
 
-<script>
-'use strict';
-// =================================================================== shared
-const $ = id => document.getElementById(id);
-const fmt = n => n == null ? '–' : Math.round(n).toLocaleString();
-const pct = (a, b) => { if (a == null || !b) return '–'; const d = (a - b) / b * 100; const c = Math.abs(d) <= 15 ? 'pos' : Math.abs(d) <= 35 ? 'mid' : 'neg'; return `<span class="${c}">${d > 0 ? '+' : ''}${d.toFixed(0)}%</span>`; };
-const st = (c, t) => `<span class="st ${c}">${t}</span>`;
-const esc = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
-const get = u => fetch(u + (u.includes('?') ? '&' : '?') + 'v=' + Date.now()).then(r => r.json());
-const isPhone = () => window.innerWidth <= 900;
-const base = () => [
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {attribution: 'Esri, HERE, Garmin, OpenStreetMap', maxNativeZoom: 16, maxZoom: 19}),
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {maxNativeZoom: 16, maxZoom: 19, pane: 'shadowPane'})];
-$('draft').onclick = e => e.currentTarget.classList.toggle('open');
 
-// ---- Brandywine reference data
-const MODELNAME = {M01: 'Valley Creek (Exton)', M03: 'Upper East Branch', M12: 'Buck & Doe Run', M02: 'Downingtown', M04: 'Coatesville', M05: 'Main stem'};
-const MODELORDER = ['M03', 'M01', 'M12', 'M02', 'M04', 'M05'];
-const STORMS = [{id: 'p19', name: 'Ida, Sept 1 2021 (radar rain)'}, {id: 'p17', name: '100-year, 24-hr storm'}, {id: 'p14', name: '10-year, 24-hr storm'}, {id: 'p03', name: '10-year, 6-hr storm'}];
-const PROJ = [ // 2025 Flood Study priority projects in PA; last field 1 = location approximate
- ['Main stem','East Penn Railroad bridge replacement','Chadds Ford/Pennsbury','High','M05',39.8706,-75.5941,1],
- ['Main stem','US Rte 1 bridge replacement','Chadds Ford/Pennsbury','High','M05',39.8716,-75.5933,1],
- ['Main stem','PA Dam No. 1 removal','Chadds Ford/Pennsbury','Low','M05',39.8724,-75.5926,1],
- ['Main stem','Conservancy floodplain restoration','Chadds Ford/Pennsbury','Medium','M05',39.8734,-75.5917,1],
- ['East Branch','Rte 322 bridge replacement','East Bradford','Low','M02',39.99498,-75.69899,0],
- ['East Branch','Rte 30 Bus./Lancaster Ave bridge replacement','Downingtown','High','M02',40.00589,-75.70518,0],
- ['East Branch','Barneston Dam upgrades (labyrinth weir)','Wallace','High','M03',40.10164,-75.7902,0],
- ['West Branch','Reading Wilm. Northern RR bridge replacement','Modena','Medium','M04',39.9626,-75.8009,1],
- ['West Branch','Cleveland Cliffs rail bridge replacement','South Coatesville','Low','M04',39.9729,-75.8172,1],
- ['West Branch','East Glencrest Rd bridge replacement','Valley','Low','M04',39.98641,-75.82722,0],
- ['Beaver Creek','Lloyd Ave bridge replacement','Caln','Low','M02',40.00319,-75.72457,0],
- ['Beaver Creek','Manor Ave bridge replacement','Downingtown','High','M02',40.00752,-75.71178,0]];
-const DAMS = [
- ['Barneston','East Branch (Wallace)','Dry dam','M03','Study: modeled 100-yr outflow 1,297 cfs',40.10164,-75.7902],
- ['Marsh Creek Reservoir','Marsh Creek','Impoundment','M03','Study: Ida outflow ~369 cfs, pool ~365.5 ft (+6 ft)',40.05538,-75.71685],
- ['Wharton Blvd','Marsh Creek tributary','Stormwater dam','M03','Not in the Study',40.05974,-75.68335],
- ['Beaver Creek','Beaver Creek','Dry dam','M02','Study: restricts flow up to the 100-yr (rehab 2021–22)',40.03065,-75.78235],
- ['Hibernia (Chambers Lake)','Birch Run','Impoundment','M04','Study: restricts flow up to the 100-yr (rehab 2020)',40.02854,-75.84878]];
-const GAUGES = [ // id, name, lat, lon, Study recommendation, gauge-record Q10, Q100, Ida peak
- ['01480300','West Branch near Honey Brook',40.0728,-75.8611,'Review/revise NWS flood stage',3071,6300,null],
- ['01480500','West Branch at Coatesville',39.9857,-75.8274,'Review/revise NWS flood stage',5115,11746,null],
- ['01480617','West Branch at Modena',39.9618,-75.8013,'Review/revise NWS flood stage',6440,14155,12300],
- ['01480675','Marsh Creek near Glenmoore',40.0978,-75.7416,'',531,1029,null],
- ['01480700','East Branch near Downingtown (Dowlin Forge)',40.0347,-75.7085,'Develop a new NWS flood stage',5505,11591,16100],
- ['01480870','East Branch below Downingtown',39.9687,-75.6733,'Review/revise NWS flood stage',7578,14861,21000],
- ['01481000','Brandywine Creek at Chadds Ford',39.8697,-75.5935,'Review/revise NWS flood stage',15434,31913,49000]];
-const HWM = [ // name, lat, lon, Ida mark, FEMA 100-yr, model even rain, model radar, model radar + wet soil (AMC III)
- ['Rte 322 (Downingtown Pike)',39.99498,-75.69899,232.5,224.7,228.2,229.3,232.4],
- ['Pennsylvania Ave',40.00686,-75.70633,241.5,237.5,237.3,237.8,239.6],
- ['Rte 282 (Wallace Ave)',40.01438,-75.70467,248.0,246.3,244.2,244.2,245.0],
- ['Rte 30 Bypass',40.01763,-75.70689,255.1,251.7,251.0,251.1,252.4],
- ['Dowlin Forge Rd (USGS 01480700)',40.03487,-75.70852,270.8,266.2,266.9,266.8,269.9]];
-const RAIN = [['Modena',7.02,7.10],['Chester Springs',6.18,6.31],['Glenmoore (Marsh Creek)',4.99,5.04],['EB below Downingtown',5.83,6.20],['Marshallton',5.25,6.18],['Chambers Lake (Hibernia)',5.82,4.60],['Chadds Ford',3.28,2.70]];
-const usgsLink = id => `<a href="https://waterdata.usgs.gov/monitoring-location/${id}/" target="_blank" rel="noopener">USGS ${id}</a>`;
+<!-- ======================= ABOUT ======================= -->
+<section class="page" id="p-about"><div class="wrap narrowwrap">
+  <h1 class="ptitle">About this atlas</h1>
+  <p class="lede-sm">An independent, open project that gathers the Brandywine's flood history, studies and projects in one place, and builds open 2D flood models that anyone can use to test what comes next.</p>
+  <h2 class="sec">Not engineering work</h2>
+  <div class="disclaimer">
+    <p>These models, maps, dashboards and results are <b>screening and planning tools for education and discussion</b>.</p>
+    <ul>
+      <li>They are not engineering work and have not been prepared, reviewed or sealed by a licensed Professional Engineer.</li>
+      <li>They are not regulatory flood maps and do not replace FEMA Flood Insurance Rate Maps or any official study.</li>
+      <li>They have not been reviewed or endorsed by FEMA, PA DEP, PEMA, Chester County, the Chester County Water Resources Authority, the Brandywine Flood Study partners, or any municipality.</li>
+      <li>Many inputs are estimated: storm-sewer and culvert sizes, some dam outlets, bridge openings and soil conditions. Results can be wrong by several feet.</li>
+      <li>Do not use them for design, permitting, property transactions, insurance or life-safety decisions. Consult a licensed professional and the official studies, and in an emergency follow National Weather Service warnings and local emergency management.</li>
+    </ul>
+    <p>Provided as is, without warranty of any kind. Use at your own risk.</p>
+  </div>
+  <h2 class="sec">License and how to credit</h2>
+  <p>Models, maps, results and text are licensed under <a href="https://github.com/scott-jeffers/exton-stormwater/blob/main/LICENSES/CC-BY-4.0.txt" target="_blank" rel="noopener">Creative Commons Attribution 4.0</a>; code under <a href="https://github.com/scott-jeffers/exton-stormwater/blob/main/LICENSES/Apache-2.0.txt" target="_blank" rel="noopener">Apache 2.0</a>. Third-party data keep their own terms (<a href="https://github.com/scott-jeffers/exton-stormwater/blob/main/NOTICE.md" target="_blank" rel="noopener">notice</a>). Please credit:</p>
+  <blockquote class="cite">Brandywine and Valley Creek HEC-RAS flood models by Scott Jeffers (2026), github.com/scott-jeffers/exton-stormwater, licensed CC BY 4.0. Not engineering work; not reviewed or endorsed by any agency.</blockquote>
+  <h2 class="sec">Questions and corrections</h2>
+  <p>Spotted an error, or have better data (dam outlets, bridge drawings, high-water marks)? Open an issue on <a href="https://github.com/scott-jeffers/exton-stormwater/issues" target="_blank" rel="noopener">GitHub</a>. Corrections are logged under <a href="#news">What's new</a>.</p>
+</div></section>
 
-let R = null;   // Brandywine results
-const results = get('results/results.json').then(j => (R = j));
-
-// =================================================================== router
-const inited = {};
-function show(page, sub) {
-  if (page === 'overview') page = 'story';
-  if (!$('p-' + page)) page = 'story';
-  document.querySelectorAll('section.page').forEach(s => s.classList.toggle('on', s.id === 'p-' + page));
-  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.p === page));
-  if (!inited[page]) { inited[page] = true; ({story: initStory, program: initProgram, projects: initProjects, library: initLibrary, brandywine: initBrandywine, checks: initChecks}[page] || (() => {}))(); }
-  if (page === 'brandywine' && sub) bTab(sub);
-  setTimeout(() => { ['_mapP', '_mapB', '_mapS', '_mapPr'].forEach(k => { if (window[k]) window[k].invalidateSize(); }); }, 50);
-}
-function route() {
-  const h = location.hash.slice(1);
-  if (h === 'dashboards') { show('story'); setTimeout(() => $('dashboards').scrollIntoView({behavior: 'smooth'}), 60); return; }
-  const [page, sub] = h.split('/'); show(page || 'story', sub); if (!sub) window.scrollTo(0, 0);
-}
-window.addEventListener('hashchange', route);
-
-// =================================================================== story / projects / library shared
-const PSTAT = {'Complete': '#2e7d32', 'Underway': '#0ea5e9', 'Funded': '#0f5f8c', 'Applied': '#8e5cd9', 'Recommended': '#f59e0b', 'Further study': '#94a3b8', 'Not recommended': '#cbd5e1'};
-const money = n => n == null ? '' : n >= 1e6 ? '$' + (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + 'M' : '$' + Math.round(n / 1000) + 'k';
-const projects = get('data/projects.json'), nfip = get('data/nfip_munis.geojson');
-const projIcon = p => L.divIcon({className: '', iconSize: [16, 16], iconAnchor: [8, 8],
-  html: `<div style="width:14px;height:14px;border-radius:50%;background:${PSTAT[p.status]};border:2px ${p.approx ? 'dashed' : 'solid'} #fff;box-shadow:0 0 0 1px #444"></div>`});
-const projHtml = p => `<span class="chip" style="background:${PSTAT[p.status]}">${p.status}</span><b>${esc(p.name)}</b>` +
-  `<div class="fine">${esc(p.type)} · ${esc(p.muni)}${p.stream && p.stream !== '—' ? ' · ' + esc(p.stream) : ''}<br>${esc(p.year || '')}${p.lead && p.lead !== '—' ? ' · ' + esc(p.lead) : ''}</div>` +
-  (p.cost ? `<div style="margin:4px 0"><b>${money(p.cost)}</b>${p.funding ? ' · ' + esc(p.funding) : ''}</div>` : (p.funding ? `<div class="fine">${esc(p.funding)}</div>` : '')) +
-  (p.priority ? `<div class="fine">Flood Study priority: <b>${p.priority}</b></div>` : '') +
-  `<p style="margin:6px 0">${esc(p.summary)}</p>` + (p.model ? `<p style="margin:6px 0"><b>Our models:</b> ${esc(p.model)}</p>` : '') +
-  (p.approx ? `<div class="fine">Map location approximate.</div>` : '') + (p.source ? `<a href="${p.source}" target="_blank" rel="noopener">Source ↗</a>` : '');
-const claimColor = v => v >= 3e6 ? '#7f1d1d' : v >= 1e6 ? '#b91c1c' : v >= 4e5 ? '#ef4444' : v >= 1e5 ? '#fca5a5' : v > 0 ? '#fee2e2' : '#f8fafc';
-const nfipLayer = fc => L.geoJSON(fc, {style: f => ({color: '#9ca3af', weight: .7, fillColor: claimColor(f.properties.paid), fillOpacity: .75}),
-  onEachFeature: (f, l) => { const p = f.properties;
-    l.bindPopup(`<b>${esc(p.name)} ${esc(p.type)}</b><br>Flood-insurance claims since 1978: <b>${p.claims}</b> (${money(p.paid) || '$0'})<br>Ida (Sept 2021): ${p.ida_claims} claims (${money(p.ida_paid) || '$0'})<br>Repeatedly flooded properties: <b>${p.rl}</b>${p.srl ? ` (${p.srl} severe)` : ''}, ${p.rl_mitigated} marked mitigated` +
-      (Object.keys(p.top_years || {}).length ? `<br><span class="fine">Most claims: ${Object.entries(p.top_years).map(([y, n]) => `${y} (${n})`).join(', ')}</span>` : '') +
-      `<div class="fine">FEMA NFIP, insured losses only.</div>`); }});
-const nfipLegend = () => `<b>Flood-insurance payouts since 1978</b><br>` + [[3e6, '$3M+'], [1e6, '$1–3M'], [4e5, '$400k–1M'], [1e5, '$100–400k'], [1, 'under $100k'], [0, 'none']].map(([v, t]) => `<span class="sw" style="background:${claimColor(v)};display:inline-block;width:12px;height:10px;margin-right:5px;border:1px solid #ccc"></span>${t}`).join('<br>');
-const statusLegend = sts => sts.map(s => `<span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${PSTAT[s]};margin-right:5px;vertical-align:-1px"></span>${s}`).join('<br>');
-
-// =================================================================== story
-function initStory() {
-  const map = window._mapS = L.map('mapS', {zoomControl: !isPhone(), scrollWheelZoom: false}).setView([39.98, -75.72], 10);
-  base().forEach(l => l.addTo(map));
-  Promise.all([get('data/models.geojson'), get('data/usgs_gauges.geojson'), get('data/county_outline.geojson'), nfip, projects, get('results/mary_footprint.geojson').catch(() => null)])
-  .then(([models, usgs, county, nf, pr, mary]) => {
-    const bw = models.features.filter(f => ['M01', 'M02', 'M03', 'M04', 'M05', 'M12'].includes(f.properties.model_id));
-    const outlines = L.geoJSON({type: 'FeatureCollection', features: bw}, {style: {color: '#0f5f8c', weight: 2, fillColor: '#0f5f8c', fillOpacity: .06}, interactive: false});
-    const countyL = L.geoJSON(county, {style: {color: '#111', weight: 2.5, fill: false}, interactive: false});
-    const bwB = outlines.getBounds();
-    const gauges = L.layerGroup();
-    GAUGES.filter(g => g[7]).forEach(g => L.circleMarker([g[2], g[3]], {radius: 7 + g[7] / 8000, color: '#fff', weight: 2, fillColor: '#1d4ed8', fillOpacity: .95})
-      .bindTooltip(`${g[1]}<br><b>Ida peak ${g[7].toLocaleString()} cfs</b>`, {direction: 'right', permanent: !isPhone()}).addTo(gauges));
-    const town = (ll, t) => L.marker(ll, {interactive: false, icon: L.divIcon({className: '', html: `<div style="font:700 13px system-ui;color:#13243b;text-shadow:0 0 3px #fff,0 0 3px #fff;white-space:nowrap">${t}</div>`})});
-    const towns = L.layerGroup([town([40.0086, -75.703], 'Downingtown'), town([39.9832, -75.8238], 'Coatesville'), town([39.8705, -75.5935], 'Chadds Ford'), town([39.9606, -75.6055], 'West Chester')]);
-    const nfL = nfipLayer(nf);
-    const P = pr.items.filter(p => p.lat != null);
-    const projLayer = f => L.layerGroup(P.filter(f).map(p => L.marker([p.lat, p.lon], {icon: projIcon(p)}).bindPopup(projHtml(p), {maxWidth: 320})));
-    const bridges = projLayer(p => p.status === 'Recommended' && p.type === 'Bridge / culvert' || p.id.startsWith('DAM') || p.id === 'FS-BARN');
-    const recs = projLayer(p => ['Recommended', 'Further study', 'Applied'].includes(p.status));
-    const since = projLayer(p => ['Complete', 'Underway', 'Funded', 'Applied'].includes(p.status));
-    const hwm = L.layerGroup(HWM.map(h => L.circleMarker([h[1], h[2]], {radius: 8, color: '#7c2d12', weight: 2, fillColor: Math.abs(h[7] - h[3]) <= 1 ? '#22c55e' : '#fdba74', fillOpacity: 1})
-      .bindTooltip(`${h[0]}<br>Ida mark ${h[3]} ft · model ${h[7]} ft (${(h[7] - h[3]).toFixed(1)})`, {direction: 'left', permanent: !isPhone()})));
-    const maryL = mary ? L.geoJSON(mary, {style: {color: '#7c3aed', weight: 2, fillColor: '#a78bfa', fillOpacity: .45}}).bindTooltip('Mary Street floodplain cut (tested)') : L.layerGroup();
-    const V = {
-      ida: {layers: [outlines, gauges, towns], fit: bwB, leg: '<b>Ida peak flows</b> at USGS gauges (cfs)<br><span style="color:#0f5f8c">▭</span> Brandywine above Chadds Ford'},
-      history: {layers: [nfL, countyL], fit: countyL.getBounds(), leg: nfipLegend()},
-      why: {layers: [outlines, bridges, towns], fit: bwB, leg: '<b>Flood Study priority crossings and dams</b><br>' + statusLegend(['Complete', 'Recommended'])},
-      plan: {layers: [outlines, recs, towns], fit: bwB, leg: '<b>Flood Study recommendations</b><br>' + statusLegend(['Recommended', 'Further study', 'Applied'])},
-      since: {layers: [countyL, since, towns], fit: countyL.getBounds(), leg: '<b>Done, under way or funded</b><br>' + statusLegend(['Complete', 'Underway', 'Funded', 'Applied'])},
-      models: {layers: [hwm, maryL, outlines], fit: L.latLngBounds([[39.99, -75.725], [40.022, -75.695]]), leg: '<b>Ida high-water marks, Downingtown</b><br><span style="color:#22c55e">●</span> model within 1 ft · <span style="color:#fdba74">●</span> model low<br><span style="color:#7c3aed">■</span> Mary Street cut (tested)'},
-      next: {layers: [outlines, since, recs], fit: bwB, leg: statusLegend(['Complete', 'Underway', 'Funded', 'Applied', 'Recommended', 'Further study'])}};
-    let cur = null; const on = new Set();
-    const setV = k => { if (k === cur || !V[k]) return; cur = k; const v = V[k];
-      on.forEach(l => { if (!v.layers.includes(l)) { map.removeLayer(l); on.delete(l); } });
-      v.layers.forEach(l => { if (!on.has(l)) { l.addTo(map); on.add(l); } });
-      map.flyToBounds(v.fit, {padding: [20, 20], duration: .8, maxZoom: 14}); $('sLeg').innerHTML = `<div class="lh" onclick="this.parentNode.classList.toggle('open')">Legend <span>▾</span></div><div class="lb">${v.leg}</div>`;
-      document.querySelectorAll('.chap').forEach(c => c.classList.toggle('on', c.dataset.v === k)); };
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setV(e.target.dataset.v); }), {rootMargin: isPhone() ? '-45% 0px -45% 0px' : '-40% 0px -50% 0px'});
-    document.querySelectorAll('.chap').forEach(c => io.observe(c));
-    setV('ida');
-  });
-}
-
-// =================================================================== projects
-function initProjects() {
-  const map = window._mapPr = L.map('mapPr').setView([39.98, -75.72], 10);
-  base().forEach(l => l.addTo(map));
-  get('data/county_outline.geojson').then(c => L.geoJSON(c, {style: {color: '#111', weight: 2.5, fill: false}, interactive: false}).addTo(map));
-  projects.then(pr => {
-    const P = pr.items, mk = {};
-    P.forEach(p => { if (p.lat == null) return; mk[p.id] = L.marker([p.lat, p.lon], {icon: projIcon(p)}).bindPopup(projHtml(p), {maxWidth: 330}).addTo(map); });
-    const cnt = s => P.filter(p => s.includes(p.status)).length;
-    const funded = P.filter(p => ['Complete', 'Underway', 'Funded'].includes(p.status) && p.cost).reduce((a, p) => a + p.cost, 0);
-    $('prKpis').innerHTML = `<div><b>${cnt(['Complete', 'Underway', 'Funded'])}</b><span>done, under way or funded</span></div><div><b>${cnt(['Applied', 'Recommended', 'Further study'])}</b><span>applied for or recommended</span></div><div><b>${money(funded)}</b><span>cost of work done, under way or funded (where known)</span></div>`;
-    let fs = 'All', ft = 'All', q = '';
-    const chips = (id, vals, cur, set) => { $(id).innerHTML = ['All', ...vals].map(v => `<button data-v="${v}" class="${v === cur ? 'on' : ''}">${v}</button>`).join('');
-      $(id).querySelectorAll('button').forEach(b => b.onclick = () => { set(b.dataset.v); $(id).querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); render(); }); };
-    chips('prS', Object.keys(PSTAT), fs, v => fs = v);
-    chips('prT', [...new Set(P.map(p => p.type))].sort(), ft, v => ft = v);
-    $('prQ').oninput = e => { q = e.target.value.toLowerCase(); render(); };
-    const order = Object.keys(PSTAT);
-    function render() {
-      const L2 = P.filter(p => (fs === 'All' || p.status === fs) && (ft === 'All' || p.type === ft) && (!q || JSON.stringify(p).toLowerCase().includes(q)))
-        .sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status) || (b.cost || 0) - (a.cost || 0));
-      Object.entries(mk).forEach(([id, m]) => { const show = L2.some(p => p.id === id); if (show && !map.hasLayer(m)) m.addTo(map); if (!show && map.hasLayer(m)) map.removeLayer(m); });
-      $('prList').innerHTML = L2.map(p => `<div class="prj" data-id="${p.id}"><span class="chip" style="background:${PSTAT[p.status]}">${p.status}</span><span class="t">${esc(p.name)}</span>` +
-        `<div class="m">${esc(p.type)} · ${esc(p.muni)}${p.cost ? ' · ' + money(p.cost) : ''}${p.priority ? ' · ' + p.priority + ' priority' : ''}${p.model ? ' · <b>modeled</b>' : ''}${p.lat == null ? ' · no map point' : p.approx ? ' · ◌' : ''}</div></div>`).join('') || '<p class="fine">No projects match.</p>';
-      $('prList').querySelectorAll('.prj').forEach(el => el.onclick = () => { const p = P.find(x => x.id === el.dataset.id), m = mk[p.id];
-        document.querySelectorAll('.prj').forEach(e => e.classList.toggle('sel', e === el));
-        if (isPhone()) window.scrollTo({top: 0, behavior: 'smooth'});
-        if (m) { map.setView(m.getLatLng(), Math.max(map.getZoom(), 13)); m.openPopup(); } else L.popup({maxWidth: 330}).setLatLng(map.getCenter()).setContent(projHtml(p)).openOn(map); });
-    }
-    render();
-    const lg = L.control({position: 'bottomright'}); lg.onAdd = () => { const d = L.DomUtil.create('div', 'legend'); d.innerHTML = statusLegend(Object.keys(PSTAT)) + '<br><span class="fine">dashed ring = approximate</span>'; return d; }; lg.addTo(map);
-  });
-}
-
-// =================================================================== library
-function initLibrary() {
-  const LT = {Study: '#0f5f8c', Plan: '#2e7d32', RFP: '#b45309', Grant: '#8e5cd9', Report: '#475569', News: '#be123c', Data: '#0891b2', Model: '#13243b', Dashboard: '#ea580c'};
-  get('data/library.json').then(lib => {
-    const I = lib.items; let t = 'All', q = '';
-    $('libT').innerHTML = ['All', ...Object.keys(LT).filter(k => I.some(x => x.type === k))].map(v => `<button data-v="${v}" class="${v === 'All' ? 'on' : ''}">${v}${v === 'All' ? '' : ' (' + I.filter(x => x.type === v).length + ')'}</button>`).join('');
-    $('libT').querySelectorAll('button').forEach(b => b.onclick = () => { t = b.dataset.v; $('libT').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); render(); });
-    $('libQ').oninput = e => { q = e.target.value.toLowerCase(); render(); };
-    const order = Object.keys(LT);
-    function render() {
-      const L2 = I.filter(x => (t === 'All' || x.type === t) && (!q || JSON.stringify(x).toLowerCase().includes(q)))
-        .sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type) || String(b.date).localeCompare(String(a.date)));
-      $('libN').textContent = `${L2.length} of ${I.length} items`;
-      $('libList').innerHTML = L2.map(x => `<div class="lib"><span class="chip" style="background:${LT[x.type] || '#555'}">${x.type}</span>` +
-        `<a class="ti" href="${x.url}" target="_blank" rel="noopener">${esc(x.title)} ↗</a><div class="m">${esc(x.org)}${x.date ? ' · ' + esc(x.date) : ''}${x.status ? ' · ' + esc(x.status) : ''}</div>` +
-        `${x.summary ? `<p>${esc(x.summary)}</p>` : ''}</div>`).join('');
-    }
-    render();
-  });
-}
-
-// =================================================================== county program
-function initProgram() {
-  const PHASES = [
-    {phase: 0, label: 'Modeled', color: 'var(--done)', hideInList: true},
-    {phase: 1, label: 'Phase 1: Brandywine chain (top-down)', color: 'var(--p1)'},
-    {phase: 2, label: 'Phase 2: Schuylkill towns', color: 'var(--p2)'},
-    {phase: 3, label: 'Phase 3: Christina, eastern creeks, Schuylkill tributaries', color: 'var(--p3)'},
-    {phase: 4, label: 'Phase 4: rural south-west', color: 'var(--p4)'}];
-  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v.replace(/var\((.*)\)/, '$1')).trim() || v;
-  const colorFor = m => m.status === 'In progress' ? css('var(--prog)') : m.status === 'Next' ? css('var(--next)') : css(PHASES.find(p => p.phase === m.phase)?.color || 'var(--p4)');
-  const STYPE = {Study: '#0f766e', RFP: '#c2410c', Plan: '#6d28d9', Grant: '#ca8a04'};
-  const map = window._mapP = L.map('mapP', {zoomControl: true}).setView([39.98, -75.75], 10);
-  const light = L.layerGroup(base()).addTo(map);
-  const imagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {attribution: 'Esri World Imagery', maxZoom: 19});
-  Promise.all(['program.json', 'models.geojson', 'watersheds.geojson', 'county_outline.geojson', 'usgs_gauges.geojson', 'noaa_gauges.geojson', 'flow_links.geojson', 'studies.json'].map(f => get('data/' + f)))
-  .then(([prog, models, sheds, county, usgs, noaa, links, studies]) => {
-    const P = prog.models;
-    models.features.forEach(f => Object.assign(f.properties, P[f.properties.model_id] || {}));
-    const total = models.features.reduce((s, f) => s + f.properties.sq_mi, 0);
-    const doneSq = models.features.filter(f => f.properties.phase === 0).reduce((s, f) => s + f.properties.sq_mi, 0);
-    $('barDone').style.width = (doneSq / total * 100).toFixed(1) + '%';
-    $('barText').textContent = `${doneSq.toFixed(0)} of ${total.toFixed(0)} sq mi fully modeled (${(doneSq / total * 100).toFixed(1)}%); the other five Brandywine models (271 sq mi) are in progress`;
-    const byId = {}; models.features.forEach(f => byId[f.properties.model_id] = f.properties);
-    const shedLayer = L.geoJSON(sheds, {style: f => ({color: '#fff', weight: 1, fillColor: colorFor(byId[f.properties.model_id]), fillOpacity: .55}),
-      onEachFeature: (f, l) => l.bindTooltip(`${f.properties.watershed} (${f.properties.sq_mi} sq mi)<br><b>${byId[f.properties.model_id].model}</b>`, {sticky: true})}).addTo(map);
-    const modelLayers = {};
-    const modelLayer = L.geoJSON(models, {style: {color: '#1f2937', weight: 2.2, fill: true, fillOpacity: 0},
-      onEachFeature: (f, l) => { modelLayers[f.properties.model_id] = l; l.on('click', () => select(f.properties.model_id)); }}).addTo(map);
-    const flowLayer = L.layerGroup().addTo(map);
-    links.features.forEach(f => { const ll = f.geometry.coordinates.map(([x, y]) => [y, x]);
-      L.polyline(ll, {color: '#111', weight: 2.5, dashArray: '6 4', interactive: false}).addTo(flowLayer);
-      const [a, b] = ll, ang = Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI;
-      L.marker(b, {interactive: false, icon: L.divIcon({className: '', iconSize: [18, 18], iconAnchor: [9, 9], html: `<div style="transform:rotate(${-ang}deg);font-size:18px;line-height:18px;color:#111">&#10148;</div>`})}).addTo(flowLayer); });
-    const countyLayer = L.geoJSON(county, {style: {color: '#111', weight: 3.5, fill: false}, interactive: false}).addTo(map);
-    map.fitBounds(countyLayer.getBounds(), {padding: [10, 10]});
-    map.createPane('gauges'); map.getPane('gauges').style.zIndex = 650;
-    const usgsLayer = L.layerGroup().addTo(map), noaaLayer = L.layerGroup().addTo(map);
-    usgs.features.forEach(f => { const p = f.properties, [x, y] = f.geometry.coordinates;
-      const m = L.circleMarker([y, x], {pane: 'gauges', radius: 5, color: '#fff', weight: 1.5, fillColor: '#1d4ed8', fillOpacity: 1}).addTo(usgsLayer);
-      m.bindPopup(`<b>USGS ${p.usgs_id}</b><br>${p.name}<div id="u${p.usgs_id}" class="fine">Loading latest reading…</div><a href="${p.usgs_page}" target="_blank" rel="noopener">USGS page</a>`);
-      m.on('popupopen', () => latestUSGS(p.usgs_id)); });
-    noaa.features.forEach(f => { const p = f.properties, [x, y] = f.geometry.coordinates;
-      const m = L.circleMarker([y, x], {pane: 'gauges', radius: p.forecast_point === 'Yes' ? 8 : 6, color: '#fff', weight: 2, fillColor: p.forecast_point === 'Yes' ? '#e11d48' : '#fda4af', fillOpacity: 1}).addTo(noaaLayer);
-      m.bindPopup(`<b>NOAA ${p.lid}</b><br>${p.name}<div id="n${p.lid}" class="fine">Loading status…</div><a href="${p.noaa_page}" target="_blank" rel="noopener">NOAA hydrograph</a>`);
-      m.on('popupopen', () => statusNOAA(p.lid)); });
-    const studyLayer = L.layerGroup().addTo(map), studyMarkers = {};
-    const studyHtml = it => `<span class="chip" style="background:${STYPE[it.type]}">${it.type}</span><b>${esc(it.title)}</b>` +
-      `<div class="fine">${esc(it.org)} · ${esc(it.date)}<br><i>${esc(it.status)}</i></div><p style="margin:6px 0">${esc(it.summary)}</p>` +
-      `<p style="margin:6px 0"><b>For the models:</b> ${esc(it.for_us)}</p>` +
-      `<div class="fine">Models: ${it.models.map(m => byId[m] ? byId[m].model : m).join(', ')}</div><a href="${it.url}" target="_blank" rel="noopener">Open source document ↗</a>`;
-    studies.items.forEach(it => { if (it.lat == null) return;
-      const m = L.marker([it.lat, it.lon], {pane: 'gauges', icon: L.divIcon({className: '', iconSize: [16, 16], iconAnchor: [8, 8],
-        html: `<div style="width:13px;height:13px;transform:rotate(45deg);background:${STYPE[it.type]};border:2px solid #fff;box-shadow:0 0 0 1px #555"></div>`})}).addTo(studyLayer);
-      m.bindPopup(studyHtml(it), {maxWidth: 340}); studyMarkers[it.id] = m; });
-    let sFilter = 'All';
-    const openStudy = sid => { const it = studies.items.find(x => x.id === sid), mk = studyMarkers[sid];
-      if (isPhone()) window.scrollTo({top: 0, behavior: 'smooth'});
-      if (mk) { map.setView(mk.getLatLng(), Math.max(map.getZoom(), 12)); mk.openPopup(); }
-      else L.popup({maxWidth: 340}).setLatLng(map.getCenter()).setContent(studyHtml(it)).openOn(map); };
-    const renderStudies = () => { const box = $('studies');
-      box.innerHTML = studies.items.filter(it => sFilter === 'All' || it.type === sFilter).map(it =>
-        `<div class="study" data-sid="${it.id}"><span class="chip" style="background:${STYPE[it.type]}">${it.type}</span><b>${esc(it.title)}</b><div class="fine">${esc(it.date)} · ${esc(it.status)}</div></div>`).join('');
-      box.querySelectorAll('.study').forEach(el => el.onclick = () => openStudy(el.dataset.sid)); };
-    $('sfilters').innerHTML = ['All', ...Object.keys(STYPE)].map(t => `<button data-t="${t}" class="${t === 'All' ? 'on' : ''}">${t}</button>`).join('');
-    document.querySelectorAll('#sfilters button').forEach(b => b.onclick = () => { sFilter = b.dataset.t; document.querySelectorAll('#sfilters button').forEach(x => x.classList.toggle('on', x === b)); renderStudies(); });
-    renderStudies();
-    const lc = L.control.layers({'Light map': light, 'Imagery': imagery}, {'Watersheds by status': shedLayer, 'Model outlines': modelLayer, 'Flow between models': flowLayer, 'County line': countyLayer, 'USGS gauges': usgsLayer, 'NOAA river gauges': noaaLayer, 'Studies, plans & RFPs': studyLayer}, {collapsed: true}).addTo(map);
-    nfip.then(fc => lc.addOverlay(nfipLayer(fc), 'Flood-insurance claims by municipality (FEMA)'));
-    projects.then(pr => lc.addOverlay(L.layerGroup(pr.items.filter(p => p.lat != null).map(p => L.marker([p.lat, p.lon], {pane: 'gauges', icon: projIcon(p)}).bindPopup(projHtml(p), {maxWidth: 320}))), 'Flood projects (see Projects page)'));
-    const legend = L.control({position: 'bottomright'});
-    legend.onAdd = () => { const d = L.DomUtil.create('div', 'legend');
-      d.innerHTML = `<div style="cursor:pointer;font-weight:600" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'':'none'">Legend ▾</div><div style="${isPhone() ? 'display:none' : ''}">` +
-        PHASES.map(p => `<div><span class="sw" style="background:${css(p.color)}"></span>${p.label}</div>`).join('') +
-        `<div><span class="sw" style="background:${css('var(--prog)')}"></span>In progress</div><div><span class="sw" style="background:${css('var(--next)')}"></span>Next</div>` +
-        `<div>&#10148; feeds the next model</div>` + Object.entries(STYPE).map(([k, c]) => `<div><span class="sw" style="background:${c};transform:rotate(45deg)"></span>${k}</div>`).join('') + `</div>`;
-      return d; };
-    legend.addTo(map);
-    const list = $('pList');
-    PHASES.filter(ph => !ph.hideInList).forEach(ph => {
-      const ms = models.features.map(f => f.properties).filter(p => p.phase === ph.phase || (ph.phase === 1 && p.phase === 0)).sort((a, b) => a.build_order - b.build_order);
-      if (!ms.length) return;
-      list.insertAdjacentHTML('beforeend', `<h4>${ph.label} · ${ms.reduce((s, p) => s + p.sq_mi, 0).toFixed(0)} sq mi</h4>`);
-      ms.forEach(p => list.insertAdjacentHTML('beforeend', `<div class="model" data-id="${p.model_id}"><span class="sw" style="background:${colorFor(p)}"></span><div>` +
-        `<div class="n">${p.model}<span class="tag">${p.sq_mi} sq mi</span>${p.status !== 'Planned' ? `<span class="tag" style="background:${colorFor(p)};color:#fff">${p.status}</span>` : ''}</div><div class="m">${p.towns}</div></div></div>`));
-    });
-    list.querySelectorAll('.model').forEach(el => el.onclick = () => select(el.dataset.id));
-    function select(id) {
-      const p = byId[id], l = modelLayers[id];
-      Object.values(modelLayers).forEach(x => x.setStyle({weight: 2.2, color: '#1f2937'}));
-      l.setStyle({weight: 5, color: '#111'}); l.bringToFront(); map.fitBounds(l.getBounds(), {padding: [30, 30]});
-      document.querySelectorAll('.model').forEach(e => e.classList.toggle('sel', e.dataset.id === id));
-      const rel = studies.items.filter(it => it.models.includes(id) && it.models.length < 10);
-      const d = $('pDetail'); d.style.display = 'block';
-      d.innerHTML = `<h3>${p.model}</h3><div class="fine">${p.status} · ${p.phase === 0 ? 'done' : 'phase ' + p.phase}</div><p style="margin:6px 0">${p.notes}</p>` +
-        `<table class="fine"><tr><td>Area</td><td><b>${p.sq_mi} sq mi</b></td></tr><tr><td>Inflow from</td><td>${p.inflow_from}</td></tr><tr><td>Drains to</td><td>${p.drains_to}</td></tr><tr><td>Towns</td><td>${p.towns}</td></tr><tr><td>Gauges</td><td>${p.usgs_gauges} USGS, ${p.noaa_forecast_points} NOAA forecast</td></tr></table>` +
-        (['M01', 'M02', 'M03', 'M04', 'M05', 'M12'].includes(id) ? `<p style="margin:6px 0"><a href="#brandywine">See Brandywine results →</a></p>` : '') +
-        (p.dashboard ? `<p style="margin:6px 0"><a href="${p.dashboard}" target="_blank" rel="noopener">Open the flood dashboard ↗</a></p>` : '') +
-        (rel.length ? `<div class="fine" style="margin-top:6px"><b>Related studies, plans &amp; RFPs</b></div>` + rel.map(it => `<div class="fine" style="margin:3px 0"><span class="chip" style="background:${STYPE[it.type]}">${it.type}</span><a href="#program" data-s="${it.id}">${esc(it.title)}</a></div>`).join('') : '');
-      d.querySelectorAll('a[data-s]').forEach(a => a.onclick = e => { e.preventDefault(); openStudy(a.dataset.s); });
-      if (isPhone()) window.scrollTo({top: 0, behavior: 'smooth'});
-    }
-  });
-}
-function latestUSGS(id) {
-  const el = () => $('u' + id);
-  fetch(`https://api.waterdata.usgs.gov/ogcapi/v0/collections/latest-continuous/items?f=json&monitoring_location_id=USGS-${id}&limit=20`).then(r => r.json()).then(j => {
-    const v = {}; j.features.forEach(f => v[f.properties.parameter_code] = f.properties); const s = v['00065'], q = v['00060'];
-    if (el()) el().innerHTML = (s ? `Stage <b>${s.value} ft</b>` : '') + (q ? ` · Flow <b>${q.value} cfs</b>` : '') + ((s || q) ? `<br>${new Date((s || q).time).toLocaleString()}` : 'No recent reading');
-  }).catch(() => { if (el()) el().textContent = 'Could not reach USGS'; });
-}
-function statusNOAA(lid) {
-  const el = () => $('n' + lid);
-  fetch(`https://api.water.noaa.gov/nwps/v1/gauges/${lid}`).then(r => r.json()).then(g => {
-    const o = g.status?.observed, f = g.status?.forecast;
-    const f2 = x => x && x.primary > -999 ? `${x.primary} ${x.primaryUnit} (${x.floodCategory === 'no_flooding' ? 'no flooding' : x.floodCategory})` : 'none';
-    if (el()) el().innerHTML = `Now: <b>${f2(o)}</b><br>Forecast crest: <b>${f2(f)}</b>`;
-  }).catch(() => { if (el()) el().textContent = 'Could not reach NOAA'; });
-}
-
-// =================================================================== Brandywine
-let chart = null;
-function bTab(t) {
-  document.querySelectorAll('#btabs button').forEach(x => x.classList.toggle('on', x.dataset.t === t));
-  document.querySelectorAll('#p-brandywine .pp').forEach(p => p.classList.toggle('on', p.id === 'b-' + t));
-  if (t === 'run') drawRun();
-}
-function initBrandywine() {
-  document.querySelectorAll('#btabs button').forEach(b => b.onclick = () => bTab(b.dataset.t));
-  $('lbtn').onclick = () => { const c = $('ctlB'); c.classList.toggle('open'); $('lbtn').textContent = c.classList.contains('open') ? 'Layers ▴' : 'Layers ▾'; };
-  const map = window._mapB = L.map('mapB').setView([39.99, -75.74], 11);
-  base().forEach(l => l.addTo(map));
-  const icon = (c, round) => L.divIcon({className: '', html: `<div class="mk" style="background:${c};${round ? 'border-radius:50%' : ''}"></div>`, iconSize: [14, 14]});
-  const projL = L.layerGroup(PROJ.map(p => L.marker([p[5], p[6]], {icon: icon(p[3] === 'High' ? '#b91c1c' : p[3] === 'Medium' ? '#d97706' : '#64748b')}).bindPopup(`<b>${p[1]}</b><br>${p[0]} · ${p[2]}<br>Flood Study priority: ${p[3]}<br>Model: ${MODELNAME[p[4]]}${p[7] ? '<br><i>Location approximate</i>' : ''}`)));
-  const damL = L.layerGroup(DAMS.map(d => L.marker([d[5], d[6]], {icon: icon('#0f5f8c')}).bindPopup(`<b>${d[0]} Dam</b><br>${d[1]} · ${d[2]}<br>${d[4]}`)));
-  const gaugeL = L.layerGroup(GAUGES.map(g => L.marker([g[2], g[3]], {icon: icon('#10b981', 1)}).bindPopup(`<b>${usgsLink(g[0])}</b><br>${g[1]}<br>Gauge record: 10-yr ~${fmt(g[5])} cfs, 100-yr ~${fmt(g[6])} cfs${g[7] ? `<br>Ida 2021 peak: ${fmt(g[7])} cfs` : ''}${g[4] ? `<br>Flood Study: ${g[4]}` : ''}`)));
-  const hwmL = L.layerGroup(HWM.map(h => L.circleMarker([h[1], h[2]], {radius: 7, color: '#7c2d12', weight: 2, fillColor: '#fdba74', fillOpacity: 1}).bindPopup(`<b>${h[0]}</b><br>Ida mark ${h[3]} ft · model (radar) ${h[6]} ft (${(h[6] - h[3]).toFixed(1)} ft)<br>model (radar + wet soil) ${h[7]} ft (${(h[7] - h[3]).toFixed(1)} ft)`)));
-  const maryL = L.layerGroup(), bl = L.layerGroup(); let ov = [];
-  get('results/mary_footprint.geojson').then(g => maryL.addLayer(L.geoJSON(g, {style: {color: '#15803d', weight: 2, fillColor: '#4ade80', fillOpacity: .35, dashArray: '4 3'}}).bindPopup('<b>Mary Street wetland concept</b><br>About 40 acres lowered 1.5 ft on average. 100-yr test running.')));
-  const tog = {lProj: projL, lDam: damL, lGauge: gaugeL, lHwm: hwmL, lMary: maryL, lBld: bl};
-  Object.entries(tog).forEach(([id, l]) => { if ($(id).checked) l.addTo(map); $(id).onchange = e => e.target.checked ? l.addTo(map) : map.removeLayer(l); });
-  $('lDepth').onchange = () => draw();
-  $('storm').innerHTML = STORMS.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
-  $('storm').onchange = () => { draw(); drawRun(); };
-  window._zoomB = (a, b, z) => { map.setView([a, b], z || 15); if (isPhone()) window.scrollTo({top: 0, behavior: 'smooth'}); };
-  const runs = p => Object.values(R.runs).filter(r => r.plan === p).sort((a, b) => MODELORDER.indexOf(a.model) - MODELORDER.indexOf(b.model));
-  const r = (m, p) => R.runs[m + '_' + p];
-  function draw() {
-    ov.forEach(o => map.removeLayer(o)); ov = []; bl.clearLayers();
-    const p = $('storm').value, rs = runs(p);
-    $('cov').textContent = 'Covers: ' + (rs.map(x => MODELNAME[x.model]).join(', ') || 'none yet');
-    rs.forEach(x => { if ($('lDepth').checked) ov.push(L.imageOverlay('results/img/' + x.model + '_' + p + '.png', x.bounds, {opacity: .85}).addTo(map));
-      x.bpts.forEach(([a, b, d]) => L.circleMarker([a, b], {radius: d >= 2 ? 3 : 2, color: '#dc2626', weight: 0, fillOpacity: .75}).bindTooltip(`Building · ${d} ft`).addTo(bl)); });
-    const dt = rs.reduce((s, x) => s + (x.by_muni.Downingtown || 0), 0), b = rs.reduce((s, x) => s + x.bldg, 0), a = rs.reduce((s, x) => s + x.acres, 0);
-    $('bKpis').innerHTML = `<div><b>${fmt(a)}</b><span>acres under 0.5 ft+</span></div><div><b>${fmt(b)}</b><span>buildings touched</span></div><div><b>${rs.some(x => x.model === 'M02') ? fmt(dt) : '–'}</b><span>in Downingtown</span></div>`;
-    $('bKpiNote').textContent = `${$('storm').selectedOptions[0].text} · ${rs.length} of 6 models`;
-    $('tModels').innerHTML = '<tr><th>Model</th><th class="n">Acres</th><th class="n">Buildings</th><th class="n">Outlet peak (cfs)</th></tr>' +
-      MODELORDER.map(m => { const x = r(m, p), o = R.runs[m + '_p03'] || R.runs[m + '_p17'];
-        return `<tr class="click" data-m="${m}"><td>${MODELNAME[m]}</td><td class="n">${x ? fmt(x.acres) : '<span class="fine">not run</span>'}</td><td class="n">${x ? fmt(x.bldg) : ''}</td><td class="n">${x && x.peak && x.peak.Outlet ? fmt(x.peak.Outlet) : ''}</td></tr>`; }).join('');
-    document.querySelectorAll('#tModels tr[data-m]').forEach(tr => tr.onclick = () => { const x = r(tr.dataset.m, p) || R.runs[tr.dataset.m + '_p03']; if (x) { map.fitBounds(x.bounds); if (isPhone()) window.scrollTo({top: 0, behavior: 'smooth'}); } });
-  }
-  results.then(() => { draw(); tables(); drawRun(); });
-  function tables() {
-    const RFP = [
-     ['Existing flooding, 10-yr storm', st('ok', 'done'), 'Depth map, buildings, flows; 24-hour storm run upstream'],
-     ['Existing flooding, 100-yr storm', st('run', 'running'), 'Downingtown 100-yr running; upstream 100-yr within 6% of the gauge record'],
-     ['25 and 50-yr storms', st('pend', 'queued'), 'Plans built'],
-     ['Ida 2021', st('warn', 'calibrating'), 'Radar-rain run done; 3–4 ft below the marks; wet-soil test running'],
-     ['Ten capital projects, before and after', st('pend', 'ready'), 'Mary St wetland is first; others can be drawn into the terrain'],
-     ['Downstream effects of each project', st('ok', 'built in'), 'East Branch from Marsh Creek to the confluence in one model'],
-     ['Concepts, costs, ranking', '—', 'GEI; the models supply the benefits (depth removed, buildings out of the water)'],
-     ['Real-time 2D mapping (optional task, not purchased)', st('ok', 'prototype'), '<a href="../Brandywine/" target="_blank" rel="noopener">Brandywine Flood Watch ↗</a>']];
-    $('tRfp').innerHTML = '<tr><th>RFP item</th><th>Status</th><th>What the models give</th></tr>' + RFP.map(x => `<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td></tr>`).join('');
-    const keep = Object.entries(R.downingtown).filter(([k]) => !/S Lloyd|Beaver Creek at Lancaster/.test(k));
-    $('tDt').innerHTML = '<tr><th>Location</th><th class="n">10-yr (6-hr)</th><th class="n">Ida even rain</th><th class="n">Ida radar</th></tr>' +
-      keep.map(([k, v]) => `<tr class="click" onclick="_zoomB(${v.lat},${v.lon},16)"><td>${k}</td><td class="n">${v.p03.wse}</td><td class="n">${v.p18.wse}</td><td class="n">${v.p19 ? v.p19.wse : '–'}</td></tr>`).join('');
-    $('tBld').innerHTML = '<tr><th>Storm</th><th class="n">Downingtown</th><th class="n">Caln</th><th class="n">East Brandywine</th></tr>' +
-      [['10-yr (6-hr)', 'p03'], ['Ida, even rain', 'p18'], ['Ida, radar rain', 'p19']].map(([n, p]) => { const x = r('M02', p); return x ? `<tr><td>${n}</td><td class="n">${x.by_muni.Downingtown || 0}</td><td class="n">${x.by_muni.Caln || 0}</td><td class="n">${x.by_muni['East Brandywine'] || 0}</td></tr>` : ''; }).join('');
-    $('tProj').innerHTML = '<tr><th>Project</th><th>Where</th><th>Priority</th><th>Model</th></tr>' + PROJ.map(p => `<tr class="click" onclick="_zoomB(${p[5]},${p[6]},16)"><td>${p[1]}</td><td>${p[2]}</td><td>${p[3]}</td><td>${MODELNAME[p[4]]}</td></tr>`).join('');
-    $('tGage').innerHTML = '<tr><th>Gauge</th><th>Study recommendation</th></tr>' + GAUGES.filter(g => g[4]).map(g => `<tr class="click" onclick="_zoomB(${g[2]},${g[3]},14)"><td>${g[1]}<br><span class="fine">${usgsLink(g[0])}</span></td><td>${g[4]}</td></tr>`).join('') +
-      '<tr><td>Beaver Creek at Mary Street, Downingtown</td><td>Develop a new NWS flood stage</td></tr><tr><td>Buck Run at Doe Run<br><span class="fine">' + usgsLink('01480629') + '</span></td><td>Develop a new NWS flood stage</td></tr>';
-    const dg = (d, p) => { const x = r(d[3], p); if (!x) return '–'; const k = Object.keys(x.dams).find(k => k.toLowerCase().startsWith(d[0].split(' ')[0].toLowerCase())); return k ? `${x.dams[k].pool_max} / ${fmt(x.dams[k].q_out)}` : '–'; };
-    $('tDam').innerHTML = '<tr><th>Dam</th><th class="n">10-yr 24h</th><th class="n">100-yr 24h</th><th class="n">Ida radar</th><th>Flood Study</th></tr>' +
-      DAMS.map(d => `<tr class="click" onclick="_zoomB(${d[5]},${d[6]},15)"><td>${d[0]}</td><td class="n">${dg(d, 'p14')}</td><td class="n">${dg(d, 'p17')}</td><td class="n">${dg(d, 'p19')}</td><td class="fine">${d[4]}</td></tr>`).join('');
-    $('runSel').innerHTML = MODELORDER.filter(m => m !== 'M01').map(m => `<option value="${m}">${MODELNAME[m]}</option>`).join('');
-    $('runSel').onchange = drawRun;
-  }
-}
-function drawRun() {
-  if (!R || !$('runSel').value || !$('b-run').classList.contains('on')) return;
-  const m = $('runSel').value, p = $('storm').value, x = R.runs[m + '_' + p];
-  if (chart) { chart.destroy(); chart = null; }
-  if (!x || !x.t || !x.t.length) { $('tRun').innerHTML = `<tr><td>${MODELNAME[m]} has not been run for this storm yet.</td></tr>`; return; }
-  const ds = Object.entries(x.hyd).map(([k, v]) => ({label: k.replace('_', ' '), data: v, borderColor: k === 'Outlet' ? '#0f5f8c' : '#94a3b8', borderWidth: k === 'Outlet' ? 2.4 : 1.4, pointRadius: 0, tension: .2}));
-  Object.entries(x.dams).forEach(([k, d]) => ds.push({label: k.replace(/Dam$/, '').replace(/([a-z])([A-Z])/g, '$1 $2') + ' Dam outflow', data: d.q_t, borderColor: '#16a34a', borderDash: [4, 3], borderWidth: 1.3, pointRadius: 0}));
-  chart = new Chart($('hyd'), {type: 'line', data: {labels: x.t.map(v => v.toFixed(1)), datasets: ds},
-    options: {animation: false, maintainAspectRatio: false, interaction: {mode: 'index', intersect: false},
-      plugins: {legend: {labels: {boxWidth: 10, font: {size: 10}}}, tooltip: {callbacks: {label: c => `${c.dataset.label}: ${fmt(c.parsed.y)} cfs`}}},
-      scales: {x: {title: {display: true, text: 'hours', font: {size: 10}}, ticks: {maxTicksLimit: 8, font: {size: 10}}}, y: {title: {display: true, text: 'cfs', font: {size: 10}}, ticks: {font: {size: 10}}}}}});
-  $('tRun').innerHTML = `<tr><th>Boundary</th><th class="n">Peak (cfs)</th></tr>` + Object.entries(x.peak).map(([k, v]) => `<tr><td>${k.replace('_', ' ')}</td><td class="n">${fmt(v)}</td></tr>`).join('') +
-    `<tr><td class="fine" colspan="2">Run time ${x.runtime} · volume error ${x.vol_err.toFixed(3)}%</td></tr>`;
-}
-
-// =================================================================== checks
-function initChecks() {
-  results.then(() => {
-    const r = (m, p) => R.runs[m + '_' + p], q = (m, p) => r(m, p) && r(m, p).peak ? r(m, p).peak.Outlet : null;
-    const F = [
-      ['East Branch at Dowlin Forge (60 sq mi, ' + usgsLink('01480700') + ')', 5505, 11591, 'FEMA 100-yr 6,549', q('M03', 'p14'), q('M03', 'p17')],
-      ['East Branch below Downingtown (90 sq mi, ' + usgsLink('01480870') + ')', 7578, 14861, 'At the confluence (123 sq mi): 10-yr 8,417 / 100-yr 12,605', null, null],
-      ['Brandywine at Chadds Ford (287 sq mi, ' + usgsLink('01481000') + ')', 15434, 31913, '10-yr 17,137 / 100-yr 32,711', null, null]];
-    $('cFlow').innerHTML = '<tr><th>Location</th><th class="n">Gauge 10-yr</th><th class="n">Gauge 100-yr</th><th>Flood Study</th><th class="n">Model 10-yr</th><th class="n">Model 100-yr</th></tr>' +
-      F.map(f => `<tr><td>${f[0]}</td><td class="n">${fmt(f[1])}</td><td class="n">${fmt(f[2])}</td><td class="fine">${f[3]}</td><td class="n">${f[4] ? fmt(f[4]) + '<br>' + pct(f[4], f[1]) : '<span class="fine">pending</span>'}</td><td class="n">${f[5] ? fmt(f[5]) + '<br>' + pct(f[5], f[2]) : '<span class="fine">pending</span>'}</td></tr>`).join('');
-    $('cRain').innerHTML = '<tr><th>Rain gauge</th><th class="n">Gauge</th><th class="n">Radar</th><th class="n">Diff</th></tr>' + RAIN.map(x => `<tr><td>${x[0]}</td><td class="n">${x[1].toFixed(2)}</td><td class="n">${x[2].toFixed(2)}</td><td class="n">${pct(x[2], x[1])}</td></tr>`).join('');
-    $('cHwm').innerHTML = '<tr><th>Bridge (East Branch)</th><th class="n">Ida mark (ft)</th><th class="n">Model, even rain</th><th class="n">Model, radar</th><th class="n">Radar + wet soil</th><th class="n">FEMA 100-yr</th></tr>' +
-      HWM.map(h => `<tr><td>${h[0]}</td><td class="n">${h[3].toFixed(1)}</td><td class="n">${h[5].toFixed(1)} <span class="neg">(${(h[5] - h[3]).toFixed(1)})</span></td><td class="n">${h[6].toFixed(1)} <span class="neg">(${(h[6] - h[3]).toFixed(1)})</span></td><td class="n"><b>${h[7].toFixed(1)}</b> <span class="neg">(${(h[7] - h[3]).toFixed(1)})</span></td><td class="n">${h[4].toFixed(1)}</td></tr>`).join('');
-    $('cIdaQ').innerHTML = '<tr><th>Ida peak flow</th><th class="n">Measured / Study</th><th class="n">Model, radar</th><th class="n">Diff</th><th class="n">Radar + wet soil</th><th class="n">Diff</th></tr>' +
-      `<tr><td>East Branch at Dowlin Forge (${usgsLink('01480700')})</td><td class="n">16,100 measured</td><td class="n">${fmt(q('M03', 'p19'))}</td><td class="n">${pct(q('M03', 'p19'), 16100)}</td><td class="n"><b>13,984</b></td><td class="n">${pct(13984, 16100)}</td></tr>` +
-      `<tr><td>East Branch below Downingtown (${usgsLink('01480870')})</td><td class="n">21,000 measured</td><td class="n">~18,000</td><td class="n">${pct(18000, 21000)}</td><td class="n"><b>~28,000</b></td><td class="n">${pct(28000, 21000)}</td></tr>` +
-      `<tr><td>East Branch at the confluence</td><td class="n">25,000 Study estimate</td><td class="n">${fmt(q('M02', 'p19'))}</td><td class="n">${pct(q('M02', 'p19'), 25000)}</td><td class="n"><b>37,332</b></td><td class="n">${pct(37332, 25000)}</td></tr>` +
-      `<tr><td>West Branch at Modena (${usgsLink('01480617')})</td><td class="n">12,300 measured</td><td class="n fine">pending</td><td></td><td class="n fine">running</td><td></td></tr>` +
-      `<tr><td>Brandywine at Chadds Ford (${usgsLink('01481000')})</td><td class="n">49,000 measured</td><td class="n fine">pending</td><td></td><td class="n fine">pending</td><td></td></tr>`;
-  });
-}
-route();
-</script>
+</main>
+<footer class="site">
+  <div class="in">
+    <div><b>Brandywine Flood Atlas</b><p>An independent, open project by Scott Jeffers. Screening results for planning and discussion; not engineering work, not regulatory flood maps, and not endorsed by any agency.</p></div>
+    <div><b>Explore</b><a href="#story">The story</a><a href="#places">Places</a><a href="#projects">Projects</a><a href="#library">Library</a><a href="#technical">Technical</a></div>
+    <div><b>Live dashboards</b><a href="../Brandywine/" target="_blank" rel="noopener">Brandywine Flood Watch</a><a href="../" target="_blank" rel="noopener">Valley Creek Flood Watch</a><a href="https://scott-jeffers.github.io/Upper-Providence-Model/Dashboard/" target="_blank" rel="noopener">Upper Providence Flood Watch</a></div>
+    <div><b>About</b><a href="#about">Disclaimer and license</a><a href="#news">What's new</a><a href="https://github.com/scott-jeffers/exton-stormwater" target="_blank" rel="noopener">Source on GitHub</a><span class="upd">Updated Nov 28, 2026 · content CC BY 4.0</span></div>
+  </div>
+</footer>
+<script src="app.js?v=20261128a"></script>
 </body>
 </html>

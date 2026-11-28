@@ -1,0 +1,589 @@
+'use strict';
+// =================================================================== shared
+const $ = id => document.getElementById(id);
+const fmt = n => n == null ? '–' : Math.round(n).toLocaleString();
+const pct = (a, b) => { if (a == null || !b) return '–'; const d = (a - b) / b * 100; const c = Math.abs(d) <= 15 ? 'pos' : Math.abs(d) <= 35 ? 'mid' : 'neg'; return `<span class="${c}">${d > 0 ? '+' : ''}${d.toFixed(0)}%</span>`; };
+const st = (c, t) => `<span class="st ${c}">${t}</span>`;
+const esc = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const get = u => fetch(u + (u.includes('?') ? '&' : '?') + 'v=' + Date.now()).then(r => r.json());
+const isPhone = () => window.innerWidth <= 900;
+const base = () => [
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {attribution: 'Esri, HERE, Garmin, OpenStreetMap', maxNativeZoom: 16, maxZoom: 19}),
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {maxNativeZoom: 16, maxZoom: 19, pane: 'shadowPane'})];
+$('draft').onclick = e => e.currentTarget.classList.toggle('open');
+
+// ---- Brandywine reference data
+const MODELNAME = {M01: 'Valley Creek (Exton)', M03: 'Upper East Branch', M12: 'Buck & Doe Run', M02: 'Downingtown', M04: 'Coatesville', M05: 'Main stem'};
+const MODELORDER = ['M03', 'M01', 'M12', 'M02', 'M04', 'M05'];
+const STORMS = [{id: 'p19w', name: 'Ida 2021, best match (radar rain, wet ground)'}, {id: 'p17', name: '100-year, 24-hour storm'}, {id: 'p14', name: '10-year, 24-hour storm'}, {id: 'p03', name: '10-year, 6-hour storm'}, {id: 'p19', name: 'Ida 2021, radar rain, normal ground'}];
+const PROJ = [ // 2025 Flood Study priority projects in PA; last field 1 = location approximate
+ ['Main stem','East Penn Railroad bridge replacement','Chadds Ford/Pennsbury','High','M05',39.8706,-75.5941,1],
+ ['Main stem','US Rte 1 bridge replacement','Chadds Ford/Pennsbury','High','M05',39.8716,-75.5933,1],
+ ['Main stem','PA Dam No. 1 removal','Chadds Ford/Pennsbury','Low','M05',39.8724,-75.5926,1],
+ ['Main stem','Conservancy floodplain restoration','Chadds Ford/Pennsbury','Medium','M05',39.8734,-75.5917,1],
+ ['East Branch','Rte 322 bridge replacement','East Bradford','Low','M02',39.99498,-75.69899,0],
+ ['East Branch','Rte 30 Bus./Lancaster Ave bridge replacement','Downingtown','High','M02',40.00589,-75.70518,0],
+ ['East Branch','Barneston Dam upgrades (labyrinth weir)','Wallace','High','M03',40.10164,-75.7902,0],
+ ['West Branch','Reading Wilm. Northern RR bridge replacement','Modena','Medium','M04',39.9626,-75.8009,1],
+ ['West Branch','Cleveland Cliffs rail bridge replacement','South Coatesville','Low','M04',39.9729,-75.8172,1],
+ ['West Branch','East Glencrest Rd bridge replacement','Valley','Low','M04',39.98641,-75.82722,0],
+ ['Beaver Creek','Lloyd Ave bridge replacement','Caln','Low','M02',40.00319,-75.72457,0],
+ ['Beaver Creek','Manor Ave bridge replacement','Downingtown','High','M02',40.00752,-75.71178,0]];
+const DAMS = [
+ ['Barneston','East Branch (Wallace)','Dry dam','M03','Study: modeled 100-yr outflow 1,297 cfs',40.10164,-75.7902],
+ ['Marsh Creek Reservoir','Marsh Creek','Impoundment','M03','Study: Ida outflow ~369 cfs, pool ~365.5 ft (+6 ft)',40.05538,-75.71685],
+ ['Wharton Blvd','Marsh Creek tributary','Stormwater dam','M03','Not in the Study',40.05974,-75.68335],
+ ['Beaver Creek','Beaver Creek','Dry dam','M02','Study: restricts flow up to the 100-yr (rehab 2021–22)',40.03065,-75.78235],
+ ['Hibernia (Chambers Lake)','Birch Run','Impoundment','M04','Study: restricts flow up to the 100-yr (rehab 2020)',40.02854,-75.84878]];
+const GAUGES = [ // id, name, lat, lon, Study recommendation, gauge-record Q10, Q100, Ida peak
+ ['01480300','West Branch near Honey Brook',40.0728,-75.8611,'Review/revise NWS flood stage',3071,6300,null],
+ ['01480500','West Branch at Coatesville',39.9857,-75.8274,'Review/revise NWS flood stage',5115,11746,null],
+ ['01480617','West Branch at Modena',39.9618,-75.8013,'Review/revise NWS flood stage',6440,14155,12300],
+ ['01480675','Marsh Creek near Glenmoore',40.0978,-75.7416,'',531,1029,null],
+ ['01480700','East Branch near Downingtown (Dowlin Forge)',40.0347,-75.7085,'Develop a new NWS flood stage',5505,11591,16100],
+ ['01480870','East Branch below Downingtown',39.9687,-75.6733,'Review/revise NWS flood stage',7578,14861,21000],
+ ['01481000','Brandywine Creek at Chadds Ford',39.8697,-75.5935,'Review/revise NWS flood stage',15434,31913,49000]];
+const HWM = [ // name, lat, lon, Ida mark, FEMA 100-yr, model even rain, model radar, model radar + wet soil (AMC III)
+ ['Rte 322 (Downingtown Pike)',39.99498,-75.69899,232.5,224.7,228.2,229.3,232.4],
+ ['Pennsylvania Ave',40.00686,-75.70633,241.5,237.5,237.3,237.8,239.6],
+ ['Rte 282 (Wallace Ave)',40.01438,-75.70467,248.0,246.3,244.2,244.2,245.0],
+ ['Rte 30 Bypass',40.01763,-75.70689,255.1,251.7,251.0,251.1,252.4],
+ ['Dowlin Forge Rd (USGS 01480700)',40.03487,-75.70852,270.8,266.2,266.9,266.8,269.9]];
+const RAIN = [['Modena',7.02,7.10],['Chester Springs',6.18,6.31],['Glenmoore (Marsh Creek)',4.99,5.04],['EB below Downingtown',5.83,6.20],['Marshallton',5.25,6.18],['Chambers Lake (Hibernia)',5.82,4.60],['Chadds Ford',3.28,2.70]];
+const usgsLink = id => `<a href="https://waterdata.usgs.gov/monitoring-location/${id}/" target="_blank" rel="noopener">USGS ${id}</a>`;
+
+let R = null;   // Brandywine results
+const results = get('results/results.json').then(j => (R = j));
+
+// =================================================================== router
+const inited = {};
+const TECH = ['technical', 'status', 'brandywine', 'checks', 'sources'];
+const ALIAS = {overview: 'story', program: 'status', dashboards: 'story', place: 'places'};
+const TITLES = {story: '', places: 'Places', projects: 'Projects', library: 'Library', technical: 'Technical', status: 'Model status', brandywine: 'Brandywine models', checks: 'Checks against measurements', sources: 'Methods and sources', about: 'About'};
+function show(page, sub) {
+  page = ALIAS[page] || page;
+  if (!$('p-' + page)) page = 'story';
+  document.querySelectorAll('section.page').forEach(s => s.classList.toggle('on', s.id === 'p-' + page));
+  const navp = TECH.includes(page) ? 'technical' : page;
+  document.querySelectorAll('#nav a').forEach(a => { const on = a.dataset.p === navp; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  document.title = (TITLES[page] ? TITLES[page] + ' · ' : '') + 'Brandywine Flood Atlas';
+  if (!inited[page]) { inited[page] = true; ({story: initStory, places: initPlaces, status: initProgram, projects: initProjects, library: initLibrary, technical: initTechnical, brandywine: initBrandywine, checks: initChecks}[page] || (() => {}))(); }
+  if (page === 'brandywine' && sub) bTab(sub);
+  if (page === 'projects' && window._openProject) { const w = sessionStorage.getItem('openProject'); if (w) { sessionStorage.removeItem('openProject'); setTimeout(() => window._openProject(w), 200); } }
+  if (page === 'places' && sub && window._openPlace) window._openPlace(decodeURIComponent(sub));
+  setTimeout(() => { ['_mapP', '_mapB', '_mapS', '_mapPr', '_mapPl'].forEach(k => { if (window[k]) window[k].invalidateSize(); }); }, 60);
+}
+function route() {
+  const h = location.hash.slice(1);
+  if (h === 'news') { show('technical'); setTimeout(() => $('news').scrollIntoView(), 80); return; }
+  if (h === 'dashboards') { show('story'); setTimeout(() => document.querySelector('[data-v=next]').scrollIntoView(), 80); return; }
+  if (h.startsWith('s-')) { show('story'); setTimeout(() => $(h) && $(h).scrollIntoView({behavior: 'smooth'}), 60); return; }
+  const [page, ...rest] = h.split('/'); const sub = rest.join('/');
+  show(page || 'story', sub); if (!sub) window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+
+// =================================================================== story / projects / library shared
+const PSTAT = {'Complete': '#2f6b4f', 'Underway': '#4b3f8f', 'Funded': '#7a68b8', 'Applied': '#a99ad6', 'Recommended': '#b7862b', 'Further study': '#8b97a3', 'Not recommended': '#c8ced4'};
+const money = n => n == null ? '' : n >= 1e6 ? '$' + (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + 'M' : '$' + Math.round(n / 1000) + 'k';
+const projects = get('data/projects.json'), nfip = get('data/nfip_munis.geojson');
+const projIcon = p => L.divIcon({className: '', iconSize: [16, 16], iconAnchor: [8, 8],
+  html: `<div style="width:14px;height:14px;border-radius:50%;background:${PSTAT[p.status]};border:2px ${p.approx ? 'dashed' : 'solid'} #fff;box-shadow:0 0 0 1px #444"></div>`});
+const projHtml = p => `<span class="chip" style="background:${PSTAT[p.status]}">${p.status}</span><b>${esc(p.name)}</b>` +
+  `<div class="fine">${esc(p.type)} · ${esc(p.muni)}${p.stream && p.stream !== '—' ? ' · ' + esc(p.stream) : ''}<br>${esc(p.year || '')}${p.lead && p.lead !== '—' ? ' · ' + esc(p.lead) : ''}</div>` +
+  (p.cost ? `<div style="margin:4px 0"><b>${money(p.cost)}</b>${p.funding ? ' · ' + esc(p.funding) : ''}</div>` : (p.funding ? `<div class="fine">${esc(p.funding)}</div>` : '')) +
+  (p.priority ? `<div class="fine">Flood Study priority: <b>${p.priority}</b></div>` : '') +
+  `<p style="margin:6px 0">${esc(p.summary)}</p>` + (p.model ? `<p style="margin:6px 0"><b>Our models:</b> ${esc(p.model)}</p>` : '') +
+  (p.approx ? `<div class="fine">Map location approximate.</div>` : '') + (p.source ? `<a href="${p.source}" target="_blank" rel="noopener">Source ↗</a>` : '');
+const claimColor = v => v >= 3e6 ? '#7a2615' : v >= 1e6 ? '#b5472b' : v >= 4e5 ? '#df7a52' : v >= 1e5 ? '#f2b89c' : v > 0 ? '#fbe8de' : '#ffffff';
+const nfipLayer = fc => L.geoJSON(fc, {style: f => ({color: '#8b97a3', weight: .7, fillColor: claimColor(f.properties.paid), fillOpacity: .8}),
+  onEachFeature: (f, l) => { const p = f.properties;
+    l.bindPopup(`<b>${esc(p.name)} ${esc(p.type)}</b><br>Flood-insurance claims since 1978: <b>${p.claims}</b> (${money(p.paid) || '$0'})<br>Ida (Sept 2021): ${p.ida_claims} claims (${money(p.ida_paid) || '$0'})<br>Repeatedly flooded properties: <b>${p.rl}</b>${p.srl ? ` (${p.srl} severe)` : ''}, ${p.rl_mitigated} marked mitigated` +
+      (Object.keys(p.top_years || {}).length ? `<br><span class="fine">Most claims: ${Object.entries(p.top_years).map(([y, n]) => `${y} (${n})`).join(', ')}</span>` : '') +
+      `<div class="fine">FEMA NFIP, insured losses only.</div>`); }});
+const nfipLegend = () => `<b>Flood-insurance payouts since 1978</b><br>` + [[3e6, '$3M+'], [1e6, '$1–3M'], [4e5, '$400k–1M'], [1e5, '$100–400k'], [1, 'under $100k'], [0, 'none']].map(([v, t]) => `<span class="sw" style="background:${claimColor(v)};display:inline-block;width:12px;height:10px;margin-right:5px;border:1px solid #ccc"></span>${t}`).join('<br>');
+const statusLegend = sts => sts.map(s => `<span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${PSTAT[s]};margin-right:5px;vertical-align:-1px"></span>${s}`).join('<br>');
+
+// =================================================================== story
+function initStory() {
+  drawStaff();
+  const map = window._mapS = L.map('mapS', {zoomControl: !isPhone(), scrollWheelZoom: false}).setView([39.98, -75.72], 10);
+  base().forEach(l => l.addTo(map));
+  Promise.all([get('data/models.geojson'), get('data/usgs_gauges.geojson'), get('data/county_outline.geojson'), nfip, projects, get('results/mary_footprint.geojson').catch(() => null)])
+  .then(([models, usgs, county, nf, pr, mary]) => {
+    const bw = models.features.filter(f => ['M01', 'M02', 'M03', 'M04', 'M05', 'M12'].includes(f.properties.model_id));
+    const outlines = L.geoJSON({type: 'FeatureCollection', features: bw}, {style: {color: '#1d5c73', weight: 2, fillColor: '#1d5c73', fillOpacity: .05}, interactive: false});
+    const countyL = L.geoJSON(county, {style: {color: '#111', weight: 2.5, fill: false}, interactive: false});
+    const bwB = outlines.getBounds();
+    const gauges = L.layerGroup();
+    GAUGES.filter(g => g[7]).forEach(g => L.circleMarker([g[2], g[3]], {radius: 7 + g[7] / 8000, color: '#fff', weight: 2, fillColor: '#16232e', fillOpacity: .95})
+      .bindTooltip(`${g[1]}<br><b>Ida peak ${g[7].toLocaleString()} cfs</b>`, {direction: 'right', permanent: !isPhone()}).addTo(gauges));
+    const town = (ll, t) => L.marker(ll, {interactive: false, icon: L.divIcon({className: '', html: `<div style="font:700 13px system-ui;color:#13243b;text-shadow:0 0 3px #fff,0 0 3px #fff;white-space:nowrap">${t}</div>`})});
+    const towns = L.layerGroup([town([40.0086, -75.703], 'Downingtown'), town([39.9832, -75.8238], 'Coatesville'), town([39.8705, -75.5935], 'Chadds Ford'), town([39.9606, -75.6055], 'West Chester')]);
+    const nfL = nfipLayer(nf);
+    const P = pr.items.filter(p => p.lat != null);
+    const projLayer = f => L.layerGroup(P.filter(f).map(p => L.marker([p.lat, p.lon], {icon: projIcon(p)}).bindPopup(projHtml(p), {maxWidth: 320})));
+    const bridges = projLayer(p => p.status === 'Recommended' && p.type === 'Bridge / culvert' || p.id.startsWith('DAM') || p.id === 'FS-BARN');
+    const recs = projLayer(p => ['Recommended', 'Further study', 'Applied'].includes(p.status));
+    const since = projLayer(p => ['Complete', 'Underway', 'Funded', 'Applied'].includes(p.status));
+    const hwm = L.layerGroup(HWM.map(h => L.circleMarker([h[1], h[2]], {radius: 8, color: '#7c2d12', weight: 2, fillColor: Math.abs(h[7] - h[3]) <= 1 ? '#2f6b4f' : '#b7862b', fillOpacity: 1})
+      .bindTooltip(`${h[0]}<br>Ida mark ${h[3]} ft · model ${h[7]} ft (${(h[7] - h[3]).toFixed(1)})`, {direction: 'left', permanent: !isPhone()})));
+    const maryL = mary ? L.geoJSON(mary, {style: {color: '#4b3f8f', weight: 2, fillColor: '#7a68b8', fillOpacity: .4}}).bindTooltip('Mary Street floodplain cut (tested)') : L.layerGroup();
+    const V = {
+      ida: {layers: [outlines, gauges, towns], fit: bwB, leg: '<b>Ida peak flows</b> at USGS river gauges (cubic feet per second)<br><span style="color:#1d5c73">▭</span> Brandywine above Chadds Ford'},
+      history: {layers: [nfL, countyL], fit: countyL.getBounds(), leg: nfipLegend()},
+      why: {layers: [outlines, bridges, towns], fit: bwB, leg: '<b>Flood Study priority crossings and dams</b><br>' + statusLegend(['Complete', 'Recommended'])},
+      plan: {layers: [outlines, recs, towns], fit: bwB, leg: '<b>Flood Study recommendations</b><br>' + statusLegend(['Recommended', 'Further study', 'Applied'])},
+      since: {layers: [countyL, since, towns], fit: countyL.getBounds(), leg: '<b>Done, under way or funded</b><br>' + statusLegend(['Complete', 'Underway', 'Funded', 'Applied'])},
+      models: {layers: [hwm, maryL, outlines], fit: L.latLngBounds([[39.99, -75.725], [40.022, -75.695]]), leg: '<b>Ida high-water marks, Downingtown</b><br><span style="color:#2f6b4f">●</span> model within 1 ft · <span style="color:#b7862b">●</span> model 1–3 ft low<br><span style="color:#4b3f8f">■</span> Mary Street cut (tested)'},
+      next: {layers: [outlines, since, recs], fit: bwB, leg: statusLegend(['Complete', 'Underway', 'Funded', 'Applied', 'Recommended', 'Further study'])}};
+    let cur = null; const on = new Set();
+    const setV = k => { if (k === cur || !V[k]) return; cur = k; const v = V[k];
+      on.forEach(l => { if (!v.layers.includes(l)) { map.removeLayer(l); on.delete(l); } });
+      v.layers.forEach(l => { if (!on.has(l)) { l.addTo(map); on.add(l); } });
+      map.flyToBounds(v.fit, {padding: [20, 20], duration: .8, maxZoom: 14}); $('sLeg').innerHTML = `<div class="lh" onclick="this.parentNode.classList.toggle('open')">Legend <span>▾</span></div><div class="lb">${v.leg}</div>`;
+      document.querySelectorAll('.chap').forEach(c => c.classList.toggle('on', c.dataset.v === k)); };
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setV(e.target.dataset.v); }), {rootMargin: isPhone() ? '-45% 0px -45% 0px' : '-40% 0px -50% 0px'});
+    document.querySelectorAll('.chap').forEach(c => io.observe(c));
+    setV('ida');
+  });
+}
+
+// =================================================================== projects
+function initProjects() {
+  const map = window._mapPr = L.map('mapPr').setView([39.98, -75.72], 10);
+  base().forEach(l => l.addTo(map));
+  get('data/county_outline.geojson').then(c => L.geoJSON(c, {style: {color: '#111', weight: 2.5, fill: false}, interactive: false}).addTo(map));
+  projects.then(pr => {
+    const P = pr.items, mk = {};
+    P.forEach(p => { if (p.lat == null) return; mk[p.id] = L.marker([p.lat, p.lon], {icon: projIcon(p)}).bindPopup(projHtml(p), {maxWidth: 330}).addTo(map); });
+    const cnt = s => P.filter(p => s.includes(p.status)).length;
+    const funded = P.filter(p => ['Complete', 'Underway', 'Funded'].includes(p.status) && p.cost).reduce((a, p) => a + p.cost, 0);
+    $('prKpis').innerHTML = `<div><b>${cnt(['Complete', 'Underway', 'Funded'])}</b><span>done, under way or funded</span></div><div><b>${cnt(['Applied', 'Recommended', 'Further study'])}</b><span>applied for or recommended</span></div><div><b>${money(funded)}</b><span>cost of work done, under way or funded (where known)</span></div>`;
+    let fs = 'All', ft = 'All', q = '';
+    const chips = (id, vals, cur, set) => { $(id).innerHTML = ['All', ...vals].map(v => `<button data-v="${v}" class="${v === cur ? 'on' : ''}">${v}</button>`).join('');
+      $(id).querySelectorAll('button').forEach(b => b.onclick = () => { set(b.dataset.v); $(id).querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); render(); }); };
+    chips('prS', Object.keys(PSTAT), fs, v => fs = v);
+    chips('prT', [...new Set(P.map(p => p.type))].sort(), ft, v => ft = v);
+    $('prQ').oninput = e => { q = e.target.value.toLowerCase(); render(); };
+    const order = Object.keys(PSTAT);
+    function render() {
+      const L2 = P.filter(p => (fs === 'All' || p.status === fs) && (ft === 'All' || p.type === ft) && (!q || JSON.stringify(p).toLowerCase().includes(q)))
+        .sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status) || (b.cost || 0) - (a.cost || 0));
+      Object.entries(mk).forEach(([id, m]) => { const show = L2.some(p => p.id === id); if (show && !map.hasLayer(m)) m.addTo(map); if (!show && map.hasLayer(m)) map.removeLayer(m); });
+      $('prList').innerHTML = L2.map(p => `<div class="prj" data-id="${p.id}"><span class="chip" style="background:${PSTAT[p.status]}">${p.status}</span><span class="t">${esc(p.name)}</span>` +
+        `<div class="m">${esc(p.type)} · ${esc(p.muni)}${p.cost ? ' · ' + money(p.cost) : ''}${p.priority ? ' · ' + p.priority + ' priority' : ''}${p.model ? ' · <b>modeled</b>' : ''}${p.lat == null ? ' · no map point' : p.approx ? ' · ◌' : ''}</div></div>`).join('') || '<p class="fine">No projects match.</p>';
+      $('prList').querySelectorAll('.prj').forEach(el => el.onclick = () => { const p = P.find(x => x.id === el.dataset.id), m = mk[p.id];
+        document.querySelectorAll('.prj').forEach(e => e.classList.toggle('sel', e === el));
+        if (isPhone()) window.scrollTo({top: 0, behavior: 'smooth'});
+        if (m) { map.setView(m.getLatLng(), Math.max(map.getZoom(), 13)); m.openPopup(); } else L.popup({maxWidth: 330}).setLatLng(map.getCenter()).setContent(projHtml(p)).openOn(map); });
+    }
+    render();
+    window._openProject = id => { const el = document.querySelector(`.prj[data-id="${id}"]`); if (el) { el.scrollIntoView({block: 'center'}); el.click(); } };
+    const want = sessionStorage.getItem('openProject'); if (want) { sessionStorage.removeItem('openProject'); setTimeout(() => window._openProject(want), 300); }
+    const lg = L.control({position: 'bottomright'}); lg.onAdd = () => { const d = L.DomUtil.create('div', 'legend'); d.innerHTML = statusLegend(Object.keys(PSTAT)) + '<br><span class="fine">dashed ring = approximate</span>'; return d; }; lg.addTo(map);
+  });
+}
+
+// =================================================================== library
+function initLibrary() {
+  const LT = {Study: '#0f5f8c', Plan: '#2e7d32', RFP: '#b45309', Grant: '#8e5cd9', Report: '#475569', News: '#be123c', Data: '#0891b2', Model: '#13243b', Dashboard: '#ea580c'};
+  get('data/library.json').then(lib => {
+    const I = lib.items; let t = 'All', q = '';
+    $('libT').innerHTML = ['All', ...Object.keys(LT).filter(k => I.some(x => x.type === k))].map(v => `<button data-v="${v}" class="${v === 'All' ? 'on' : ''}">${v}${v === 'All' ? '' : ' (' + I.filter(x => x.type === v).length + ')'}</button>`).join('');
+    $('libT').querySelectorAll('button').forEach(b => b.onclick = () => { t = b.dataset.v; $('libT').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); render(); });
+    $('libQ').oninput = e => { q = e.target.value.toLowerCase(); render(); };
+    const order = Object.keys(LT);
+    function render() {
+      const L2 = I.filter(x => (t === 'All' || x.type === t) && (!q || JSON.stringify(x).toLowerCase().includes(q)))
+        .sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type) || String(b.date).localeCompare(String(a.date)));
+      $('libN').textContent = `${L2.length} of ${I.length} items`;
+      $('libList').innerHTML = L2.map(x => `<div class="lib"><span class="chip" style="background:${LT[x.type] || '#555'}">${x.type}</span>` +
+        `<a class="ti" href="${x.url}" target="_blank" rel="noopener">${esc(x.title)} ↗</a><div class="m">${esc(x.org)}${x.date ? ' · ' + esc(x.date) : ''}${x.status ? ' · ' + esc(x.status) : ''}</div>` +
+        `${x.summary ? `<p>${esc(x.summary)}</p>` : ''}</div>`).join('');
+    }
+    render();
+  });
+}
+
+
+// =================================================================== hero: Chadds Ford gauge staff
+function drawStaff() {
+  const svg = $('staff'); if (!svg || svg.childNodes.length) return;
+  // NWS-listed highest crests at Chadds Ford (ft) and flood categories
+  const C = [['Sept 2, 2021 · Ida', 21.04], ['Sept 17, 1999 · Floyd', 17.15], ['Jan 26, 1978', 14.11], ['Sept 15, 2003', 13.74], ['Sept 29, 2004', 13.62], ['June 28, 2006', 13.33], ['Oct 19, 1996', 13.31], ['Oct 1, 2010', 12.90], ['Jan 10, 2024', 12.84]];
+  const top = 40, bot = 440, max = 22, y = v => bot - v / max * (bot - top), X = 78, W = 26;
+  let g = '';
+  [[9, 11, '#f2b89c', 'Minor'], [11, 13, '#df7a52', 'Moderate'], [13, 22, '#c4664a', 'Major']].forEach(([a, b, c, t]) =>
+    g += `<rect x="${X}" y="${y(b)}" width="${W}" height="${y(a) - y(b)}" fill="${c}" opacity=".9"/><text x="${X - 8}" y="${(y(a) + y(b)) / 2 + 4}" text-anchor="end" font-size="11" fill="#5d6c78">${t}</text>`);
+  g += `<rect x="${X}" y="${y(9)}" width="${W}" height="${y(0) - y(9)}" fill="#eef1f4"/>`;
+  for (let v = 0; v <= 22; v++) { const yy = y(v), long = v % 5 === 0;
+    g += `<line x1="${X + W}" x2="${X + W + (long ? 10 : 5)}" y1="${yy}" y2="${yy}" stroke="#16232e" stroke-width="${long ? 1.3 : .8}"/>`;
+    if (long) g += `<text x="${X + W + 13}" y="${yy + 4}" font-size="11" fill="#16232e">${v} ft</text>`; }
+  g += `<rect x="${X}" y="${top}" width="${W}" height="${bot - top}" fill="none" stroke="#16232e" stroke-width="1.4"/>`;
+  // water up to Ida
+  g += `<rect x="${X + 1}" y="${y(21.04)}" width="${W - 2}" height="${y(0) - y(21.04)}" fill="#1f6fa8" opacity=".22"/>`;
+  const lab = [[0, 0], [1, 0], [2, -6]];  // record, Floyd, 1978 (nudged up to clear the cluster below)
+  lab.forEach(([i, dy]) => { const [t, v] = C[i], yy = y(v), ida = i === 0;
+    g += `<line x1="${X - 2}" x2="${X + W + 2}" y1="${yy}" y2="${yy}" stroke="${ida ? '#a3361f' : '#16232e'}" stroke-width="${ida ? 3 : 1.6}"/>` +
+      `<line x1="${X + W + 2}" x2="172" y1="${yy}" y2="${yy + dy}" stroke="${ida ? '#a3361f' : '#8b97a3'}" stroke-width="1" stroke-dasharray="${ida ? '' : '2 3'}"/>` +
+      `<text x="176" y="${yy + dy + 4}" font-size="${ida ? 15 : 12.5}" font-weight="${ida ? 700 : 600}" fill="${ida ? '#a3361f' : '#16232e'}" font-family="Source Serif 4, Georgia, serif">${v.toFixed(1)} ft</text>` +
+      `<text x="176" y="${yy + dy + 18}" font-size="11" fill="#5d6c78">${t}</text>`; });
+  C.slice(3).forEach(([t, v]) => g += `<line x1="${X - 2}" x2="${X + W + 2}" y1="${y(v)}" y2="${y(v)}" stroke="#16232e" stroke-width="1"/>`);
+  const yc = y(13.2);
+  g += `<path d="M${X + W + 4} ${y(13.74)} h6 v${y(12.84) - y(13.74)} h-6 M${X + W + 10} ${yc} H172" fill="none" stroke="#8b97a3" stroke-width="1"/>` +
+    `<text x="176" y="${yc + 14}" font-size="11.5" font-weight="600" fill="#16232e">Six more floods, 12.8–13.7 ft</text><text x="176" y="${yc + 28}" font-size="11" fill="#5d6c78">1996, 2003, 2004, 2006,</text><text x="176" y="${yc + 42}" font-size="11" fill="#5d6c78">2010 and 2024</text>`;
+  svg.innerHTML = g;
+}
+
+// =================================================================== technical
+function initTechnical() {
+  get('data/changelog.json').then(c => { $('logList').innerHTML = c.items.map(([d, t]) => `<li><time datetime="${d}">${new Date(d + 'T12:00').toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'})}</time><span>${esc(t)}</span></li>`).join(''); });
+}
+
+// =================================================================== places
+const LOOK = {meta: null, img: {}};
+function lookupDepth(storm, lat, lon) {
+  const m = LOOK.meta, [[S, W], [N, E]] = m.bounds, [w, h] = m.size;
+  if (lat < S || lat > N || lon < W || lon > E) return null;
+  const x = Math.floor((lon - W) / (E - W) * w), y = Math.floor((N - lat) / (N - S) * h), d = LOOK.img[storm];
+  let best = -1;  // max within ~1 cell to tolerate tiny offsets
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+    const xx = Math.min(w - 1, Math.max(0, x + dx)), yy = Math.min(h - 1, Math.max(0, y + dy)), i = (yy * w + xx) * 4;
+    if (d[i + 3] < 250) continue; best = Math.max(best, d[i]); }
+  return best < 0 ? null : best / 10;
+}
+function loadLookup() {
+  if (LOOK.ready) return LOOK.ready;
+  return LOOK.ready = get('results/lookup/lookup.json').then(m => { LOOK.meta = m;
+    return Promise.all(Object.keys(m.storms).map(k => fetch('results/lookup/' + k + '.png').then(r => r.blob()).then(b => createImageBitmap(b, {colorSpaceConversion: 'none', premultiplyAlpha: 'none'})).then(bm => {
+      const c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height; const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(bm, 0, 0);
+      LOOK.img[k] = x.getImageData(0, 0, bm.width, bm.height).data; }))); });
+}
+const depthChip = d => d == null ? '<span class="fine">not modeled here</span>' : d < 0.5 ? '<span class="depthchip" style="background:#eef1f4;color:#2a3a47">dry</span>' :
+  `<span class="depthchip" style="background:${d >= 8 ? '#0b3f6b' : d >= 4 ? '#1f6fa8' : d >= 2 ? '#4f9fd0' : d >= 1 ? '#9ccbe8' : '#d6eaf6'};color:${d >= 2 ? '#fff' : '#16232e'}">${d >= 24.9 ? '25+' : d.toFixed(1)} ft</span>`;
+function initPlaces() {
+  const map = window._mapPl = L.map('mapPl').setView([39.98, -75.72], 10);
+  base().forEach(l => l.addTo(map));
+  const ctl = $('ctlPl'), lb = ctl.querySelector('.lbtn');
+  lb.onclick = () => { const o = ctl.classList.toggle('open'); lb.setAttribute('aria-expanded', o); };
+  const STL = [['p19w', 'Ida 2021 (best match)'], ['p17', '100-year storm'], ['p03', '10-year storm (6-hour)']];
+  $('plStorm').innerHTML = STL.map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
+  const fema = L.tileLayer.wms('https://hazards.fema.gov/arcgis/services/public/NFHL/MapServer/WMSServer', {layers: '28', format: 'image/png', transparent: true, opacity: .55, attribution: 'FEMA NFHL'});
+  let pin = null, depthOv = [], claimsL = null, projL = L.layerGroup(), muniL = null, byName = {}, sel = null;
+  Promise.all([nfip, projects, results, get('data/library.json'), get('data/studies.json'), get('data/usgs_gauges.geojson')]).then(([fc, pr, _r, lib, stud, usgs]) => {
+    fc.features.sort((a, b) => a.properties.name.localeCompare(b.properties.name));
+    fc.features.forEach(f => byName[f.properties.name] = f);
+    claimsL = nfipLayer(fc);
+    muniL = L.geoJSON(fc, {style: {color: '#5d6c78', weight: .8, fill: true, fillOpacity: 0}, onEachFeature: (f, l) => l.on('click', e => { L.DomEvent.stopPropagation(e); checkPoint(e.latlng.lat, e.latlng.lng, null); })});
+    claimsL.eachLayer(l => { l.off('click'); l.unbindPopup(); l.on('click', e => { L.DomEvent.stopPropagation(e); checkPoint(e.latlng.lat, e.latlng.lng, null); }); });
+    pr.items.filter(p => p.lat != null).forEach(p => L.marker([p.lat, p.lon], {icon: projIcon(p)}).bindPopup(projHtml(p), {maxWidth: 320}).addTo(projL));
+    $('muniSel').innerHTML = '<option value="">Choose a municipality…</option>' + fc.features.map(f => `<option>${esc(f.properties.name)}</option>`).join('');
+    $('muniSel').onchange = e => { if (e.target.value) location.hash = 'places/' + encodeURIComponent(e.target.value); };
+    const theme = () => { const t = document.querySelector('input[name=plTheme]:checked').value;
+      [claimsL, muniL].forEach(l => map.hasLayer(l) && map.removeLayer(l)); depthOv.forEach(o => map.removeLayer(o)); depthOv = [];
+      if (t === 'claims') { claimsL.addTo(map); $('plLeg').innerHTML = nfipLegend(); }
+      else { muniL.addTo(map); $('plLeg').innerHTML = ''; }
+      if (t === 'flood') { const p = $('plStorm').value;
+        Object.values(R.runs).filter(r => r.plan === p).forEach(r => depthOv.push(L.imageOverlay('results/img/' + r.model + '_' + p + '.png', r.bounds, {opacity: .9}).addTo(map)));
+        $('plLeg').innerHTML = '<span class="ramp"></span><span class="rl"><span>0.5 ft</span><span>2</span><span>4</span><span>8+ ft</span></span><div>Brandywine models only.</div>'; }
+      if (sel) sel.bringToFront(); };
+    document.querySelectorAll('input[name=plTheme]').forEach(r => r.onchange = theme); $('plStorm').onchange = () => { document.querySelector('input[name=plTheme][value=flood]').checked = true; theme(); };
+    $('plProj').onchange = e => e.target.checked ? projL.addTo(map) : map.removeLayer(projL); projL.addTo(map);
+    $('plFema').onchange = e => e.target.checked ? fema.addTo(map) : map.removeLayer(fema);
+    theme();
+    map.on('click', e => checkPoint(e.latlng.lat, e.latlng.lng, null));
+    $('geoF').onsubmit = e => { e.preventDefault(); const q = $('geoQ').value.trim(); if (!q) return;
+      $('locOut').innerHTML = '<p class="fine">Looking up the address…</p>';
+      fetch('https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&maxLocations=1&outFields=Match_addr&searchExtent=-76.2,39.7,-75.3,40.3&SingleLine=' + encodeURIComponent(q))
+        .then(r => r.json()).then(j => { const c = j.candidates && j.candidates[0];
+          if (!c || c.score < 75) { $('locOut').innerHTML = '<p class="fine">No match for that address. Try adding the town, or tap the map instead.</p>'; return; }
+          checkPoint(c.location.y, c.location.x, c.address); })
+        .catch(() => { $('locOut').innerHTML = '<p class="fine">The address service did not respond. Tap the map instead.</p>'; }); };
+    function muniAt(lat, lon) { let hit = null; muniL.eachLayer(l => { if (!hit && l.getBounds().contains([lat, lon]) && inPoly([lon, lat], l.feature.geometry)) hit = l.feature.properties.name; }); return hit; }
+    function checkPoint(lat, lon, label) {
+      if (pin) map.removeLayer(pin);
+      pin = L.circleMarker([lat, lon], {radius: 8, color: '#fff', weight: 3, fillColor: '#16232e', fillOpacity: 1}).addTo(map);
+      if (label) map.setView([lat, lon], Math.max(map.getZoom(), 15));
+      const mu = muniAt(lat, lon);
+      const near = usgs.features.map(f => ({f, d: L.latLng(lat, lon).distanceTo([f.geometry.coordinates[1], f.geometry.coordinates[0]])})).sort((a, b) => a.d - b.d)[0];
+      $('locOut').innerHTML = `<div class="loc" aria-live="polite"><h3>${esc(label || `${lat.toFixed(5)}, ${lon.toFixed(5)}`)}</h3><div class="addr">${mu ? esc(mu) : 'Outside Chester County'}${mu ? ` · <a href="#places/${encodeURIComponent(mu)}">${esc(mu)} profile</a>` : ''}</div><div id="locT"><p class="fine">Checking flood maps…</p></div></div>`;
+      const femaQ = fetch(`https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query?geometry=${lon},${lat}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=FLD_ZONE,ZONE_SUBTY,SFHA_TF&returnGeometry=false&f=json`).then(r => r.json()).catch(() => null);
+      Promise.all([loadLookup(), femaQ]).then(([, fj]) => {
+        const a = fj && fj.features && fj.features[0] && fj.features[0].attributes;
+        const zone = !fj ? 'FEMA map service did not respond' : !a ? 'Not in a mapped flood zone' : a.SFHA_TF === 'T' ? `<b>Zone ${esc(a.FLD_ZONE)}</b>, the regulatory 100-year floodplain` : a.ZONE_SUBTY && /0\.2/.test(a.ZONE_SUBTY) ? `Zone X (shaded), the 500-year floodplain` : `Zone ${esc(a.FLD_ZONE)}, outside the 100-year floodplain`;
+        const d = k => lookupDepth(k, lat, lon), anyModel = ['p03', 'p17', 'p19w'].some(k => d(k) != null), wet = ['p03', 'p17', 'p19w'].some(k => (d(k) || 0) >= 0.5);
+        $('locT').innerHTML = `<table><tr><td>FEMA flood map</td><td>${zone}</td></tr>` +
+          `<tr><td>Modeled flooding, 10-year storm</td><td>${depthChip(d('p03'))}</td></tr><tr><td>100-year storm</td><td>${depthChip(d('p17'))}</td></tr><tr><td>Ida, 2021</td><td>${depthChip(d('p19w'))}</td></tr>` +
+          `<tr><td>Nearest river gauge</td><td>${esc(near.f.properties.name)} (${(near.d / 1609).toFixed(1)} mi) · <a href="${near.f.properties.usgs_page}" target="_blank" rel="noopener">live</a></td></tr></table>` +
+          (!anyModel ? '<p class="fine">This spot is outside the Brandywine models so far; the FEMA map is the reference here.</p>' : '') +
+          `<p class="fine" style="margin-top:8px">Depths are the deepest modeled water within about 100 ft, from screening models on ${'~60 ft'} grid cells. They show likely problem areas, not a property's flood risk. Not engineering work.</p>` +
+          `<ul class="do"><li>${a && a.SFHA_TF === 'T' || wet ? 'Consider flood insurance; most homeowner policies do not cover floods. ' : 'Floods also happen outside mapped flood zones. '}<a href="https://www.floodsmart.gov/" target="_blank" rel="noopener">FloodSmart</a></li>` +
+          `<li>Get county alerts: <a href="https://www.readychesco.org/" target="_blank" rel="noopener">ReadyChesCo</a></li><li>Watch rain and rivers live: <a href="../Brandywine/" target="_blank" rel="noopener">Brandywine Flood Watch</a></li></ul>`;
+      });
+    }
+    function profile(name) {
+      const f = byName[name]; if (!f) return; const p = f.properties;
+      if (sel) map.removeLayer(sel);
+      sel = L.geoJSON(f, {style: {color: '#16232e', weight: 3, fill: false}, interactive: false}).addTo(map);
+      map.fitBounds(sel.getBounds(), {padding: [24, 24]});
+      $('muniSel').value = name;
+      const bl = {}; Object.values(R.runs).forEach(r => { if (r.by_muni && r.by_muni[name]) bl[r.plan] = (bl[r.plan] || 0) + r.by_muni[name]; });
+      const inM = x => x.in_muni === name || (x.muni || '').split(/[\\/,]/).map(s => s.trim()).includes(name);
+      const pj = pr.items.filter(inM), docs = [...stud.items.filter(inM)];
+      const libDocs = lib.items.filter(x => (x.title + ' ' + x.summary).includes(name) && !docs.some(d => d.url === x.url));
+      const marks = HWM.filter(h => { let ok = false; [f].forEach(g => ok = inPoly([h[2], h[1]], g.geometry)); return ok; });
+      const yrs = p.by_year || {}, ylist = Object.keys(yrs);
+      $('plBody').innerHTML = `<div class="prof"><button class="btn ghost sm printbtn" onclick="window.print()">Print</button><h2>${esc(name)}</h2><p class="sub2">${esc(p.type)} · Chester County</p>` +
+        `<div class="kp"><div><b>${p.claims}</b><span>flood-insurance claims since 1978</span></div><div><b>${money(p.paid) || '$0'}</b><span>paid on those claims</span></div><div><b>${p.rl}</b><span>properties flooded more than once${p.rl ? `, ${p.rl_mitigated} mitigated` : ''}</span></div></div>` +
+        (p.ida_claims ? `<p>Ida in 2021 brought <b>${p.ida_claims}</b> claims here, ${money(p.ida_paid)} paid.</p>` : '') +
+        (ylist.length ? `<h3>Flood-insurance claims by year</h3><div class="chartbox"><canvas id="plChart" aria-label="Claims by year"></canvas></div>` : '<p class="muted">No flood-insurance claims on record for this municipality.</p>') +
+        `<h3>Buildings touched by modeled flooding</h3>` + (Object.keys(bl).length ? `<table><tr><th>Storm</th><th class="n">Buildings</th></tr>` +
+          [['p03', '10-year storm (6-hour)'], ['p17', '100-year storm'], ['p19w', 'Ida 2021, best match']].filter(([k]) => bl[k] != null).map(([k, n]) => `<tr><td>${n}</td><td class="n">${fmt(bl[k])}</td></tr>`).join('') +
+          `</table><p class="fine">Building footprints with at least 0.5 ft of modeled water alongside; not a count of flooded floors. Some storms are not yet run for every model.</p>` : '<p class="muted">Not yet covered by the open models, which so far span the Brandywine above Chadds Ford.</p>') +
+        (marks.length ? `<h3>Ida high-water marks</h3><ul class="plain">${marks.map(h => `<li>${h[0]}: mark ${h[3]} ft, model ${h[7]} ft (${(h[7] - h[3]).toFixed(1)})</li>`).join('')}</ul>` : '') +
+        `<h3>Projects</h3>` + (pj.length ? `<ul class="plain">${pj.map(x => `<li><span class="chip" style="background:${PSTAT[x.status]}">${x.status}</span><a href="#projects" data-pid="${x.id}">${esc(x.name)}</a>${x.cost ? ' · ' + money(x.cost) : ''}</li>`).join('')}</ul>` : '<p class="muted">None on record yet.</p>') +
+        `<h3>Studies, plans and grants</h3>` + ((docs.length || libDocs.length) ? `<ul class="plain">${[...docs, ...libDocs].map(x => `<li><a href="${x.url}" target="_blank" rel="noopener">${esc(x.title)}</a> <span class="fine">${esc(x.type)}${x.date ? ', ' + esc(x.date) : ''}</span></li>`).join('')}</ul>` : '<p class="muted">None on record yet. County-wide documents are in the <a href="#library">Library</a>.</p>') +
+        `<p class="fine" style="margin-top:18px">Sources: FEMA OpenFEMA (claims, insured losses only), the open Brandywine models, Flood Study and municipal records. Screening information, not engineering work.</p></div>`;
+      $('plBody').querySelectorAll('a[data-pid]').forEach(a => a.onclick = () => { sessionStorage.setItem('openProject', a.dataset.pid); });
+      if (ylist.length) { const all = []; for (let y = 1978; y <= 2026; y++) all.push(y);
+        new Chart($('plChart'), {type: 'bar', data: {labels: all, datasets: [{data: all.map(y => yrs[y] || 0), backgroundColor: all.map(y => y === 2021 ? '#a3361f' : '#b9c2ca'), borderWidth: 0}]},
+          options: {animation: false, maintainAspectRatio: false, plugins: {legend: {display: false}, tooltip: {callbacks: {label: c => `${c.parsed.y} claims`}}}, scales: {x: {grid: {display: false}, ticks: {maxTicksLimit: 9, font: {size: 11}}}, y: {beginAtZero: true, ticks: {precision: 0, font: {size: 11}}, grid: {color: '#eef1f4'}}}}}); }
+    }
+    window._openPlace = n => { if (byName[n]) profile(n); };
+    const m = location.hash.match(/^#places?\/(.+)$/); if (m) profile(decodeURIComponent(m[1]));
+  });
+}
+function inPoly(pt, geom) {
+  const rings = geom.type === 'Polygon' ? [geom.coordinates] : geom.coordinates; const [x, y] = pt; let inside = false;
+  rings.forEach(poly => { const r = poly[0]; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j];
+    if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside; } });
+  return inside;
+}
+
+// =================================================================== county program
+function initProgram() {
+  const PHASES = [
+    {phase: 0, label: 'Modeled', color: '#2f6b4f', hideInList: true},
+    {phase: 1, label: 'Brandywine (built, calibrating)', color: '#79a98f'},
+    {phase: 2, label: 'Next: Schuylkill towns', color: '#c9a44c'},
+    {phase: 3, label: 'Later: Christina, eastern creeks, Schuylkill tributaries', color: '#b9c2ca'},
+    {phase: 4, label: 'Later: rural south-west', color: '#dde2e6'}];
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v.replace(/var\((.*)\)/, '$1')).trim() || v;
+  const colorFor = m => PHASES.find(p => p.phase === m.phase)?.color || '#dde2e6';
+  const STYPE = {Study: '#1d5c73', RFP: '#7a5a1d', Plan: '#4f5d6b', Grant: '#6b4f8a'};
+  const map = window._mapP = L.map('mapP', {zoomControl: true}).setView([39.98, -75.75], 10);
+  const light = L.layerGroup(base()).addTo(map);
+  const imagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {attribution: 'Esri World Imagery', maxZoom: 19});
+  Promise.all(['program.json', 'models.geojson', 'watersheds.geojson', 'county_outline.geojson', 'usgs_gauges.geojson', 'noaa_gauges.geojson', 'flow_links.geojson', 'studies.json'].map(f => get('data/' + f)))
+  .then(([prog, models, sheds, county, usgs, noaa, links, studies]) => {
+    const P = prog.models;
+    models.features.forEach(f => Object.assign(f.properties, P[f.properties.model_id] || {}));
+    const total = models.features.reduce((s, f) => s + f.properties.sq_mi, 0);
+    const doneSq = models.features.filter(f => f.properties.phase === 0).reduce((s, f) => s + f.properties.sq_mi, 0);
+        const builtSq = models.features.filter(f => f.properties.phase <= 1).reduce((s, f) => s + f.properties.sq_mi, 0);
+    $('barDone').style.width = (builtSq / total * 100).toFixed(1) + '%';
+    $('barText').textContent = `${builtSq.toFixed(0)} of ${total.toFixed(0)} sq mi built (${(builtSq / total * 100).toFixed(0)}%): Valley Creek is calibrated; the five other Brandywine models are built and being calibrated.`;
+    const byId = {}; models.features.forEach(f => byId[f.properties.model_id] = f.properties);
+    const shedLayer = L.geoJSON(sheds, {style: f => ({color: '#fff', weight: 1, fillColor: colorFor(byId[f.properties.model_id]), fillOpacity: .55}),
+      onEachFeature: (f, l) => l.bindTooltip(`${f.properties.watershed} (${f.properties.sq_mi} sq mi)<br><b>${byId[f.properties.model_id].model}</b>`, {sticky: true})}).addTo(map);
+    const modelLayers = {};
+    const modelLayer = L.geoJSON(models, {style: {color: '#1f2937', weight: 2.2, fill: true, fillOpacity: 0},
+      onEachFeature: (f, l) => { modelLayers[f.properties.model_id] = l; l.on('click', () => select(f.properties.model_id)); }}).addTo(map);
+    const flowLayer = L.layerGroup().addTo(map);
+    links.features.forEach(f => { const ll = f.geometry.coordinates.map(([x, y]) => [y, x]);
+      L.polyline(ll, {color: '#111', weight: 2.5, dashArray: '6 4', interactive: false}).addTo(flowLayer);
+      const [a, b] = ll, ang = Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI;
+      L.marker(b, {interactive: false, icon: L.divIcon({className: '', iconSize: [18, 18], iconAnchor: [9, 9], html: `<div style="transform:rotate(${-ang}deg);font-size:18px;line-height:18px;color:#111">&#10148;</div>`})}).addTo(flowLayer); });
+    const countyLayer = L.geoJSON(county, {style: {color: '#111', weight: 3.5, fill: false}, interactive: false}).addTo(map);
+    map.fitBounds(countyLayer.getBounds(), {padding: [10, 10]});
+    map.createPane('gauges'); map.getPane('gauges').style.zIndex = 650;
+    const usgsLayer = L.layerGroup().addTo(map), noaaLayer = L.layerGroup().addTo(map);
+    usgs.features.forEach(f => { const p = f.properties, [x, y] = f.geometry.coordinates;
+      const m = L.circleMarker([y, x], {pane: 'gauges', radius: 5, color: '#fff', weight: 1.5, fillColor: '#1d4ed8', fillOpacity: 1}).addTo(usgsLayer);
+      m.bindPopup(`<b>USGS ${p.usgs_id}</b><br>${p.name}<div id="u${p.usgs_id}" class="fine">Loading latest reading…</div><a href="${p.usgs_page}" target="_blank" rel="noopener">USGS page</a>`);
+      m.on('popupopen', () => latestUSGS(p.usgs_id)); });
+    noaa.features.forEach(f => { const p = f.properties, [x, y] = f.geometry.coordinates;
+      const m = L.circleMarker([y, x], {pane: 'gauges', radius: p.forecast_point === 'Yes' ? 8 : 6, color: '#fff', weight: 2, fillColor: p.forecast_point === 'Yes' ? '#e11d48' : '#fda4af', fillOpacity: 1}).addTo(noaaLayer);
+      m.bindPopup(`<b>NOAA ${p.lid}</b><br>${p.name}<div id="n${p.lid}" class="fine">Loading status…</div><a href="${p.noaa_page}" target="_blank" rel="noopener">NOAA hydrograph</a>`);
+      m.on('popupopen', () => statusNOAA(p.lid)); });
+    const studyLayer = L.layerGroup().addTo(map), studyMarkers = {};
+    const studyHtml = it => `<span class="chip" style="background:${STYPE[it.type]}">${it.type}</span><b>${esc(it.title)}</b>` +
+      `<div class="fine">${esc(it.org)} · ${esc(it.date)}<br><i>${esc(it.status)}</i></div><p style="margin:6px 0">${esc(it.summary)}</p>` +
+      `<p style="margin:6px 0"><b>For the models:</b> ${esc(it.for_us)}</p>` +
+      `<div class="fine">Models: ${it.models.map(m => byId[m] ? byId[m].model : m).join(', ')}</div><a href="${it.url}" target="_blank" rel="noopener">Open source document ↗</a>`;
+    studies.items.forEach(it => { if (it.lat == null) return;
+      const m = L.marker([it.lat, it.lon], {pane: 'gauges', icon: L.divIcon({className: '', iconSize: [16, 16], iconAnchor: [8, 8],
+        html: `<div style="width:13px;height:13px;transform:rotate(45deg);background:${STYPE[it.type]};border:2px solid #fff;box-shadow:0 0 0 1px #555"></div>`})}).addTo(studyLayer);
+      m.bindPopup(studyHtml(it), {maxWidth: 340}); studyMarkers[it.id] = m; });
+    let sFilter = 'All';
+    const openStudy = sid => { const it = studies.items.find(x => x.id === sid), mk = studyMarkers[sid];
+      if (isPhone()) window.scrollTo({top: 0, behavior: 'smooth'});
+      if (mk) { map.setView(mk.getLatLng(), Math.max(map.getZoom(), 12)); mk.openPopup(); }
+      else L.popup({maxWidth: 340}).setLatLng(map.getCenter()).setContent(studyHtml(it)).openOn(map); };
+    const renderStudies = () => { const box = $('studies');
+      box.innerHTML = studies.items.filter(it => sFilter === 'All' || it.type === sFilter).map(it =>
+        `<div class="study" data-sid="${it.id}"><span class="chip" style="background:${STYPE[it.type]}">${it.type}</span><b>${esc(it.title)}</b><div class="fine">${esc(it.date)} · ${esc(it.status)}</div></div>`).join('');
+      box.querySelectorAll('.study').forEach(el => el.onclick = () => openStudy(el.dataset.sid)); };
+    $('sfilters').innerHTML = ['All', ...Object.keys(STYPE)].map(t => `<button data-t="${t}" class="${t === 'All' ? 'on' : ''}">${t}</button>`).join('');
+    document.querySelectorAll('#sfilters button').forEach(b => b.onclick = () => { sFilter = b.dataset.t; document.querySelectorAll('#sfilters button').forEach(x => x.classList.toggle('on', x === b)); renderStudies(); });
+    renderStudies();
+    const lc = L.control.layers({'Light map': light, 'Imagery': imagery}, {'Watersheds by status': shedLayer, 'Model outlines': modelLayer, 'Flow between models': flowLayer, 'County line': countyLayer, 'USGS gauges': usgsLayer, 'NOAA river gauges': noaaLayer, 'Studies, plans & RFPs': studyLayer}, {collapsed: true}).addTo(map);
+    nfip.then(fc => lc.addOverlay(nfipLayer(fc), 'Flood-insurance claims by municipality (FEMA)'));
+    projects.then(pr => lc.addOverlay(L.layerGroup(pr.items.filter(p => p.lat != null).map(p => L.marker([p.lat, p.lon], {pane: 'gauges', icon: projIcon(p)}).bindPopup(projHtml(p), {maxWidth: 320}))), 'Flood projects (see Projects page)'));
+    const legend = L.control({position: 'bottomright'});
+    legend.onAdd = () => { const d = L.DomUtil.create('div', 'legend');
+      d.innerHTML = `<div style="cursor:pointer;font-weight:600" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'':'none'">Legend ▾</div><div style="${isPhone() ? 'display:none' : ''}">` +
+        PHASES.map(p => `<div><span class="sw" style="background:${css(p.color)}"></span>${p.label}</div>`).join('') +
+        
+        `<div>&#10148; feeds the next model</div>` + Object.entries(STYPE).map(([k, c]) => `<div><span class="sw" style="background:${c};transform:rotate(45deg)"></span>${k}</div>`).join('') + `</div>`;
+      return d; };
+    legend.addTo(map);
+    const list = $('pList');
+    PHASES.filter(ph => !ph.hideInList).forEach(ph => {
+      const ms = models.features.map(f => f.properties).filter(p => p.phase === ph.phase || (ph.phase === 1 && p.phase === 0)).sort((a, b) => a.build_order - b.build_order);
+      if (!ms.length) return;
+      list.insertAdjacentHTML('beforeend', `<h4>${ph.label} · ${ms.reduce((s, p) => s + p.sq_mi, 0).toFixed(0)} sq mi</h4>`);
+      ms.forEach(p => list.insertAdjacentHTML('beforeend', `<div class="model" data-id="${p.model_id}"><span class="sw" style="background:${colorFor(p)}"></span><div>` +
+        `<div class="n">${p.model}<span class="tag">${p.sq_mi} sq mi</span>${p.status !== 'Planned' ? `<span class="tag" style="background:${colorFor(p)};color:#fff">${p.status}</span>` : ''}</div><div class="m">${p.towns}</div></div></div>`));
+    });
+    list.querySelectorAll('.model').forEach(el => el.onclick = () => select(el.dataset.id));
+    function select(id) {
+      const p = byId[id], l = modelLayers[id];
+      Object.values(modelLayers).forEach(x => x.setStyle({weight: 2.2, color: '#1f2937'}));
+      l.setStyle({weight: 5, color: '#111'}); l.bringToFront(); map.fitBounds(l.getBounds(), {padding: [30, 30]});
+      document.querySelectorAll('.model').forEach(e => e.classList.toggle('sel', e.dataset.id === id));
+      const rel = studies.items.filter(it => it.models.includes(id) && it.models.length < 10);
+      const d = $('pDetail'); d.style.display = 'block';
+      d.innerHTML = `<h3>${p.model}</h3><div class="fine">${p.status} · ${p.phase === 0 ? 'done' : 'phase ' + p.phase}</div><p style="margin:6px 0">${p.notes}</p>` +
+        `<table class="fine"><tr><td>Area</td><td><b>${p.sq_mi} sq mi</b></td></tr><tr><td>Inflow from</td><td>${p.inflow_from}</td></tr><tr><td>Drains to</td><td>${p.drains_to}</td></tr><tr><td>Towns</td><td>${p.towns}</td></tr><tr><td>Gauges</td><td>${p.usgs_gauges} USGS, ${p.noaa_forecast_points} NOAA forecast</td></tr></table>` +
+        (['M01', 'M02', 'M03', 'M04', 'M05', 'M12'].includes(id) ? `<p style="margin:6px 0"><a href="#brandywine">See Brandywine results →</a></p>` : '') +
+        (p.dashboard ? `<p style="margin:6px 0"><a href="${p.dashboard}" target="_blank" rel="noopener">Open the flood dashboard ↗</a></p>` : '') +
+        (rel.length ? `<div class="fine" style="margin-top:6px"><b>Related studies, plans &amp; RFPs</b></div>` + rel.map(it => `<div class="fine" style="margin:3px 0"><span class="chip" style="background:${STYPE[it.type]}">${it.type}</span><a href="#program" data-s="${it.id}">${esc(it.title)}</a></div>`).join('') : '');
+      d.querySelectorAll('a[data-s]').forEach(a => a.onclick = e => { e.preventDefault(); openStudy(a.dataset.s); });
+      if (isPhone()) window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+  });
+}
+function latestUSGS(id) {
+  const el = () => $('u' + id);
+  fetch(`https://api.waterdata.usgs.gov/ogcapi/v0/collections/latest-continuous/items?f=json&monitoring_location_id=USGS-${id}&limit=20`).then(r => r.json()).then(j => {
+    const v = {}; j.features.forEach(f => v[f.properties.parameter_code] = f.properties); const s = v['00065'], q = v['00060'];
+    if (el()) el().innerHTML = (s ? `Stage <b>${s.value} ft</b>` : '') + (q ? ` · Flow <b>${q.value} cfs</b>` : '') + ((s || q) ? `<br>${new Date((s || q).time).toLocaleString()}` : 'No recent reading');
+  }).catch(() => { if (el()) el().textContent = 'Could not reach USGS'; });
+}
+function statusNOAA(lid) {
+  const el = () => $('n' + lid);
+  fetch(`https://api.water.noaa.gov/nwps/v1/gauges/${lid}`).then(r => r.json()).then(g => {
+    const o = g.status?.observed, f = g.status?.forecast;
+    const f2 = x => x && x.primary > -999 ? `${x.primary} ${x.primaryUnit} (${x.floodCategory === 'no_flooding' ? 'no flooding' : x.floodCategory})` : 'none';
+    if (el()) el().innerHTML = `Now: <b>${f2(o)}</b><br>Forecast crest: <b>${f2(f)}</b>`;
+  }).catch(() => { if (el()) el().textContent = 'Could not reach NOAA'; });
+}
+
+// =================================================================== Brandywine
+let chart = null;
+function bTab(t) {
+  document.querySelectorAll('#btabs button').forEach(x => x.classList.toggle('on', x.dataset.t === t));
+  document.querySelectorAll('#p-brandywine .pp').forEach(p => p.classList.toggle('on', p.id === 'b-' + t));
+  if (t === 'run') drawRun();
+}
+function initBrandywine() {
+  document.querySelectorAll('#btabs button').forEach(b => b.onclick = () => bTab(b.dataset.t));
+  $('lbtn').onclick = () => { const o = $('ctlB').classList.toggle('open'); $('lbtn').setAttribute('aria-expanded', o); };
+  const map = window._mapB = L.map('mapB').setView([39.99, -75.74], 11);
+  base().forEach(l => l.addTo(map));
+  const icon = (c, round) => L.divIcon({className: '', html: `<div class="mk" style="background:${c};${round ? 'border-radius:50%' : ''}"></div>`, iconSize: [14, 14]});
+  const projL = L.layerGroup(PROJ.map(p => L.marker([p[5], p[6]], {icon: icon(p[3] === 'High' ? '#8a5a12' : p[3] === 'Medium' ? '#b7862b' : '#d9b46a')}).bindPopup(`<b>${p[1]}</b><br>${p[0]} · ${p[2]}<br>Flood Study priority: ${p[3]}<br>Model: ${MODELNAME[p[4]]}${p[7] ? '<br><i>Location approximate</i>' : ''}`)));
+  const damL = L.layerGroup(DAMS.map(d => L.marker([d[5], d[6]], {icon: icon('#4f5d6b')}).bindPopup(`<b>${d[0]} Dam</b><br>${d[1]} · ${d[2]}<br>${d[4]}`)));
+  const gaugeL = L.layerGroup(GAUGES.map(g => L.marker([g[2], g[3]], {icon: icon('#16232e', 1)}).bindPopup(`<b>${usgsLink(g[0])}</b><br>${g[1]}<br>Gauge record: 10-yr ~${fmt(g[5])} cfs, 100-yr ~${fmt(g[6])} cfs${g[7] ? `<br>Ida 2021 peak: ${fmt(g[7])} cfs` : ''}${g[4] ? `<br>Flood Study: ${g[4]}` : ''}`)));
+  const hwmL = L.layerGroup(HWM.map(h => L.circleMarker([h[1], h[2]], {radius: 7, color: '#fff', weight: 2, fillColor: '#a3361f', fillOpacity: 1}).bindPopup(`<b>${h[0]}</b><br>Ida mark ${h[3]} ft · model (radar) ${h[6]} ft (${(h[6] - h[3]).toFixed(1)} ft)<br>model (radar + wet soil) ${h[7]} ft (${(h[7] - h[3]).toFixed(1)} ft)`)));
+  const maryL = L.layerGroup(), bl = L.layerGroup(); let ov = [];
+  get('results/mary_footprint.geojson').then(g => maryL.addLayer(L.geoJSON(g, {style: {color: '#4b3f8f', weight: 2, fillColor: '#7a68b8', fillOpacity: .35, dashArray: '4 3'}}).bindPopup('<b>Mary Street floodplain cut (tested)</b><br>About 42 acres lowered 1.5 ft on average. 100-year result: about 1 ft lower near the site, no measurable change downstream.')));
+  const tog = {lProj: projL, lDam: damL, lGauge: gaugeL, lHwm: hwmL, lMary: maryL, lBld: bl};
+  Object.entries(tog).forEach(([id, l]) => { if ($(id).checked) l.addTo(map); $(id).onchange = e => e.target.checked ? l.addTo(map) : map.removeLayer(l); });
+  $('lDepth').onchange = () => draw();
+  $('storm').innerHTML = STORMS.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+  $('storm').onchange = () => { draw(); drawRun(); };
+  window._zoomB = (a, b, z) => { map.setView([a, b], z || 15); if (isPhone()) window.scrollTo({top: 0, behavior: 'smooth'}); };
+  const runs = p => Object.values(R.runs).filter(r => r.plan === p).sort((a, b) => MODELORDER.indexOf(a.model) - MODELORDER.indexOf(b.model));
+  const r = (m, p) => R.runs[m + '_' + p];
+  function draw() {
+    ov.forEach(o => map.removeLayer(o)); ov = []; bl.clearLayers();
+    const p = $('storm').value, rs = runs(p);
+    $('cov').textContent = 'Covers: ' + (rs.map(x => MODELNAME[x.model]).join(', ') || 'none yet');
+    rs.forEach(x => { if ($('lDepth').checked) ov.push(L.imageOverlay('results/img/' + x.model + '_' + p + '.png', x.bounds, {opacity: .85}).addTo(map));
+      x.bpts.forEach(([a, b, d]) => L.circleMarker([a, b], {radius: d >= 2 ? 3 : 2, color: '#dc2626', weight: 0, fillOpacity: .75}).bindTooltip(`Building · ${d} ft`).addTo(bl)); });
+    const dt = rs.reduce((s, x) => s + (x.by_muni.Downingtown || 0), 0), b = rs.reduce((s, x) => s + x.bldg, 0), a = rs.reduce((s, x) => s + x.acres, 0);
+    $('bKpis').innerHTML = `<div><b>${fmt(a)}</b><span>acres under 0.5 ft+</span></div><div><b>${fmt(b)}</b><span>buildings touched</span></div><div><b>${rs.some(x => x.model === 'M02') ? fmt(dt) : '–'}</b><span>in Downingtown</span></div>`;
+    $('bKpiNote').textContent = `${$('storm').selectedOptions[0].text} · ${rs.length} of 6 models`;
+    $('tModels').innerHTML = '<tr><th>Model</th><th class="n">Acres</th><th class="n">Buildings</th><th class="n">Outlet peak (cfs)</th></tr>' +
+      MODELORDER.map(m => { const x = r(m, p), o = R.runs[m + '_p03'] || R.runs[m + '_p17'];
+        return `<tr class="click" data-m="${m}"><td>${MODELNAME[m]}</td><td class="n">${x ? fmt(x.acres) : '<span class="fine">not run</span>'}</td><td class="n">${x ? fmt(x.bldg) : ''}</td><td class="n">${x && x.peak && x.peak.Outlet ? fmt(x.peak.Outlet) : ''}</td></tr>`; }).join('');
+    document.querySelectorAll('#tModels tr[data-m]').forEach(tr => tr.onclick = () => { const x = r(tr.dataset.m, p) || R.runs[tr.dataset.m + '_p03']; if (x) { map.fitBounds(x.bounds); if (isPhone()) window.scrollTo({top: 0, behavior: 'smooth'}); } });
+  }
+  results.then(() => { draw(); tables(); drawRun(); });
+  function tables() {
+    const RFP = [
+     ['Existing flooding, 10-yr storm', st('ok', 'done'), 'Depth map, buildings, flows; 24-hour storm run upstream'],
+     ['Existing flooding, 100-yr storm', st('ok', 'done'), 'Done for Downingtown and upstream; within 6% of the gauge record at Dowlin Forge, 17% high below Downingtown'],
+     ['25 and 50-yr storms', st('pend', 'queued'), 'Plans built'],
+     ['Ida 2021', st('warn', 'calibrating'), 'Radar rain on wet ground matches the Rte 322 mark; three bridges still 2–3 ft low'],
+     ['Ten capital projects, before and after', st('ok', 'started'), 'Mary Street floodplain cut tested (100-yr); others can be drawn into the terrain'],
+     ['Downstream effects of each project', st('ok', 'built in'), 'East Branch from Marsh Creek to the confluence in one model'],
+     ['Concepts, costs, ranking', '—', 'GEI; the models supply the benefits (depth removed, buildings out of the water)'],
+     ['Real-time 2D mapping (optional task, not purchased)', st('ok', 'prototype'), '<a href="../Brandywine/" target="_blank" rel="noopener">Brandywine Flood Watch ↗</a>']];
+    $('tRfp').innerHTML = '<tr><th>RFP item</th><th>Status</th><th>What the models give</th></tr>' + RFP.map(x => `<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td></tr>`).join('');
+    const keep = Object.entries(R.downingtown).filter(([k]) => !/S Lloyd|Beaver Creek at Lancaster/.test(k));
+    const w = (v, k) => v[k] ? v[k].wse.toFixed(1) : '–';
+    $('tDt').innerHTML = '<tr><th>Location</th><th class="n">10-yr</th><th class="n">100-yr</th><th class="n">Ida</th></tr>' +
+      keep.map(([k, v]) => `<tr class="click" onclick="_zoomB(${v.lat},${v.lon},16)"><td>${k}</td><td class="n">${w(v, 'p03')}</td><td class="n">${w(v, 'p17')}</td><td class="n">${w(v, 'p19w')}</td></tr>`).join('');
+    $('tBld').innerHTML = '<tr><th>Storm</th><th class="n">Downingtown</th><th class="n">Caln</th><th class="n">East Brandywine</th></tr>' +
+      [['10-yr storm (6-hour)', 'p03'], ['100-yr storm', 'p17'], ['Ida 2021, best match', 'p19w']].map(([n, p]) => { const x = r('M02', p); return x ? `<tr><td>${n}</td><td class="n">${x.by_muni.Downingtown || 0}</td><td class="n">${x.by_muni.Caln || 0}</td><td class="n">${x.by_muni['East Brandywine'] || 0}</td></tr>` : ''; }).join('');
+    $('tProj').innerHTML = '<tr><th>Project</th><th>Where</th><th>Priority</th><th>Model</th></tr>' + PROJ.map(p => `<tr class="click" onclick="_zoomB(${p[5]},${p[6]},16)"><td>${p[1]}</td><td>${p[2]}</td><td>${p[3]}</td><td>${MODELNAME[p[4]]}</td></tr>`).join('');
+    $('tGage').innerHTML = '<tr><th>Gauge</th><th>Study recommendation</th></tr>' + GAUGES.filter(g => g[4]).map(g => `<tr class="click" onclick="_zoomB(${g[2]},${g[3]},14)"><td>${g[1]}<br><span class="fine">${usgsLink(g[0])}</span></td><td>${g[4]}</td></tr>`).join('') +
+      '<tr><td>Beaver Creek at Mary Street, Downingtown</td><td>Develop a new NWS flood stage</td></tr><tr><td>Buck Run at Doe Run<br><span class="fine">' + usgsLink('01480629') + '</span></td><td>Develop a new NWS flood stage</td></tr>';
+    const dg = (d, p) => { const x = r(d[3], p); if (!x) return '–'; const k = Object.keys(x.dams).find(k => k.toLowerCase().startsWith(d[0].split(' ')[0].toLowerCase())); return k ? `${x.dams[k].pool_max} / ${fmt(x.dams[k].q_out)}` : '–'; };
+    $('tDam').innerHTML = '<tr><th>Dam</th><th class="n">10-yr 24h</th><th class="n">100-yr 24h</th><th class="n">Ida</th><th>Flood Study</th></tr>' +
+      DAMS.map(d => `<tr class="click" onclick="_zoomB(${d[5]},${d[6]},15)"><td>${d[0]}</td><td class="n">${dg(d, 'p14')}</td><td class="n">${dg(d, 'p17')}</td><td class="n">${dg(d, 'p19w')}</td><td class="fine">${d[4]}</td></tr>`).join('');
+    $('runSel').innerHTML = MODELORDER.filter(m => m !== 'M01').map(m => `<option value="${m}">${MODELNAME[m]}</option>`).join('');
+    $('runSel').onchange = drawRun;
+  }
+}
+function drawRun() {
+  if (!R || !$('runSel').value || !$('b-run').classList.contains('on')) return;
+  const m = $('runSel').value, p = $('storm').value, x = R.runs[m + '_' + p];
+  if (chart) { chart.destroy(); chart = null; }
+  if (!x || !x.t || !x.t.length) { $('tRun').innerHTML = `<tr><td>${MODELNAME[m]} has not been run for this storm yet.</td></tr>`; return; }
+  const ds = Object.entries(x.hyd).map(([k, v]) => ({label: k.replace('_', ' '), data: v, borderColor: k === 'Outlet' ? '#0f5f8c' : '#94a3b8', borderWidth: k === 'Outlet' ? 2.4 : 1.4, pointRadius: 0, tension: .2}));
+  Object.entries(x.dams).forEach(([k, d]) => ds.push({label: k.replace(/Dam$/, '').replace(/([a-z])([A-Z])/g, '$1 $2') + ' Dam outflow', data: d.q_t, borderColor: '#16a34a', borderDash: [4, 3], borderWidth: 1.3, pointRadius: 0}));
+  chart = new Chart($('hyd'), {type: 'line', data: {labels: x.t.map(v => v.toFixed(1)), datasets: ds},
+    options: {animation: false, maintainAspectRatio: false, interaction: {mode: 'index', intersect: false},
+      plugins: {legend: {labels: {boxWidth: 10, font: {size: 10}}}, tooltip: {callbacks: {label: c => `${c.dataset.label}: ${fmt(c.parsed.y)} cfs`}}},
+      scales: {x: {title: {display: true, text: 'hours', font: {size: 10}}, ticks: {maxTicksLimit: 8, font: {size: 10}}}, y: {title: {display: true, text: 'cfs', font: {size: 10}}, ticks: {font: {size: 10}}}}}});
+  $('tRun').innerHTML = `<tr><th>Boundary</th><th class="n">Peak (cfs)</th></tr>` + Object.entries(x.peak).map(([k, v]) => `<tr><td>${k.replace('_', ' ')}</td><td class="n">${fmt(v)}</td></tr>`).join('') +
+    `<tr><td class="fine" colspan="2">Run time ${x.runtime} · volume error ${x.vol_err.toFixed(3)}%</td></tr>`;
+}
+
+// =================================================================== checks
+function initChecks() {
+  results.then(() => {
+    const r = (m, p) => R.runs[m + '_' + p], q = (m, p) => r(m, p) && r(m, p).peak ? r(m, p).peak.Outlet : null;
+    const F = [
+      ['East Branch at Dowlin Forge (60 sq mi, ' + usgsLink('01480700') + ')', 5505, 11591, 'FEMA 100-yr 6,549', q('M03', 'p14'), q('M03', 'p17')],
+      ['East Branch below Downingtown (90 sq mi, ' + usgsLink('01480870') + ')', 7578, 14861, 'At the confluence (123 sq mi): 10-yr 8,417 / 100-yr 12,605', null, 17400],
+      ['Brandywine at Chadds Ford (287 sq mi, ' + usgsLink('01481000') + ')', 15434, 31913, '10-yr 17,137 / 100-yr 32,711', null, null]];
+    $('cFlow').innerHTML = '<tr><th>Location</th><th class="n">Gauge 10-yr</th><th class="n">Gauge 100-yr</th><th>Flood Study</th><th class="n">Model 10-yr</th><th class="n">Model 100-yr</th></tr>' +
+      F.map(f => `<tr><td>${f[0]}</td><td class="n">${fmt(f[1])}</td><td class="n">${fmt(f[2])}</td><td class="fine">${f[3]}</td><td class="n">${f[4] ? fmt(f[4]) + '<br>' + pct(f[4], f[1]) : '<span class="fine">not yet run</span>'}</td><td class="n">${f[5] ? (f[5] === 17400 ? '~' : '') + fmt(f[5]) + '<br>' + pct(f[5], f[2]) : '<span class="fine">not yet run</span>'}</td></tr>`).join('');
+    $('cRain').innerHTML = '<tr><th>Rain gauge</th><th class="n">Gauge</th><th class="n">Radar</th><th class="n">Diff</th></tr>' + RAIN.map(x => `<tr><td>${x[0]}</td><td class="n">${x[1].toFixed(2)}</td><td class="n">${x[2].toFixed(2)}</td><td class="n">${pct(x[2], x[1])}</td></tr>`).join('');
+    $('cHwm').innerHTML = '<tr><th>High-water mark (East Branch)</th><th class="n">Ida mark</th><th class="n">Even rain</th><th class="n">Radar, normal ground</th><th class="n">Radar, wet ground</th><th class="n">FEMA 100-yr</th></tr>' +
+      HWM.map(h => `<tr><td>${h[0]}</td><td class="n">${h[3].toFixed(1)}</td><td class="n">${h[5].toFixed(1)} <span class="neg">(${(h[5] - h[3]).toFixed(1)})</span></td><td class="n">${h[6].toFixed(1)} <span class="neg">(${(h[6] - h[3]).toFixed(1)})</span></td><td class="n"><b>${h[7].toFixed(1)}</b> <span class="neg">(${(h[7] - h[3]).toFixed(1)})</span></td><td class="n">${h[4].toFixed(1)}</td></tr>`).join('');
+    $('cIdaQ').innerHTML = '<tr><th>Ida peak flow (cfs)</th><th class="n">Measured or Study</th><th class="n">Normal ground</th><th class="n">Diff</th><th class="n">Wet ground</th><th class="n">Diff</th></tr>' +
+      `<tr><td>East Branch at Dowlin Forge (${usgsLink('01480700')})</td><td class="n">16,100 measured</td><td class="n">${fmt(q('M03', 'p19'))}</td><td class="n">${pct(q('M03', 'p19'), 16100)}</td><td class="n"><b>13,984</b></td><td class="n">${pct(13984, 16100)}</td></tr>` +
+      `<tr><td>East Branch below Downingtown (${usgsLink('01480870')})</td><td class="n">21,000 measured</td><td class="n">~18,000</td><td class="n">${pct(18000, 21000)}</td><td class="n"><b>~28,000</b></td><td class="n">${pct(28000, 21000)}</td></tr>` +
+      `<tr><td>East Branch at the confluence</td><td class="n">25,000 Study estimate</td><td class="n">${fmt(q('M02', 'p19'))}</td><td class="n">${pct(q('M02', 'p19'), 25000)}</td><td class="n"><b>37,332</b></td><td class="n">${pct(37332, 25000)}</td></tr>` +
+      `<tr><td>West Branch at Modena (${usgsLink('01480617')})</td><td class="n">12,300 measured</td><td class="n fine">not run</td><td></td><td class="n fine">computing</td><td></td></tr>` +
+      `<tr><td>Brandywine at Chadds Ford (${usgsLink('01481000')})</td><td class="n">49,000 measured</td><td class="n fine">not yet run</td><td></td><td class="n fine">next</td><td></td></tr>`;
+  });
+}
+route();

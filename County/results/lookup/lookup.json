@@ -1,0 +1,45 @@
+{
+ "bounds": [
+  [
+   39.84,
+   -75.98
+  ],
+  [
+   40.18,
+   -75.55
+  ]
+ ],
+ "size": [
+  2388,
+  1888
+ ],
+ "encoding": "red = depth x10 ft (1-249), 0 = dry; alpha 0 = outside modeled area",
+ "storms": {
+  "p03": {
+   "name": "10-year, 6-hour storm",
+   "models": [
+    "M03",
+    "M12",
+    "M02",
+    "M04",
+    "M05"
+   ]
+  },
+  "p17": {
+   "name": "100-year, 24-hour storm",
+   "models": [
+    "M03",
+    "M12",
+    "M02"
+   ]
+  },
+  "p19w": {
+   "name": "Hurricane Ida, Sept 1, 2021 (best-match run)",
+   "models": [
+    "M03",
+    "M12",
+    "M02"
+   ]
+  }
+ }
+}
