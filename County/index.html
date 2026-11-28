@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="style.css?v=20261128c">
+<link rel="stylesheet" href="style.css?v=20261128e">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -373,13 +373,14 @@
       <li><b>Rain was not the problem; the ground was.</b> With rainfall confirmed, the 3–4 ft shortfall in the first runs pointed to runoff. Tropical Storm Henri had soaked the ground a week earlier, and a band of morning rain on September 1 added more.</li>
       <li><b>Fully wet soil fixes the upper East Branch.</b> Treating the soils as saturated brings the Dowlin Forge peak to 13,984 cfs at 8:00 pm, against 16,100 measured at 7:37 pm, and the water level there to within 0.9 ft of the mark.</li>
       <li><b>Downingtown needs something in between.</b> Below Downingtown the model gives about 18,000 cfs on normal soil and 28,000 on fully wet soil, against 21,000 measured. The ground there was partly wet.</li>
-      <li><b>The bridges need detail.</b> The model carries enough water past Downingtown, yet three bridge marks are still 2–3 ft low. Bridge decks and piers back water up more than the simple openings the models use now.</li>
+      <li><b>The bridges need detail (known limitation).</b> The model carries enough water past Downingtown, yet the marks at three bridges are still 2–3 ft low. The ground data explains why: the lidar removes bridge decks, so the model sees an open channel at every crossing, with no deck, piers or low chord, and no bridges are modeled as structures. At Rte 282 (Wallace Ave) the road is at about 250 ft and Ida reached 248.0 ft, likely against the underside of the deck, which is where a missing bridge matters most. At Rte 322, where the road was overtopped, the model matches within 0.1 ft. Modeling these bridges properly needs their surveyed shape (from the FEMA flood-study model or PennDOT bridge plans) and reruns of the Downingtown model only.</li>
     </ul>
   </div>
   <h3 class="sub">Next steps</h3>
   <ol class="steps2">
     <li>Use a partly wet soil setting in the lower East Branch, and fully wet upstream where Henri's rain fell.</li>
-    <li>Model the bridges at the high-water marks with their decks and piers.</li>
+    <li>Model the bridges at the high-water marks with their decks and piers, once surveyed bridge data is in hand.</li>
+    <li>Compare the modeled flood extent with the USGS Ida flood-extent and depth maps for Downingtown, Modena and Chadds Ford.</li>
     <li>Finish the West Branch (Coatesville, running now) and the main stem, then compare with the Modena and Chadds Ford gauges.</li>
   </ol>
 </div></section>
@@ -478,6 +479,6 @@
     <div><b>About</b><a href="#about">Disclaimer and license</a><a href="#news">What's new</a><a href="https://github.com/scott-jeffers/exton-stormwater" target="_blank" rel="noopener">Source on GitHub</a><span class="upd">Updated Nov 28, 2026 · content CC BY 4.0</span></div>
   </div>
 </footer>
-<script src="app.js?v=20261128c"></script>
+<script src="app.js?v=20261128e"></script>
 </body>
 </html>
