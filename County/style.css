@@ -354,3 +354,17 @@ footer.site .upd{display:block;margin-top:10px;font-size:12.5px;color:#8fa0ad}
   body::after{content:"Brandywine Flood Atlas · scott-jeffers.github.io/exton-stormwater/County · Screening results, not engineering work or regulatory flood maps.";display:block;margin-top:16pt;font-size:8.5pt;color:#666}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* USGS Ida high-water marks */
+.idastrip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 6px}
+.idastrip figure{margin:0}
+.idastrip img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:3px;display:block;background:#eef1f4}
+.idastrip figcaption{font-size:12px;line-height:1.35;color:#5d6c78;margin-top:4px}
+.hwmpop .hph{display:flex;gap:4px;margin:-2px 0 8px}
+.hwmpop .hph a{flex:1}
+.hwmpop .hph img{width:100%;height:120px;object-fit:cover;border-radius:3px;display:block}
+.hwmpop .big{margin:4px 0;font-size:14px}
+.hwmpop table{font-size:12.5px;margin:6px 0;border-collapse:collapse}
+.hwmpop td{padding:1px 8px 1px 0;vertical-align:top}
+.hwmpop .fine{font-size:11.5px;color:#5d6c78;margin:4px 0}
+@media (max-width:600px){.idastrip figcaption{font-size:11px}.hwmpop .hph img{height:90px}}

@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="style.css?v=20261128e">
+<link rel="stylesheet" href="style.css?v=20261128h">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -84,7 +84,13 @@
         <h2>September 1, 2021: the flood of record</h2>
         <p>The remnants of Hurricane Ida dropped about 8 inches of rain on Downingtown and 7 on Coatesville, most of it within six hours. At Modena, six-hour rainfall exceeded NOAA's estimate for a once-in-1,000-years storm.</p>
         <p>The water reached Chadds Ford overnight, peaking near 49,000 cubic feet per second. Damage to homes and public infrastructure came to about $45 million. Flood-insurance claims alone paid $12.9 million in Chester County, 87 of the 178 claims in Downingtown.</p>
-        <p class="src-line">Sources: <a href="https://issuu.com/thebrandywine/docs/brandywine_flood_study_report" target="_blank" rel="noopener">Brandywine Flood Study (2025)</a>; FEMA flood-insurance claims (OpenFEMA).</p>
+        <p>Within days, USGS crews walked the creeks flagging the lines of mud, seeds and debris Ida left behind, then surveyed 116 of these high-water marks along the Brandywine in Chester County. On a lamppost above US Route 1 the water had stood 8.5 feet above the ground; on a tree near Brandywine Avenue in Downingtown, 8 feet. The red dots on the map are those marks; tap one for its photo.</p>
+        <div class="idastrip">
+          <figure><img src="photos/ida/123518.jpg" alt="Lamppost above US Route 1 where USGS marked Ida's high water" loading="lazy"><figcaption>Above US Route 1: 8.5 ft above the ground</figcaption></figure>
+          <figure><img src="photos/ida/123561.jpg" alt="Road sign below the PA 926 bridge used as a high-water mark" loading="lazy"><figcaption>Below the PA 926 bridge: 7.9 ft</figcaption></figure>
+          <figure><img src="photos/ida/123629.jpg" alt="Orange paint marking Ida's crest on the Lincoln Avenue bridge, Coatesville" loading="lazy"><figcaption>Lincoln Ave bridge, Coatesville: 6.1 ft</figcaption></figure>
+        </div>
+        <p class="src-line">Sources: <a href="https://issuu.com/thebrandywine/docs/brandywine_flood_study_report" target="_blank" rel="noopener">Brandywine Flood Study (2025)</a>; FEMA flood-insurance claims (OpenFEMA); USGS high-water marks and photos (<a href="https://www.sciencebase.gov/catalog/item/63a32236d34e176674f520be" target="_blank" rel="noopener">data release</a>, <a href="https://apps.usgs.gov/fev/" target="_blank" rel="noopener">Flood Event Viewer</a>), public domain.</p>
       </article>
 
       <article class="chap" data-v="history">
@@ -200,6 +206,7 @@
         <select id="plStorm" class="sel"></select>
         <label><input type="checkbox" id="plProj" checked> Projects</label>
         <label><input type="checkbox" id="plFema"> FEMA flood zones</label>
+        <label><input type="checkbox" id="plHwm"> Ida high-water marks (USGS)</label>
         <div class="leg" id="plLeg"></div>
       </div>
     </div>
@@ -330,7 +337,7 @@
         <label><input type="checkbox" id="lProj" checked> <span class="mk" style="display:inline-block;vertical-align:-2px;margin:0 4px 0 2px;background:#8a5a12;border-radius:3px"></span>Flood Study projects</label>
         <label><input type="checkbox" id="lDam" checked> <span class="mk" style="display:inline-block;vertical-align:-2px;margin:0 4px 0 2px;background:#4f5d6b;border-radius:3px"></span>Dams</label>
         <label><input type="checkbox" id="lGauge" checked> <span class="mk" style="display:inline-block;vertical-align:-2px;margin:0 4px 0 2px;background:#16232e;border-radius:50%"></span>USGS gauges</label>
-        <label><input type="checkbox" id="lHwm"> <span class="mk" style="display:inline-block;vertical-align:-2px;margin:0 4px 0 2px;background:#a3361f;border-radius:50%"></span>Ida high-water marks</label>
+        <label><input type="checkbox" id="lHwm"> <span class="mk" style="display:inline-block;vertical-align:-2px;margin:0 4px 0 2px;background:#a3361f;border-radius:50%"></span>Ida high-water marks (USGS, with photos)</label>
         <label><input type="checkbox" id="lUsgs"> <span class="mk" style="display:inline-block;vertical-align:-2px;margin:0 4px 0 2px;border:2px dashed #a3361f;width:10px;height:10px"></span>USGS mapped Ida flooding</label>
         <label><input type="checkbox" id="lMary" checked> Mary Street floodplain cut</label>
         <div class="leg"><span class="ramp"></span><span class="rl"><span>0.5 ft</span><span>2</span><span>4</span><span>8+ ft</span></span></div>
@@ -482,6 +489,6 @@
     <div><b>About</b><a href="#about">Disclaimer and license</a><a href="#news">What's new</a><a href="https://github.com/scott-jeffers/exton-stormwater" target="_blank" rel="noopener">Source on GitHub</a><span class="upd">Updated Nov 28, 2026 · content CC BY 4.0</span></div>
   </div>
 </footer>
-<script src="app.js?v=20261128g"></script>
+<script src="app.js?v=20261128h"></script>
 </body>
 </html>

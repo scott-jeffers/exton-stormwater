@@ -99,6 +99,26 @@ window.addEventListener('hashchange', route);
 const PSTAT = {'Complete': '#2f6b4f', 'Underway': '#4b3f8f', 'Funded': '#7a68b8', 'Applied': '#a99ad6', 'Recommended': '#b7862b', 'Further study': '#8b97a3', 'Not recommended': '#c8ced4'};
 const money = n => n == null ? '' : n >= 1e6 ? '$' + (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + 'M' : '$' + Math.round(n / 1000) + 'k';
 const projects = get('data/projects.json'), nfip = get('data/nfip_munis.geojson');
+// ---- USGS Ida high-water marks (Chester County), with field photos
+const idaHwm = get('data/ida_hwms.json');
+function hwmPopup(h) {
+  const ph = h.ph.slice(0, 2).map(i => `<a href="photos/ida/${i}.jpg" target="_blank" rel="noopener"><img src="photos/ida/${i}.jpg" alt="USGS photo of the high-water mark" loading="lazy"></a>`).join('');
+  const diff = h.mod != null && h.elev != null ? (h.mod - h.elev) : null;
+  return `<div class="hwmpop">${ph ? `<div class="hph">${ph}</div>` : ''}<b>${esc(h.place || h.stream)}</b>` +
+    (h.hag ? `<p class="big">Ida's water stood <b>${h.hag.toFixed(1)} ft</b> above the ground here.</p>` : '') +
+    (h.where ? `<p class="fine">${esc(h.where)}</p>` : '') +
+    `<table>${h.elev != null ? `<tr><td>Surveyed water level</td><td>${h.elev.toFixed(1)} ft (NAVD88)</td></tr>` : ''}` +
+    (diff != null ? `<tr><td>Model, Ida best match</td><td>${h.mod.toFixed(1)} ft (${diff > 0 ? '+' : ''}${diff.toFixed(1)})</td></tr>` : '') +
+    `<tr><td>Mark quality</td><td>${esc(h.q)}${h.type ? ', ' + esc(h.type.toLowerCase()) : ''}</td></tr></table>` +
+    `<p class="fine">USGS mark ${esc(h.id)}${h.ph.length ? ', photo by USGS field crew, Sept 2021' : ''}. <a href="https://www.sciencebase.gov/catalog/item/63a32236d34e176674f520be" target="_blank" rel="noopener">Data ↗</a></p></div>`;
+}
+function hwmLayer() {
+  const g = L.layerGroup();
+  idaHwm.then(H => H.forEach(h => L.circleMarker([h.lat, h.lon], {radius: h.ph.length ? 6 : 4, color: '#a3361f', weight: 2, fillColor: h.ph.length ? '#a3361f' : '#fff', fillOpacity: 1})
+    .bindPopup(() => hwmPopup(h), {maxWidth: popW(), minWidth: 220}).addTo(g)));
+  return g;
+}
+const hwmLegend = '<span class="mk" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#a3361f;vertical-align:-1px"></span> USGS Ida high-water mark with photo · <span class="mk" style="display:inline-block;width:8px;height:8px;border-radius:50%;border:2px solid #a3361f;vertical-align:-1px"></span> without';
 const projIcon = p => L.divIcon({className: '', iconSize: [16, 16], iconAnchor: [8, 8],
   html: `<div style="width:14px;height:14px;border-radius:50%;background:${PSTAT[p.status]};border:2px ${p.approx ? 'dashed' : 'solid'} #fff;box-shadow:0 0 0 1px #444"></div>`});
 const projHtml = (p, inline) => (inline ? '' : `<span class="chip" style="background:${PSTAT[p.status]}">${p.status}</span><b>${esc(p.name)}</b>`) +
@@ -142,7 +162,7 @@ function initStory() {
       .bindTooltip(`${h[0]}<br>Ida mark ${h[3]} ft · model ${h[7]} ft (${(h[7] - h[3]).toFixed(1)})`, {direction: 'left', permanent: !isPhone()})));
     const maryL = mary ? L.geoJSON(mary, {style: {color: '#4b3f8f', weight: 2, fillColor: '#7a68b8', fillOpacity: .4}}).bindTooltip('Mary Street floodplain cut (tested)') : L.layerGroup();
     const V = {
-      ida: {layers: [outlines, gauges, towns], fit: bwB, leg: '<b>Ida peak flows</b> at USGS river gauges (cubic feet per second)<br><span style="color:#1d5c73">▭</span> Brandywine above Chadds Ford'},
+      ida: {layers: [outlines, gauges, towns, hwmLayer()], fit: bwB, leg: '<b>Ida peak flows</b> at USGS river gauges (cubic feet per second)<br><span style="color:#1d5c73">▭</span> Brandywine above Chadds Ford<br>' + hwmLegend},
       history: {layers: [nfL, countyL], fit: countyL.getBounds(), leg: nfipLegend()},
       why: {layers: [outlines, bridges, towns], fit: bwB, leg: '<b>Flood Study priority crossings and dams</b><br>' + statusLegend(['Complete', 'Recommended'])},
       plan: {layers: [outlines, recs, towns], fit: bwB, leg: '<b>Flood Study recommendations</b><br>' + statusLegend(['Recommended', 'Further study', 'Applied'])},
@@ -235,11 +255,12 @@ function initFloodBand() {
   const box = document.querySelector('.fbmap');
   $('fbAct').onclick = () => { box.classList.add('live'); ['dragging', 'touchZoom', 'doubleClickZoom'].forEach(k => map[k].enable()); };
   const NAMES = {p19w: 'Hurricane Ida, 2021', p17: '100-year storm', p03: '10-year storm'};
-  let ov = [], cur = 'p19w';
+  let ov = [], cur = 'p19w'; const hw = hwmLayer();
   const draw = s => { cur = s; ov.forEach(o => map.removeLayer(o)); ov = [];
     const rs = Object.values(R.runs).filter(r => r.plan === s);
     rs.forEach(r => ov.push(L.imageOverlay('results/img/' + r.model + '_' + s + '.png', r.bounds, {opacity: .9, interactive: false}).addTo(map)));
-    $('fbCov').textContent = `${NAMES[s]}: ${rs.map(r => MODELNAME[r.model]).join(', ')}.`;
+    $('fbCov').textContent = `${NAMES[s]}: ${rs.map(r => MODELNAME[r.model]).join(', ')}.` + (s === 'p19w' ? ' Red dots are surveyed USGS high-water marks; tap one for its photo.' : '');
+    if (s === 'p19w') hw.addTo(map); else map.removeLayer(hw);
     document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === s)); };
   document.querySelectorAll('.seg button').forEach(b => b.onclick = () => draw(b.dataset.s));
   results.then(() => draw('p19w'));
@@ -335,6 +356,7 @@ function initPlaces() {
     document.querySelectorAll('input[name=plTheme]').forEach(r => r.onchange = theme); $('plStorm').onchange = () => { document.querySelector('input[name=plTheme][value=flood]').checked = true; theme(); };
     $('plProj').onchange = e => e.target.checked ? projL.addTo(map) : map.removeLayer(projL); projL.addTo(map);
     $('plFema').onchange = e => e.target.checked ? fema.addTo(map) : map.removeLayer(fema);
+    const plH = hwmLayer(); $('plHwm').onchange = e => e.target.checked ? plH.addTo(map) : map.removeLayer(plH);
     theme();
     map.on('click', e => checkPoint(e.latlng.lat, e.latlng.lng, null));
     $('geoF').onsubmit = e => { e.preventDefault(); const q = $('geoQ').value.trim(); if (!q) return;
@@ -547,7 +569,7 @@ function initBrandywine() {
   const projL = L.layerGroup(PROJ.map(p => L.marker([p[5], p[6]], {icon: icon(p[3] === 'High' ? '#8a5a12' : p[3] === 'Medium' ? '#b7862b' : '#d9b46a')}).bindPopup(`<b>${p[1]}</b><br>${p[0]} · ${p[2]}<br>Flood Study priority: ${p[3]}<br>Model: ${MODELNAME[p[4]]}${p[7] ? '<br><i>Location approximate</i>' : ''}`)));
   const damL = L.layerGroup(DAMS.map(d => L.marker([d[5], d[6]], {icon: icon('#4f5d6b')}).bindPopup(`<b>${d[0]} Dam</b><br>${d[1]} · ${d[2]}<br>${d[4]}`)));
   const gaugeL = L.layerGroup(GAUGES.map(g => L.marker([g[2], g[3]], {icon: icon('#16232e', 1)}).bindPopup(`<b>${usgsLink(g[0])}</b><br>${g[1]}<br>Gauge record: 10-yr ~${fmt(g[5])} cfs, 100-yr ~${fmt(g[6])} cfs${g[7] ? `<br>Ida 2021 peak: ${fmt(g[7])} cfs` : ''}${g[4] ? `<br>Flood Study: ${g[4]}` : ''}`)));
-  const hwmL = L.layerGroup(HWM.map(h => L.circleMarker([h[1], h[2]], {radius: 7, color: '#fff', weight: 2, fillColor: '#a3361f', fillOpacity: 1}).bindPopup(`<b>${h[0]}</b><br>Ida mark ${h[3]} ft · model (radar) ${h[6]} ft (${(h[6] - h[3]).toFixed(1)} ft)<br>model (radar + wet soil) ${h[7]} ft (${(h[7] - h[3]).toFixed(1)} ft)`)));
+  const hwmL = hwmLayer();
   const maryL = L.layerGroup(), bl = L.layerGroup(); let ov = [];
   get('results/mary_footprint.geojson').then(g => maryL.addLayer(L.geoJSON(g, {style: {color: '#4b3f8f', weight: 2, fillColor: '#7a68b8', fillOpacity: .35, dashArray: '4 3'}}).bindPopup('<b>Mary Street floodplain cut (tested)</b><br>About 42 acres lowered 1.5 ft on average. 100-year result: about 1 ft lower near the site, no measurable change downstream.')));
   const usgsL = L.layerGroup();
