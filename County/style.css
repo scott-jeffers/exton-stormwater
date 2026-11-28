@@ -12,7 +12,7 @@
 }
 *{box-sizing:border-box}
 html{scroll-padding-top:var(--hdr)}
-html,body{margin:0;overflow-x:hidden;background:var(--page);color:var(--text);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+html,body{margin:0;overflow-x:clip;background:var(--page);color:var(--text);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
 a{color:var(--accent);text-underline-offset:2px}
 a:hover{color:var(--ink)}
 :focus-visible{outline:3px solid #f0b429;outline-offset:2px;border-radius:3px}
