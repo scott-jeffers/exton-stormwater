@@ -73,14 +73,16 @@ function show(page, sub) {
   if (!inited[page]) { inited[page] = true; ({story: initStory, places: initPlaces, status: initProgram, projects: initProjects, library: initLibrary, technical: initTechnical, brandywine: initBrandywine, checks: initChecks}[page] || (() => {}))(); }
   if (page === 'brandywine' && sub) bTab(sub);
   if (page === 'projects' && window._openProject) { const w = sessionStorage.getItem('openProject'); if (w) { sessionStorage.removeItem('openProject'); setTimeout(() => window._openProject(w), 200); } }
-  if (page === 'places' && sub && window._openPlace) window._openPlace(decodeURIComponent(sub));
-  setTimeout(() => { ['_mapP', '_mapB', '_mapS', '_mapPr', '_mapPl'].forEach(k => { if (window[k]) window[k].invalidateSize(); }); }, 60);
+  if (page === 'places' && sub && sub.startsWith('@') && window._checkPoint) { const [a, b] = sub.slice(1).split(',').map(Number); window._checkPoint(a, b, null); }
+  else if (page === 'places' && sub && window._openPlace) window._openPlace(decodeURIComponent(sub));
+  if (page === 'places' && window._runGeo) window._runGeo();
+  setTimeout(() => { ['_mapP', '_mapB', '_mapS', '_mapPr', '_mapPl', '_mapF'].forEach(k => { if (window[k]) window[k].invalidateSize(); }); }, 60);
 }
 function route() {
   const h = location.hash.slice(1);
   if (h === 'news') { show('technical'); setTimeout(() => $('news').scrollIntoView(), 80); return; }
   if (h === 'dashboards') { show('story'); setTimeout(() => document.querySelector('[data-v=next]').scrollIntoView(), 80); return; }
-  if (h.startsWith('s-')) { show('story'); setTimeout(() => $(h) && $(h).scrollIntoView({behavior: 'smooth'}), 60); return; }
+  if (h === 'flood' || h.startsWith('s-')) { show('story'); setTimeout(() => $(h) && $(h).scrollIntoView({behavior: 'smooth'}), 60); return; }
   const [page, ...rest] = h.split('/'); const sub = rest.join('/');
   show(page || 'story', sub); if (!sub) window.scrollTo(0, 0);
 }
@@ -109,7 +111,7 @@ const statusLegend = sts => sts.map(s => `<span style="display:inline-block;widt
 
 // =================================================================== story
 function initStory() {
-  drawStaff();
+  drawStaff(); initFloodBand();
   const map = window._mapS = L.map('mapS', {scrollWheelZoom: false}).setView([39.98, -75.72], 10);
   base().forEach(l => l.addTo(map));
   Promise.all([get('data/models.geojson'), get('data/usgs_gauges.geojson'), get('data/county_outline.geojson'), nfip, projects, get('results/mary_footprint.geojson').catch(() => null)])
@@ -217,6 +219,31 @@ function initLibrary() {
 }
 
 
+
+// =================================================================== front-page flood map
+function initFloodBand() {
+  const phone = isPhone();
+  const map = window._mapF = L.map('mapF', {scrollWheelZoom: false, dragging: !phone, touchZoom: !phone, doubleClickZoom: !phone, tap: !phone, zoomControl: !phone}).setView([40.003, -75.715], 13);
+  base().forEach(l => l.addTo(map));
+  const box = document.querySelector('.fbmap');
+  $('fbAct').onclick = () => { box.classList.add('live'); ['dragging', 'touchZoom', 'doubleClickZoom'].forEach(k => map[k].enable()); };
+  const NAMES = {p19w: 'Hurricane Ida, 2021', p17: '100-year storm', p03: '10-year storm'};
+  let ov = [], cur = 'p19w';
+  const draw = s => { cur = s; ov.forEach(o => map.removeLayer(o)); ov = [];
+    const rs = Object.values(R.runs).filter(r => r.plan === s);
+    rs.forEach(r => ov.push(L.imageOverlay('results/img/' + r.model + '_' + s + '.png', r.bounds, {opacity: .9, interactive: false}).addTo(map)));
+    $('fbCov').textContent = `${NAMES[s]}: ${rs.map(r => MODELNAME[r.model]).join(', ')}.`;
+    document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === s)); };
+  document.querySelectorAll('.seg button').forEach(b => b.onclick = () => draw(b.dataset.s));
+  results.then(() => draw('p19w'));
+  map.on('click', e => { const {lat, lng} = e.latlng;
+    loadLookup().then(() => { const d = k => lookupDepth(k, lat, lng);
+      L.popup({maxWidth: popW()}).setLatLng(e.latlng).setContent(`<div class="fbpop"><b>Modeled flood depth here</b><table>` +
+        [['p19w', 'Ida, 2021'], ['p17', '100-year storm'], ['p03', '10-year storm']].map(([k, n]) => `<tr><td>${n}</td><td>${depthChip(d(k))}</td></tr>`).join('') +
+        `</table><a href="#places/@${lat.toFixed(5)},${lng.toFixed(5)}">FEMA zone and details</a></div>`).openOn(map); }); });
+  $('fbF').onsubmit = e => { e.preventDefault(); const q = $('fbQ').value.trim(); if (!q) return; sessionStorage.setItem('geoQ', q); location.hash = 'places'; if (window._runGeo) window._runGeo(); };
+}
+
 // =================================================================== hero: Chadds Ford gauge staff
 function drawStaff() {
   const svg = $('staff'); if (!svg || svg.childNodes.length) return;
@@ -315,6 +342,7 @@ function initPlaces() {
       if (pin) map.removeLayer(pin);
       pin = L.circleMarker([lat, lon], {radius: 8, color: '#fff', weight: 3, fillColor: '#16232e', fillOpacity: 1}).addTo(map);
       if (label) map.setView([lat, lon], Math.max(map.getZoom(), 15));
+      if (isPhone()) setTimeout(() => $('locOut').scrollIntoView({behavior: 'smooth', block: 'start'}), 300);
       const mu = muniAt(lat, lon);
       const near = usgs.features.map(f => ({f, d: L.latLng(lat, lon).distanceTo([f.geometry.coordinates[1], f.geometry.coordinates[0]])})).sort((a, b) => a.d - b.d)[0];
       $('locOut').innerHTML = `<div class="loc" aria-live="polite"><h3>${esc(label || `${lat.toFixed(5)}, ${lon.toFixed(5)}`)}</h3><div class="addr">${mu ? esc(mu) : 'Outside Chester County'}${mu ? ` · <a href="#places/${encodeURIComponent(mu)}">${esc(mu)} profile</a>` : ''}</div><div id="locT"><p class="fine">Checking flood maps…</p></div></div>`;
@@ -361,7 +389,12 @@ function initPlaces() {
           options: {animation: false, maintainAspectRatio: false, plugins: {legend: {display: false}, tooltip: {callbacks: {label: c => `${c.parsed.y} claims`}}}, scales: {x: {grid: {display: false}, ticks: {maxTicksLimit: 9, font: {size: 11}}}, y: {beginAtZero: true, ticks: {precision: 0, font: {size: 11}}, grid: {color: '#eef1f4'}}}}}); }
     }
     window._openPlace = n => { if (byName[n]) profile(n); };
-    const m = location.hash.match(/^#places?\/(.+)$/); if (m) profile(decodeURIComponent(m[1]));
+    window._checkPoint = (a, b, lab) => { if (isFinite(a) && isFinite(b)) { document.querySelector('input[name=plTheme][value=flood]').checked = true; theme(); map.setView([a, b], 15); checkPoint(a, b, lab); window.scrollTo(0, 0); } };
+    window._runGeo = () => { const q = sessionStorage.getItem('geoQ'); if (!q) return; sessionStorage.removeItem('geoQ'); $('geoQ').value = q; $('geoF').requestSubmit(); };
+    const m = location.hash.match(/^#places?\/(.+)$/);
+    if (m && m[1].startsWith('@')) { const [a, b] = m[1].slice(1).split(',').map(Number); window._checkPoint(a, b, null); }
+    else if (m) profile(decodeURIComponent(m[1]));
+    window._runGeo();
   });
 }
 function inPoly(pt, geom) {

@@ -80,6 +80,30 @@ figure.staff{margin:0}
 figure.staff svg{width:100%;height:auto;display:block}
 figure.staff figcaption{font-size:12.5px;color:var(--muted);margin-top:6px}
 
+/* ---------- front-page flood map ---------- */
+.floodband{background:var(--ink);color:#d7e0e6}
+.floodband .in{max-width:1320px;margin:0 auto;padding:36px 24px 28px}
+.fb-head h2{color:#fff;font-size:30px;margin:0 0 6px}
+.fb-head p{margin:0 0 16px;max-width:70ch;color:#c4cfd7}
+.fb-bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.seg{display:inline-flex;border:1px solid #4a5c6a;border-radius:8px;overflow:hidden}
+.seg button{background:transparent;color:#d7e0e6;border:0;font:600 14.5px var(--sans);padding:9px 16px;cursor:pointer}
+.seg button+button{border-left:1px solid #4a5c6a}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.fb-look{margin:0;min-width:300px}
+.fb-look input{background:#fff}
+.fb-look .btn{background:#4f9fd0;border-color:#4f9fd0}
+.fbmap{position:relative;height:min(68vh,640px);border-radius:8px;overflow:hidden;border:1px solid #33475a}
+.fb-leg{position:absolute;left:12px;bottom:22px;z-index:500;background:#fff;color:var(--muted);border-radius:6px;padding:7px 10px 5px;font-size:12px;width:220px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.fb-leg .ramp{display:block;height:9px;border-radius:2px;background:linear-gradient(90deg,var(--w1),var(--w2) 33%,var(--w3) 55%,var(--w4) 78%,var(--w5))}
+.fb-leg .rl{display:flex;justify-content:space-between;margin-top:2px}
+.fb-activate{display:none}
+.fb-note{font-size:13px;color:#9fb0bd;margin:10px 0 0;max-width:none}
+.fb-note a{color:#9cc3dc}
+.fbpop b{color:var(--ink)}
+.fbpop table{font-size:13.5px;background:transparent;margin-top:4px}
+.fbpop td{padding:3px 6px 3px 0;border:0}
+
 /* ---------- story chapters ---------- */
 .story{display:grid;grid-template-columns:minmax(380px,560px) 1fr;max-width:none}
 .story .chs{background:var(--surface);border-right:1px solid var(--rule);padding:12px 40px 40vh}
@@ -260,6 +284,16 @@ footer.site .upd{display:block;margin-top:10px;font-size:12.5px;color:#8fa0ad}
   .hero h1{font-size:29px}
   .lede{font-size:17px}
   .facts{grid-template-columns:1fr}
+  .floodband .in{padding:24px 14px 20px}
+  .fb-head h2{font-size:24px}
+  .fb-bar{flex-direction:column;align-items:stretch}
+  .seg{display:flex}.seg button{flex:1;padding:9px 6px;font-size:13.5px}
+  .fb-look{min-width:0}
+  .fbmap{height:62vh}
+  .fb-activate{display:block;position:absolute;inset:0;z-index:600;width:100%;background:rgba(22,35,46,.08);border:0;color:transparent;cursor:pointer}
+  .fb-activate::after{content:"Tap to explore the map";position:absolute;left:50%;bottom:64px;transform:translateX(-50%);background:var(--ink);color:#fff;font:600 14px var(--sans);padding:9px 14px;border-radius:20px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+  .fbmap.live .fb-activate{display:none}
+  .fb-leg{width:180px;bottom:8px;left:8px}
   .facts div,.facts div+div{padding:10px 0;border-left:0}
   .facts div+div{border-top:1px solid var(--rule)}
   figure.staff{max-width:300px}
@@ -302,7 +336,7 @@ footer.site .upd{display:block;margin-top:10px;font-size:12.5px;color:#8fa0ad}
 
 /* ---------- print ---------- */
 @media print{
-  header.site,footer.site,.draft,.smap,.mapbox,.ctl,.filters,.search,.lookup,.hint,#muniSel,.lbl,.printbtn,.cta,.ptabs,.skip{display:none!important}
+  header.site,footer.site,.draft,.smap,.floodband,.mapbox,.ctl,.filters,.search,.lookup,.hint,#muniSel,.lbl,.printbtn,.cta,.ptabs,.skip{display:none!important}
   html,body{background:#fff;font-size:11pt}
   section.page{display:none!important}
   section.page.on{display:block!important}

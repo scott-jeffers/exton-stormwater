@@ -1,13 +1,49 @@
-{"_how_to_edit": "Newest first. One line per change, written for a non-specialist.",
+{
+ "_how_to_edit": "Newest first. One line per change, written for a non-specialist.",
  "items": [
-  ["2026-11-28", "Redesigned the atlas: a story front page, municipality pages with flood-insurance history and a location lookup, a project tracker and a searchable library."],
-  ["2026-11-28", "Added FEMA flood-insurance claims (1978–2026) and Hazard Mitigation Assistance projects for Chester County."],
-  ["2026-11-28", "Ida with wet soil: Buck & Doe Run done (peak 23,000 cfs); Coatesville running. Below Downingtown, normal and wet soil bracket the measured 21,000 cfs."],
-  ["2026-11-28", "Mary Street floodplain cut, 100-year: about 1 ft lower near the site, no measurable change at the Downingtown bridges."],
-  ["2026-11-28", "Published the HEC-RAS model files and scripts (CC BY 4.0 / Apache 2.0) with a full disclaimer."],
-  ["2026-11-28", "Ida with wet soil, Upper East Branch: Dowlin Forge peak 13,984 cfs against 16,100 measured; high-water mark within 0.9 ft."],
-  ["2026-11-27", "Ida with gridded NOAA radar rainfall for Upper East Branch, Buck & Doe Run and Downingtown; radar checked against rain gauges."],
-  ["2026-11-27", "100-year and 10-year 24-hour storms for Upper East Branch and Buck & Doe Run; Downingtown 100-year."],
-  ["2026-11-26", "Flood-control dams added to the models: Barneston, Marsh Creek, Wharton Blvd, Beaver Creek and Hibernia."],
-  ["2026-11-24", "Brandywine models built: terrain, land cover, soils and 2D meshes for six linked watersheds."]
- ]}
+  [
+   "2026-11-28",
+   "Front page now opens with the flood map: Ida, 100-year and 10-year flood depths, an address check, and tap-anywhere depths."
+  ],
+  [
+   "2026-11-28",
+   "Redesigned the atlas: a story front page, municipality pages with flood-insurance history and a location lookup, a project tracker and a searchable library."
+  ],
+  [
+   "2026-11-28",
+   "Added FEMA flood-insurance claims (1978\u20132026) and Hazard Mitigation Assistance projects for Chester County."
+  ],
+  [
+   "2026-11-28",
+   "Ida with wet soil: Buck & Doe Run done (peak 23,000 cfs); Coatesville running. Below Downingtown, normal and wet soil bracket the measured 21,000 cfs."
+  ],
+  [
+   "2026-11-28",
+   "Mary Street floodplain cut, 100-year: about 1 ft lower near the site, no measurable change at the Downingtown bridges."
+  ],
+  [
+   "2026-11-28",
+   "Published the HEC-RAS model files and scripts (CC BY 4.0 / Apache 2.0) with a full disclaimer."
+  ],
+  [
+   "2026-11-28",
+   "Ida with wet soil, Upper East Branch: Dowlin Forge peak 13,984 cfs against 16,100 measured; high-water mark within 0.9 ft."
+  ],
+  [
+   "2026-11-27",
+   "Ida with gridded NOAA radar rainfall for Upper East Branch, Buck & Doe Run and Downingtown; radar checked against rain gauges."
+  ],
+  [
+   "2026-11-27",
+   "100-year and 10-year 24-hour storms for Upper East Branch and Buck & Doe Run; Downingtown 100-year."
+  ],
+  [
+   "2026-11-26",
+   "Flood-control dams added to the models: Barneston, Marsh Creek, Wharton Blvd, Beaver Creek and Hibernia."
+  ],
+  [
+   "2026-11-24",
+   "Brandywine models built: terrain, land cover, soils and 2D meshes for six linked watersheds."
+  ]
+ ]
+}

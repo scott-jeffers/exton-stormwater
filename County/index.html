@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="style.css?v=20261128b">
+<link rel="stylesheet" href="style.css?v=20261128c">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -47,12 +47,33 @@
           <div><b>$12.9 million</b><span>in flood-insurance payouts in Chester County from Ida alone</span></div>
           <div><b>45 projects</b><span>completed, funded or recommended, tracked in one place</span></div>
         </div>
-        <p class="cta"><a class="btn" href="#places">Look up a place</a> <a class="btn ghost" href="#s-ida">Read the story</a></p>
+        <p class="cta"><a class="btn" href="#flood">See the flood map</a> <a class="btn ghost" href="#s-ida">Read the story</a></p>
       </div>
       <figure class="staff" aria-labelledby="staffcap">
         <svg id="staff" viewBox="0 0 345 470" role="img" aria-label="Flood gauge at Chadds Ford showing the highest crests on record. Ida in 2021 reached 21.04 feet; the next highest was 17.15 feet in 1999."></svg>
         <figcaption id="staffcap">Highest crests at the Brandywine Creek gauge at Chadds Ford, in feet, with National Weather Service flood stages. Source: <a href="https://www.weather.gov/media/marfc/Category/SEPA/ChaddsFord.pdf" target="_blank" rel="noopener">NWS</a>.</figcaption>
       </figure>
+    </div>
+  </div>
+
+
+  <div class="floodband" id="flood">
+    <div class="in">
+      <div class="fb-head">
+        <h2>See where the water goes</h2>
+        <p>Flood depths from the open models, for Hurricane Ida and for the storms planners design for. Zoom in to any street, or check an address.</p>
+      </div>
+      <div class="fb-bar">
+        <div class="seg" role="group" aria-label="Storm">
+          <button type="button" data-s="p19w" aria-pressed="true">Ida, 2021</button><button type="button" data-s="p17" aria-pressed="false">100-year storm</button><button type="button" data-s="p03" aria-pressed="false">10-year storm</button>
+        </div>
+        <form class="lookup fb-look" id="fbF" role="search" autocomplete="off"><label for="fbQ" class="sr">Address</label><input id="fbQ" type="search" placeholder="Check an address"><button type="submit" class="btn sm">Check</button></form>
+      </div>
+      <div class="fbmap"><div class="map" id="mapF" aria-label="Flood depth map"></div>
+        <button type="button" class="fb-activate" id="fbAct">Tap to explore the map</button>
+        <div class="fb-leg"><span class="ramp"></span><span class="rl"><span>0.5 ft</span><span>2</span><span>4</span><span>8+ ft deep</span></span></div>
+      </div>
+      <p class="fb-note"><span id="fbCov"></span> Screening results, not engineering work or a regulatory flood map. <a href="#places">Open the full map in Places</a>.</p>
     </div>
   </div>
 
@@ -457,6 +478,6 @@
     <div><b>About</b><a href="#about">Disclaimer and license</a><a href="#news">What's new</a><a href="https://github.com/scott-jeffers/exton-stormwater" target="_blank" rel="noopener">Source on GitHub</a><span class="upd">Updated Nov 28, 2026 · content CC BY 4.0</span></div>
   </div>
 </footer>
-<script src="app.js?v=20261128b"></script>
+<script src="app.js?v=20261128c"></script>
 </body>
 </html>
