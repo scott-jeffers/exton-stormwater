@@ -487,7 +487,10 @@ function matchScenario() {
     local = cand.sort((a,b)=> Math.abs(Math.log(a.rp/rrp)) - Math.abs(Math.log(b.rp/rrp)))[0] || null;
     if (local) notes.push(`Forecast rain is about a ${niceRP(rrp)}-year storm. Storm layer: <b>${esc(local.name)}</b>.`);
   } else notes.push('Forecast rain is below a 2-year storm.');
-  if (!river && !local) notes.push('No flooding layer is shown. Pick one from the lists to explore.');
+  if (!river && !local) {  // nothing forecast: show the 10-year, 6-hour storm (the run that covers every model) as a reference layer
+    local = CAT.find(c=>c.id==='10yr-6-hr' && c.available) || null;
+    notes.push(local ? 'No significant storm is forecast, so the map shows the <b>10-year, 6-hour storm</b> for reference: the run that covers the whole watershed. It switches automatically when NWS forecasts a real storm.' : 'No flooding layer is shown. Pick one from the lists to explore.');
+  }
   return {river, local, note: notes.join(' ')};
 }
 function fillScenarioSelect() {
