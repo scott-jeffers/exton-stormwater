@@ -7,6 +7,9 @@ const st = (c, t) => `<span class="st ${c}">${t}</span>`;
 const esc = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const get = u => fetch(u + (u.includes('?') ? '&' : '?') + 'v=' + Date.now()).then(r => r.json());
 const isPhone = () => window.innerWidth <= 900;
+const popW = () => isPhone() ? Math.min(270, window.innerWidth - 70) : 330;
+L.Map.mergeOptions({zoomControl: !isPhone(), tap: true});
+L.Popup.mergeOptions({maxHeight: isPhone() ? Math.round(window.innerHeight * 0.32) : null, autoPanPaddingTopLeft: L.point(12, 12), autoPanPaddingBottomRight: L.point(12, 12)});
 const base = () => [
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {attribution: 'Esri, HERE, Garmin, OpenStreetMap', maxNativeZoom: 16, maxZoom: 19}),
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {maxNativeZoom: 16, maxZoom: 19, pane: 'shadowPane'})];
@@ -89,7 +92,7 @@ const money = n => n == null ? '' : n >= 1e6 ? '$' + (n / 1e6).toFixed(n >= 1e7 
 const projects = get('data/projects.json'), nfip = get('data/nfip_munis.geojson');
 const projIcon = p => L.divIcon({className: '', iconSize: [16, 16], iconAnchor: [8, 8],
   html: `<div style="width:14px;height:14px;border-radius:50%;background:${PSTAT[p.status]};border:2px ${p.approx ? 'dashed' : 'solid'} #fff;box-shadow:0 0 0 1px #444"></div>`});
-const projHtml = p => `<span class="chip" style="background:${PSTAT[p.status]}">${p.status}</span><b>${esc(p.name)}</b>` +
+const projHtml = (p, inline) => (inline ? '' : `<span class="chip" style="background:${PSTAT[p.status]}">${p.status}</span><b>${esc(p.name)}</b>`) +
   `<div class="fine">${esc(p.type)} · ${esc(p.muni)}${p.stream && p.stream !== '—' ? ' · ' + esc(p.stream) : ''}<br>${esc(p.year || '')}${p.lead && p.lead !== '—' ? ' · ' + esc(p.lead) : ''}</div>` +
   (p.cost ? `<div style="margin:4px 0"><b>${money(p.cost)}</b>${p.funding ? ' · ' + esc(p.funding) : ''}</div>` : (p.funding ? `<div class="fine">${esc(p.funding)}</div>` : '')) +
   (p.priority ? `<div class="fine">Flood Study priority: <b>${p.priority}</b></div>` : '') +
@@ -107,7 +110,7 @@ const statusLegend = sts => sts.map(s => `<span style="display:inline-block;widt
 // =================================================================== story
 function initStory() {
   drawStaff();
-  const map = window._mapS = L.map('mapS', {zoomControl: !isPhone(), scrollWheelZoom: false}).setView([39.98, -75.72], 10);
+  const map = window._mapS = L.map('mapS', {scrollWheelZoom: false}).setView([39.98, -75.72], 10);
   base().forEach(l => l.addTo(map));
   Promise.all([get('data/models.geojson'), get('data/usgs_gauges.geojson'), get('data/county_outline.geojson'), nfip, projects, get('results/mary_footprint.geojson').catch(() => null)])
   .then(([models, usgs, county, nf, pr, mary]) => {
@@ -122,7 +125,7 @@ function initStory() {
     const towns = L.layerGroup([town([40.0086, -75.703], 'Downingtown'), town([39.9832, -75.8238], 'Coatesville'), town([39.8705, -75.5935], 'Chadds Ford'), town([39.9606, -75.6055], 'West Chester')]);
     const nfL = nfipLayer(nf);
     const P = pr.items.filter(p => p.lat != null);
-    const projLayer = f => L.layerGroup(P.filter(f).map(p => L.marker([p.lat, p.lon], {icon: projIcon(p)}).bindPopup(projHtml(p), {maxWidth: 320})));
+    const projLayer = f => L.layerGroup(P.filter(f).map(p => L.marker([p.lat, p.lon], {icon: projIcon(p)}).bindPopup(projHtml(p), {maxWidth: popW()})));
     const bridges = projLayer(p => p.status === 'Recommended' && p.type === 'Bridge / culvert' || p.id.startsWith('DAM') || p.id === 'FS-BARN');
     const recs = projLayer(p => ['Recommended', 'Further study', 'Applied'].includes(p.status));
     const since = projLayer(p => ['Complete', 'Underway', 'Funded', 'Applied'].includes(p.status));
@@ -156,7 +159,7 @@ function initProjects() {
   get('data/county_outline.geojson').then(c => L.geoJSON(c, {style: {color: '#111', weight: 2.5, fill: false}, interactive: false}).addTo(map));
   projects.then(pr => {
     const P = pr.items, mk = {};
-    P.forEach(p => { if (p.lat == null) return; mk[p.id] = L.marker([p.lat, p.lon], {icon: projIcon(p)}).bindPopup(projHtml(p), {maxWidth: 330}).addTo(map); });
+    P.forEach(p => { if (p.lat == null) return; mk[p.id] = L.marker([p.lat, p.lon], {icon: projIcon(p)}).bindPopup(projHtml(p), {maxWidth: popW()}).addTo(map); });
     const cnt = s => P.filter(p => s.includes(p.status)).length;
     const funded = P.filter(p => ['Complete', 'Underway', 'Funded'].includes(p.status) && p.cost).reduce((a, p) => a + p.cost, 0);
     $('prKpis').innerHTML = `<div><b>${cnt(['Complete', 'Underway', 'Funded'])}</b><span>done, under way or funded</span></div><div><b>${cnt(['Applied', 'Recommended', 'Further study'])}</b><span>applied for or recommended</span></div><div><b>${money(funded)}</b><span>cost of work done, under way or funded (where known)</span></div>`;
@@ -175,8 +178,15 @@ function initProjects() {
         `<div class="m">${esc(p.type)} · ${esc(p.muni)}${p.cost ? ' · ' + money(p.cost) : ''}${p.priority ? ' · ' + p.priority + ' priority' : ''}${p.model ? ' · <b>modeled</b>' : ''}${p.lat == null ? ' · no map point' : p.approx ? ' · ◌' : ''}</div></div>`).join('') || '<p class="fine">No projects match.</p>';
       $('prList').querySelectorAll('.prj').forEach(el => el.onclick = () => { const p = P.find(x => x.id === el.dataset.id), m = mk[p.id];
         document.querySelectorAll('.prj').forEach(e => e.classList.toggle('sel', e === el));
-        if (isPhone()) window.scrollTo({top: 0, behavior: 'smooth'});
-        if (m) { map.setView(m.getLatLng(), Math.max(map.getZoom(), 13)); m.openPopup(); } else L.popup({maxWidth: 330}).setLatLng(map.getCenter()).setContent(projHtml(p)).openOn(map); });
+        if (isPhone()) {  // phones: details inline under the item; the map just centres on it
+          document.querySelectorAll('.prj .det').forEach(d => d.remove());
+          if (el.classList.contains('open')) { el.classList.remove('open'); return; }
+          document.querySelectorAll('.prj.open').forEach(e => e.classList.remove('open'));
+          el.classList.add('open'); el.insertAdjacentHTML('beforeend', `<div class="det">${projHtml(p, true)}</div>`);
+          el.querySelectorAll('.det a').forEach(a => a.onclick = ev => ev.stopPropagation());
+          if (m) { map.closePopup(); map.setView(m.getLatLng(), Math.max(map.getZoom(), 13)); }
+          return; }
+        if (m) { map.setView(m.getLatLng(), Math.max(map.getZoom(), 13)); m.openPopup(); } else L.popup({maxWidth: popW()}).setLatLng(map.getCenter()).setContent(projHtml(p)).openOn(map); });
     }
     render();
     window._openProject = id => { const el = document.querySelector(`.prj[data-id="${id}"]`); if (el) { el.scrollIntoView({block: 'center'}); el.click(); } };
@@ -277,7 +287,7 @@ function initPlaces() {
     claimsL = nfipLayer(fc);
     muniL = L.geoJSON(fc, {style: {color: '#5d6c78', weight: .8, fill: true, fillOpacity: 0}, onEachFeature: (f, l) => l.on('click', e => { L.DomEvent.stopPropagation(e); checkPoint(e.latlng.lat, e.latlng.lng, null); })});
     claimsL.eachLayer(l => { l.off('click'); l.unbindPopup(); l.on('click', e => { L.DomEvent.stopPropagation(e); checkPoint(e.latlng.lat, e.latlng.lng, null); }); });
-    pr.items.filter(p => p.lat != null).forEach(p => L.marker([p.lat, p.lon], {icon: projIcon(p)}).bindPopup(projHtml(p), {maxWidth: 320}).addTo(projL));
+    pr.items.filter(p => p.lat != null).forEach(p => L.marker([p.lat, p.lon], {icon: projIcon(p)}).bindPopup(projHtml(p), {maxWidth: popW()}).addTo(projL));
     $('muniSel').innerHTML = '<option value="">Choose a municipality…</option>' + fc.features.map(f => `<option>${esc(f.properties.name)}</option>`).join('');
     $('muniSel').onchange = e => { if (e.target.value) location.hash = 'places/' + encodeURIComponent(e.target.value); };
     const theme = () => { const t = document.querySelector('input[name=plTheme]:checked').value;
@@ -372,7 +382,7 @@ function initProgram() {
   const css = v => getComputedStyle(document.documentElement).getPropertyValue(v.replace(/var\((.*)\)/, '$1')).trim() || v;
   const colorFor = m => PHASES.find(p => p.phase === m.phase)?.color || '#dde2e6';
   const STYPE = {Study: '#1d5c73', RFP: '#7a5a1d', Plan: '#4f5d6b', Grant: '#6b4f8a'};
-  const map = window._mapP = L.map('mapP', {zoomControl: true}).setView([39.98, -75.75], 10);
+  const map = window._mapP = L.map('mapP').setView([39.98, -75.75], 10);
   const light = L.layerGroup(base()).addTo(map);
   const imagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {attribution: 'Esri World Imagery', maxZoom: 19});
   Promise.all(['program.json', 'models.geojson', 'watersheds.geojson', 'county_outline.geojson', 'usgs_gauges.geojson', 'noaa_gauges.geojson', 'flow_links.geojson', 'studies.json'].map(f => get('data/' + f)))
@@ -415,12 +425,12 @@ function initProgram() {
     studies.items.forEach(it => { if (it.lat == null) return;
       const m = L.marker([it.lat, it.lon], {pane: 'gauges', icon: L.divIcon({className: '', iconSize: [16, 16], iconAnchor: [8, 8],
         html: `<div style="width:13px;height:13px;transform:rotate(45deg);background:${STYPE[it.type]};border:2px solid #fff;box-shadow:0 0 0 1px #555"></div>`})}).addTo(studyLayer);
-      m.bindPopup(studyHtml(it), {maxWidth: 340}); studyMarkers[it.id] = m; });
+      m.bindPopup(studyHtml(it), {maxWidth: popW()}); studyMarkers[it.id] = m; });
     let sFilter = 'All';
     const openStudy = sid => { const it = studies.items.find(x => x.id === sid), mk = studyMarkers[sid];
       if (isPhone()) window.scrollTo({top: 0, behavior: 'smooth'});
       if (mk) { map.setView(mk.getLatLng(), Math.max(map.getZoom(), 12)); mk.openPopup(); }
-      else L.popup({maxWidth: 340}).setLatLng(map.getCenter()).setContent(studyHtml(it)).openOn(map); };
+      else L.popup({maxWidth: popW()}).setLatLng(map.getCenter()).setContent(studyHtml(it)).openOn(map); };
     const renderStudies = () => { const box = $('studies');
       box.innerHTML = studies.items.filter(it => sFilter === 'All' || it.type === sFilter).map(it =>
         `<div class="study" data-sid="${it.id}"><span class="chip" style="background:${STYPE[it.type]}">${it.type}</span><b>${esc(it.title)}</b><div class="fine">${esc(it.date)} · ${esc(it.status)}</div></div>`).join('');
@@ -430,7 +440,7 @@ function initProgram() {
     renderStudies();
     const lc = L.control.layers({'Light map': light, 'Imagery': imagery}, {'Watersheds by status': shedLayer, 'Model outlines': modelLayer, 'Flow between models': flowLayer, 'County line': countyLayer, 'USGS gauges': usgsLayer, 'NOAA river gauges': noaaLayer, 'Studies, plans & RFPs': studyLayer}, {collapsed: true}).addTo(map);
     nfip.then(fc => lc.addOverlay(nfipLayer(fc), 'Flood-insurance claims by municipality (FEMA)'));
-    projects.then(pr => lc.addOverlay(L.layerGroup(pr.items.filter(p => p.lat != null).map(p => L.marker([p.lat, p.lon], {pane: 'gauges', icon: projIcon(p)}).bindPopup(projHtml(p), {maxWidth: 320}))), 'Flood projects (see Projects page)'));
+    projects.then(pr => lc.addOverlay(L.layerGroup(pr.items.filter(p => p.lat != null).map(p => L.marker([p.lat, p.lon], {pane: 'gauges', icon: projIcon(p)}).bindPopup(projHtml(p), {maxWidth: popW()}))), 'Flood projects (see Projects page)'));
     const legend = L.control({position: 'bottomright'});
     legend.onAdd = () => { const d = L.DomUtil.create('div', 'legend');
       d.innerHTML = `<div style="cursor:pointer;font-weight:600" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'':'none'">Legend ▾</div><div style="${isPhone() ? 'display:none' : ''}">` +

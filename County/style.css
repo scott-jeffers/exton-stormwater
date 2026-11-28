@@ -12,13 +12,13 @@
 }
 *{box-sizing:border-box}
 html{scroll-padding-top:var(--hdr)}
-html,body{margin:0;background:var(--page);color:var(--text);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+html,body{margin:0;overflow-x:hidden;background:var(--page);color:var(--text);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
 a{color:var(--accent);text-underline-offset:2px}
 a:hover{color:var(--ink)}
 :focus-visible{outline:3px solid #f0b429;outline-offset:2px;border-radius:3px}
 h1,h2,h3{color:var(--ink);font-family:var(--serif);font-weight:600;line-height:1.2;letter-spacing:-.005em}
 abbr[title]{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;left:0;top:0}
 .skip{position:absolute;left:-999px;top:0;background:#fff;padding:8px 12px;z-index:3000}
 .skip:focus{left:8px}
 .muted{color:var(--muted)}
@@ -31,7 +31,8 @@ header.site>.in{max-width:1320px;margin:0 auto;padding:0 24px;display:flex;align
 .mark{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);flex:none}
 .mark b{display:block;font:700 17px/1.1 var(--serif);letter-spacing:-.01em}
 .mark small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
-nav.main{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+nav.main{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none;position:relative}
+nav.main a{position:relative}
 nav.main::-webkit-scrollbar{display:none}
 nav.main a{color:var(--text);text-decoration:none;font-weight:500;font-size:15px;padding:20px 12px 18px;border-bottom:3px solid transparent;white-space:nowrap}
 nav.main a:hover{color:var(--ink)}
@@ -147,6 +148,9 @@ tr:last-child td{border-bottom:0}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 tr.click{cursor:pointer}tr.click:hover td{background:#f3f7f9}
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--rule);border-radius:8px;background:#fff}
+/* scroll shadows: a soft edge appears only where more table is hidden */
+.tw{background:linear-gradient(90deg,#fff 30%,rgba(255,255,255,0)) 0 0/36px 100% no-repeat local,linear-gradient(270deg,#fff 30%,rgba(255,255,255,0)) 100% 0/36px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgba(22,35,46,.18),transparent) 0 0/12px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(22,35,46,.18),transparent) 100% 0/12px 100% no-repeat scroll,#fff}
+.tw table{background:transparent}
 .tw.narrow{max-width:560px}
 .neg{color:var(--bad)}.pos{color:var(--ok)}.mid{color:var(--mid)}
 .chip{display:inline-block;font-size:12px;font-weight:600;color:#fff;border-radius:4px;padding:1px 7px;margin-right:7px;vertical-align:1px;white-space:nowrap}
@@ -158,6 +162,10 @@ tr.click{cursor:pointer}tr.click:hover td{background:#f3f7f9}
 .prj:hover .t,.prj.sel .t{color:var(--accent);text-decoration:underline}
 .prj .t{font-weight:600;color:var(--ink)}
 .prj .m{font-size:13px;color:var(--muted);margin-top:2px}
+.prj.open .t{color:var(--accent)}
+.prj .det .fine:first-child{margin-top:0}
+.prj .det{margin-top:8px;padding:10px 12px;background:#fbfcfd;border:1px solid var(--rule);border-radius:6px;font-size:14px;cursor:default}
+.prj .det p{margin:6px 0}
 .lib{padding:16px 0;border-bottom:1px solid var(--rule)}
 .lib a.ti{font:600 17px/1.35 var(--serif);text-decoration:none;color:var(--ink)}
 .lib a.ti:hover{color:var(--accent);text-decoration:underline}
@@ -271,6 +279,17 @@ footer.site .upd{display:block;margin-top:10px;font-size:12.5px;color:#8fa0ad}
   .pad{padding:16px 16px 40px}
   .pp{padding:4px 16px 40px}
   .tw table{min-width:520px}
+  .tw.narrow table,.loc table,.prof table{min-width:0}
+  #cFlow{min-width:640px}
+  .verdicts{gap:8px}.verdicts .v{padding:9px 12px}.verdicts span{font-size:13.5px}
+  .leaflet-popup-content{font-size:13px;line-height:1.45;margin:10px 12px}
+  .leaflet-popup-content p{margin:5px 0}
+  #mapPr .legend{display:none}
+  .ctl{font-size:13.5px;max-height:calc(100% - 24px);overflow:auto}
+  .ctl label{padding:2px 0;margin:2px 0}
+  .ctl .sel,.ctl select{font-size:14px;padding:6px 8px}
+  .ctl .lbl{margin:8px 0 3px}
+  nav.main a.ext{margin-left:0}
   .ctl{width:auto;max-width:78%;padding:6px 8px}
   .ctl .rest,.ctl .t,.ctl .cov{display:none}
   .ctl.open .rest,.ctl.open .t,.ctl.open .cov{display:block}
