@@ -40,6 +40,7 @@ These licenses cover only the author's own work. Material from others keeps its 
 | NRCS SSURGO soils | Hydrologic soil groups | U.S. public domain |
 | NOAA Atlas 14; NOAA MRMS radar rainfall | Design storms; Hurricane Ida rain | U.S. public domain |
 | USGS streamflow and peak-flow records | Calibration | U.S. public domain |
+| USGS Ida 2021 high-water marks and flood-documentation maps (Stuckey and Conlon, 2023) | Calibration, map overlay | CC0 1.0 (public domain) |
 | FEMA National Flood Hazard Layer; OpenFEMA datasets | Flood zones; claims and mitigation data | U.S. public domain (OpenFEMA asks for citation) |
 | Chester County open data (land use, impervious surfaces, buildings, roads, streams, storm sewers, municipal boundaries) | Land cover, losses, exposure, pipes | Chester County's terms of use |
 | DVRPC land use | Land cover | DVRPC's terms of use |

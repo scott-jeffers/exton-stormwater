@@ -46,12 +46,19 @@ const GAUGES = [ // id, name, lat, lon, Study recommendation, gauge-record Q10, 
  ['01480700','East Branch near Downingtown (Dowlin Forge)',40.0347,-75.7085,'Develop a new NWS flood stage',5505,11591,16100],
  ['01480870','East Branch below Downingtown',39.9687,-75.6733,'Review/revise NWS flood stage',7578,14861,21000],
  ['01481000','Brandywine Creek at Chadds Ford',39.8697,-75.5935,'Review/revise NWS flood stage',15434,31913,49000]];
-const HWM = [ // name, lat, lon, Ida mark, FEMA 100-yr, model even rain, model radar, model radar + wet soil (AMC III)
- ['Rte 322 (Downingtown Pike)',39.99498,-75.69899,232.5,224.7,228.2,229.3,232.4],
- ['Pennsylvania Ave',40.00686,-75.70633,241.5,237.5,237.3,237.8,239.6],
- ['Rte 282 (Wallace Ave)',40.01438,-75.70467,248.0,246.3,244.2,244.2,245.0],
- ['Rte 30 Bypass',40.01763,-75.70689,255.1,251.7,251.0,251.1,252.4],
- ['Dowlin Forge Rd (USGS 01480700)',40.03487,-75.70852,270.8,266.2,266.9,266.8,269.9]];
+const HWM = [ // name, lat, lon, Ida mark (USGS, NAVD88), USGS id (quality), model even rain, model radar, model radar + wet soil (AMC III). Source: USGS ScienceBase item 63a32236d34e176674f520be (Sept2021_HWMs.xlsx)
+ ['Below Rte 322',39.99414,-75.69721,231.0,'PACHE31546 (Good)',227.2,228.3,231.5],
+ ['Rte 322 (Downingtown Pike)',39.99453,-75.69834,231.6,'PACHE31547 (Good)',227.8,228.9,232.0],
+ ['Brandywine Ave',39.99560,-75.70055,232.5,'PACHE31548 (Good)',228.9,230.0,233.0],
+ ['Kerr Park (Duff Alley)',40.00161,-75.70904,237.0,'PACHE31549 (Excellent)',233.2,233.9,236.1],
+ ['Pennsylvania Ave',40.00785,-75.70495,241.5,'PACHE31550 (Fair)',237.5,238.0,239.7],
+ ['Below Rte 282',40.01047,-75.70586,241.9,'PACHE31551 (Fair)',238.5,238.9,240.4],
+ ['Rte 282 (Wallace Ave)',40.01361,-75.70434,243.8,'PACHE31554 (Fair)',242.9,243.0,243.7],
+ ['Above Rte 282 (Norwood Rd)',40.01539,-75.70383,248.2,'PACHE31553 (Good)',246.2,246.3,247.3],
+ ['Rte 30 Bypass',40.01770,-75.70508,251.5,'PACHE31552 (Good)',248.9,249.0,250.1],
+ ['Above Rte 30 Bypass',40.02030,-75.70555,255.1,'PACHE31555 (Good)',253.4,253.5,255.6],
+ ['Dowlin Forge Rd (USGS 01480700)',40.03522,-75.70803,270.8,'PACHE31557 (Fair)',267.4,267.3,270.1],
+ ['Above Dowlin Forge',40.04049,-75.70718,273.8,'PACHE31556 (Good)',273.0,272.7,275.4]];
 const RAIN = [['Modena',7.02,7.10],['Chester Springs',6.18,6.31],['Glenmoore (Marsh Creek)',4.99,5.04],['EB below Downingtown',5.83,6.20],['Marshallton',5.25,6.18],['Chambers Lake (Hibernia)',5.82,4.60],['Chadds Ford',3.28,2.70]];
 const usgsLink = id => `<a href="https://waterdata.usgs.gov/monitoring-location/${id}/" target="_blank" rel="noopener">USGS ${id}</a>`;
 
@@ -140,7 +147,7 @@ function initStory() {
       why: {layers: [outlines, bridges, towns], fit: bwB, leg: '<b>Flood Study priority crossings and dams</b><br>' + statusLegend(['Complete', 'Recommended'])},
       plan: {layers: [outlines, recs, towns], fit: bwB, leg: '<b>Flood Study recommendations</b><br>' + statusLegend(['Recommended', 'Further study', 'Applied'])},
       since: {layers: [countyL, since, towns], fit: countyL.getBounds(), leg: '<b>Done, under way or funded</b><br>' + statusLegend(['Complete', 'Underway', 'Funded', 'Applied'])},
-      models: {layers: [hwm, maryL, outlines], fit: L.latLngBounds([[39.99, -75.725], [40.022, -75.695]]), leg: '<b>Ida high-water marks, Downingtown</b><br><span style="color:#2f6b4f">●</span> model within 1 ft · <span style="color:#b7862b">●</span> model 1–3 ft low<br><span style="color:#4b3f8f">■</span> Mary Street cut (tested)'},
+      models: {layers: [hwm, maryL, outlines], fit: L.latLngBounds([[39.99, -75.725], [40.043, -75.695]]), leg: '<b>Ida high-water marks, Downingtown</b><br><span style="color:#2f6b4f">●</span> model within 1 ft · <span style="color:#b7862b">●</span> model more than 1 ft off<br><span style="color:#4b3f8f">■</span> Mary Street cut (tested)'},
       next: {layers: [outlines, since, recs], fit: bwB, leg: statusLegend(['Complete', 'Underway', 'Funded', 'Applied', 'Recommended', 'Further study'])}};
     let cur = null; const on = new Set();
     const setV = k => { if (k === cur || !V[k]) return; cur = k; const v = V[k];
@@ -543,7 +550,9 @@ function initBrandywine() {
   const hwmL = L.layerGroup(HWM.map(h => L.circleMarker([h[1], h[2]], {radius: 7, color: '#fff', weight: 2, fillColor: '#a3361f', fillOpacity: 1}).bindPopup(`<b>${h[0]}</b><br>Ida mark ${h[3]} ft · model (radar) ${h[6]} ft (${(h[6] - h[3]).toFixed(1)} ft)<br>model (radar + wet soil) ${h[7]} ft (${(h[7] - h[3]).toFixed(1)} ft)`)));
   const maryL = L.layerGroup(), bl = L.layerGroup(); let ov = [];
   get('results/mary_footprint.geojson').then(g => maryL.addLayer(L.geoJSON(g, {style: {color: '#4b3f8f', weight: 2, fillColor: '#7a68b8', fillOpacity: .35, dashArray: '4 3'}}).bindPopup('<b>Mary Street floodplain cut (tested)</b><br>About 42 acres lowered 1.5 ft on average. 100-year result: about 1 ft lower near the site, no measurable change downstream.')));
-  const tog = {lProj: projL, lDam: damL, lGauge: gaugeL, lHwm: hwmL, lMary: maryL, lBld: bl};
+  const usgsL = L.layerGroup();
+  get('data/usgs_ida_extent.geojson').then(g => usgsL.addLayer(L.geoJSON(g, {style: {color: '#a3361f', weight: 2, dashArray: '5 4', fill: false}}).bindPopup(f => `<b>USGS mapped Ida flooding, ${f.feature.properties.name}</b><br>Drawn by USGS from surveyed high-water marks. Compare with the modeled Ida depths underneath.`)));
+  const tog = {lProj: projL, lDam: damL, lGauge: gaugeL, lHwm: hwmL, lUsgs: usgsL, lMary: maryL, lBld: bl};
   Object.entries(tog).forEach(([id, l]) => { if ($(id).checked) l.addTo(map); $(id).onchange = e => e.target.checked ? l.addTo(map) : map.removeLayer(l); });
   $('lDepth').onchange = () => draw();
   $('storm').innerHTML = STORMS.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
@@ -571,7 +580,7 @@ function initBrandywine() {
      ['Existing flooding, 10-yr storm', st('ok', 'done'), 'Depth map, buildings, flows; 24-hour storm run upstream'],
      ['Existing flooding, 100-yr storm', st('ok', 'done'), 'Done for Downingtown and upstream; within 6% of the gauge record at Dowlin Forge, 17% high below Downingtown'],
      ['25 and 50-yr storms', st('pend', 'queued'), 'Plans built'],
-     ['Ida 2021', st('warn', 'calibrating'), 'Radar rain on wet ground matches the Rte 322 mark; three bridges still 2–3 ft low'],
+     ['Ida 2021', st('warn', 'calibrating'), 'Radar rain on wet ground: within 1 ft at 8 of 12 USGS marks; 1.4–1.8 ft low downtown'],
      ['Ten capital projects, before and after', st('ok', 'started'), 'Mary Street floodplain cut tested (100-yr); others can be drawn into the terrain'],
      ['Downstream effects of each project', st('ok', 'built in'), 'East Branch from Marsh Creek to the confluence in one model'],
      ['Concepts, costs, ranking', '—', 'GEI; the models supply the benefits (depth removed, buildings out of the water)'],
@@ -619,8 +628,8 @@ function initChecks() {
     $('cFlow').innerHTML = '<tr><th>Location</th><th class="n">Gauge 10-yr</th><th class="n">Gauge 100-yr</th><th>Flood Study</th><th class="n">Model 10-yr</th><th class="n">Model 100-yr</th></tr>' +
       F.map(f => `<tr><td>${f[0]}</td><td class="n">${fmt(f[1])}</td><td class="n">${fmt(f[2])}</td><td class="fine">${f[3]}</td><td class="n">${f[4] ? fmt(f[4]) + '<br>' + pct(f[4], f[1]) : '<span class="fine">not yet run</span>'}</td><td class="n">${f[5] ? (f[5] === 17400 ? '~' : '') + fmt(f[5]) + '<br>' + pct(f[5], f[2]) : '<span class="fine">not yet run</span>'}</td></tr>`).join('');
     $('cRain').innerHTML = '<tr><th>Rain gauge</th><th class="n">Gauge</th><th class="n">Radar</th><th class="n">Diff</th></tr>' + RAIN.map(x => `<tr><td>${x[0]}</td><td class="n">${x[1].toFixed(2)}</td><td class="n">${x[2].toFixed(2)}</td><td class="n">${pct(x[2], x[1])}</td></tr>`).join('');
-    $('cHwm').innerHTML = '<tr><th>High-water mark (East Branch)</th><th class="n">Ida mark</th><th class="n">Even rain</th><th class="n">Radar, normal ground</th><th class="n">Radar, wet ground</th><th class="n">FEMA 100-yr</th></tr>' +
-      HWM.map(h => `<tr><td>${h[0]}</td><td class="n">${h[3].toFixed(1)}</td><td class="n">${h[5].toFixed(1)} <span class="neg">(${(h[5] - h[3]).toFixed(1)})</span></td><td class="n">${h[6].toFixed(1)} <span class="neg">(${(h[6] - h[3]).toFixed(1)})</span></td><td class="n"><b>${h[7].toFixed(1)}</b> <span class="neg">(${(h[7] - h[3]).toFixed(1)})</span></td><td class="n">${h[4].toFixed(1)}</td></tr>`).join('');
+    $('cHwm').innerHTML = '<tr><th>High-water mark (East Branch)</th><th class="n">Ida mark</th><th class="n">Even rain</th><th class="n">Radar, normal ground</th><th class="n">Radar, wet ground</th><th>USGS mark</th></tr>' +
+      HWM.map(h => `<tr><td>${h[0]}</td><td class="n">${h[3].toFixed(1)}</td><td class="n">${h[5].toFixed(1)} <span class="neg">(${(h[5] - h[3]).toFixed(1)})</span></td><td class="n">${h[6].toFixed(1)} <span class="neg">(${(h[6] - h[3]).toFixed(1)})</span></td><td class="n"><b>${h[7].toFixed(1)}</b> <span class="neg">(${(h[7] - h[3]).toFixed(1)})</span></td><td class="fine">${h[4]}</td></tr>`).join('');
     $('cIdaQ').innerHTML = '<tr><th>Ida peak flow (cfs)</th><th class="n">Measured or Study</th><th class="n">Normal ground</th><th class="n">Diff</th><th class="n">Wet ground</th><th class="n">Diff</th></tr>' +
       `<tr><td>East Branch at Dowlin Forge (${usgsLink('01480700')})</td><td class="n">16,100 measured</td><td class="n">${fmt(q('M03', 'p19'))}</td><td class="n">${pct(q('M03', 'p19'), 16100)}</td><td class="n"><b>13,984</b></td><td class="n">${pct(13984, 16100)}</td></tr>` +
       `<tr><td>East Branch below Downingtown (${usgsLink('01480870')})</td><td class="n">21,000 measured</td><td class="n">~18,000</td><td class="n">${pct(18000, 21000)}</td><td class="n"><b>~28,000</b></td><td class="n">${pct(28000, 21000)}</td></tr>` +

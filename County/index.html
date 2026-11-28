@@ -142,7 +142,7 @@
         <h2>A way to test projects before building them</h2>
         <p>Six linked 2D flood models now cover the Brandywine above Chadds Ford, 292 square miles, with the region's flood-control dams built in. They are free to download and review.</p>
         <ul>
-          <li><b>They reproduce Ida reasonably well.</b> With radar rainfall and ground already soaked by earlier rain, the model's water level at Rte 322 in Downingtown is about an inch from the surveyed high-water mark. At three other bridges it is still 2 to 3 feet low; modeling the bridges in detail is the next step.</li>
+          <li><b>They reproduce Ida reasonably well.</b> With radar rainfall and ground already soaked by earlier rain, the model is within a foot of 8 of the 12 surveyed USGS high-water marks from Downingtown to Dowlin Forge, and 1.4 to 1.8 feet low between Pennsylvania Ave and the Rte 30 Bypass. That run carries somewhat more water than the gauge measured, so the soil setting and the bridges are the next steps.</li>
           <li><b>They can test a project.</b> The first test, a floodplain cut at Mary Street, lowers the 100-year flood by about a foot near the site but makes no difference at the Downingtown bridges. Smaller, more frequent storms are next.</li>
           <li><b>They fill a gap.</b> Downingtown's study left out 2D modeling; these models can supply it.</li>
         </ul>
@@ -331,6 +331,7 @@
         <label><input type="checkbox" id="lDam" checked> <span class="mk" style="display:inline-block;vertical-align:-2px;margin:0 4px 0 2px;background:#4f5d6b;border-radius:3px"></span>Dams</label>
         <label><input type="checkbox" id="lGauge" checked> <span class="mk" style="display:inline-block;vertical-align:-2px;margin:0 4px 0 2px;background:#16232e;border-radius:50%"></span>USGS gauges</label>
         <label><input type="checkbox" id="lHwm"> <span class="mk" style="display:inline-block;vertical-align:-2px;margin:0 4px 0 2px;background:#a3361f;border-radius:50%"></span>Ida high-water marks</label>
+        <label><input type="checkbox" id="lUsgs"> <span class="mk" style="display:inline-block;vertical-align:-2px;margin:0 4px 0 2px;border:2px dashed #a3361f;width:10px;height:10px"></span>USGS mapped Ida flooding</label>
         <label><input type="checkbox" id="lMary" checked> Mary Street floodplain cut</label>
         <div class="leg"><span class="ramp"></span><span class="rl"><span>0.5 ft</span><span>2</span><span>4</span><span>8+ ft</span></span></div>
       </div>
@@ -348,7 +349,7 @@
   <div class="verdicts">
     <div class="v ok"><b>Rainfall</b><span>Radar rainfall for Ida matches the rain gauges within 1–6% at four of seven sites.</span></div>
     <div class="v ok"><b>100-year flows</b><span>Within 6% of the gauge record at Dowlin Forge; 17% above it below Downingtown.</span></div>
-    <div class="v mid"><b>Ida water levels</b><span>About an inch at Rte 322 and 0.9 ft at Dowlin Forge; 2–3 ft low at three Downingtown bridges.</span></div>
+    <div class="v mid"><b>Ida water levels</b><span>Within 1 ft at 8 of 12 USGS marks (average miss 0.9 ft); 1.4–1.8 ft low between Pennsylvania Ave and the Rte 30 Bypass.</span></div>
     <div class="v mid"><b>Ida flows</b><span>Normal and fully wet soil bracket the measured peak below Downingtown: the ground was partly wet.</span></div>
   </div>
 
@@ -364,16 +365,17 @@
   <div class="finding"><b>What it shows.</b> Over the East Branch, where the calibration gauges are, radar and gauges agree within 1–6%. The larger differences at Marshallton, Hibernia and Chadds Ford are single gauges under very uneven rain. The rainfall is not why the first Ida runs came out low.</div>
 
   <h2 class="sec">3. Ida: water levels and peak flows</h2>
-  <p>Surveyed high-water marks on the East Branch, in feet above sea level (NAVD88), against three versions of the model: even rainfall from gauge totals, radar rainfall on normal ground, and radar rainfall on ground already soaked by earlier rain (the best match so far).</p>
+  <p>The 12 surveyed USGS high-water marks on the East Branch from Downingtown to Dowlin Forge (<a href="https://www.sciencebase.gov/catalog/item/63a32236d34e176674f520be" target="_blank" rel="noopener">USGS data release ↗</a>), in feet above sea level (NAVD88), against three versions of the model: even rainfall from gauge totals, radar rainfall on normal ground, and radar rainfall on ground already soaked by earlier rain (the best match so far).</p>
   <div class="tw"><table id="cHwm"></table></div>
   <div class="tw" style="margin-top:14px"><table id="cIdaQ"></table></div>
+  <p>The USGS also mapped the area Ida flooded in Downingtown from its marks (<a href="https://pubs.usgs.gov/publication/sir20235086" target="_blank" rel="noopener">Stuckey and others, 2023 ↗</a>). Within that mapped reach, the wet-ground run floods 82% of the area USGS mapped as wet, and 9% of what the model floods there USGS mapped as dry. The normal-ground run covers 69%. Turn on "USGS mapped Ida flooding" on the <a href="#brandywine">Brandywine map</a> to compare. Modena and Chadds Ford have USGS maps too; they will be compared once the West Branch and main-stem Ida runs are done.</p>
   <div class="finding">
     <b>What it shows.</b>
     <ul>
       <li><b>Rain was not the problem; the ground was.</b> With rainfall confirmed, the 3–4 ft shortfall in the first runs pointed to runoff. Tropical Storm Henri had soaked the ground a week earlier, and a band of morning rain on September 1 added more.</li>
       <li><b>Fully wet soil fixes the upper East Branch.</b> Treating the soils as saturated brings the Dowlin Forge peak to 13,984 cfs at 8:00 pm, against 16,100 measured at 7:37 pm, and the water level there to within 0.9 ft of the mark.</li>
       <li><b>Downingtown needs something in between.</b> Below Downingtown the model gives about 18,000 cfs on normal soil and 28,000 on fully wet soil, against 21,000 measured. The ground there was partly wet.</li>
-      <li><b>The bridges need detail (known limitation).</b> The model carries enough water past Downingtown, yet the marks at three bridges are still 2–3 ft low. The ground data explains why: the lidar removes bridge decks, so the model sees an open channel at every crossing, with no deck, piers or low chord, and no bridges are modeled as structures. At Rte 282 (Wallace Ave) the road is at about 250 ft and Ida reached 248.0 ft, likely against the underside of the deck, which is where a missing bridge matters most. At Rte 322, where the road was overtopped, the model matches within 0.1 ft. Modeling these bridges properly needs their surveyed shape (from the FEMA flood-study model or PennDOT bridge plans) and reruns of the Downingtown model only.</li>
+      <li><b>The bridges need detail (known limitation).</b> Earlier versions of this page showed the model 2–3 ft low at three bridges. Part of that gap came from where the marks were placed on our map; using the coordinates in the USGS survey table, the wet-ground run is within a foot at Rte 282 and above the Rte 30 Bypass, and 1.4–1.8 ft low from Pennsylvania Ave to the Bypass. That run also carries about a third more water past Downingtown than the gauge measured, so with the right soil setting the levels would drop and the downtown gap would grow. No bridges are modeled as structures yet: the lidar removes bridge decks, so the model sees an open channel at every crossing, with no deck, piers or low chord. At Rte 282 (Wallace Ave), Ida came within about 2 ft of the road, close to the underside of the deck, where a missing bridge matters most. Modeling the downtown bridges properly needs their surveyed shape (from the FEMA flood-study model or PennDOT bridge plans) and reruns of the Downingtown model only.</li>
     </ul>
   </div>
   <h3 class="sub">Next steps</h3>
@@ -415,6 +417,7 @@
 
   <h2 class="sec">Studies, plans and documents</h2>
   <div class="card"><ul class="src">
+    <li><a href="https://www.sciencebase.gov/catalog/item/63a32236d34e176674f520be" target="_blank" rel="noopener">USGS data release: Ida high-water marks, flood extents and depth grids (2023)</a><div class="what">Stuckey and Conlon, U.S. Geological Survey. Surveyed high-water marks used in the checks, and the Downingtown, Modena and Chadds Ford flood maps. Public domain (CC0).</div></li>
     <li><a href="https://issuu.com/thebrandywine/docs/brandywine_flood_study_report" target="_blank" rel="noopener">Brandywine Flood Study, final report (2025)</a><div class="what">Brandywine Conservancy, CCWRA, University of Delaware Water Resources Center. Reference flows, Ida high-water marks and rainfall, dams, priority projects, gauge recommendations.</div></li>
     <li><a href="https://www.brandywine.org/sites/default/files/2025-01/Brandywine%20Flood%20Study_FullTechnical%20DRAFT_1.16.25.pdf" target="_blank" rel="noopener">Brandywine Flood Study, full technical report (public draft, Jan 2025)</a> · <a href="https://brandywine.org/sites/default/files/2025-01/BrandywineFloodStudy_SummaryReportDRAFT_1.16.25.pdf" target="_blank" rel="noopener">summary report draft</a></li>
     <li><a href="https://www.downingtown.org/DocumentCenter/View/662/RFP-Flood-Mitigation-Planning-Engineering-Analysis-and-Project-Prioritization-Study-5-6-26" target="_blank" rel="noopener">Downingtown RFP: Flood Mitigation Planning, Engineering Analysis and Project Prioritization (May 2026)</a></li>
@@ -479,6 +482,6 @@
     <div><b>About</b><a href="#about">Disclaimer and license</a><a href="#news">What's new</a><a href="https://github.com/scott-jeffers/exton-stormwater" target="_blank" rel="noopener">Source on GitHub</a><span class="upd">Updated Nov 28, 2026 · content CC BY 4.0</span></div>
   </div>
 </footer>
-<script src="app.js?v=20261128e"></script>
+<script src="app.js?v=20261128g"></script>
 </body>
 </html>
