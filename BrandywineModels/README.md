@@ -93,3 +93,8 @@ The scripts still point at the folders where they were written (for example `/ho
 ## Feedback
 
 Questions and corrections are welcome. Please open an [issue](https://github.com/scott-jeffers/exton-stormwater/issues) on this repository.
+
+## License, credit and disclaimer
+- **Model files, packages and results:** [CC BY 4.0](../LICENSES/CC-BY-4.0.txt). **Scripts:** [Apache 2.0](../LICENSES/Apache-2.0.txt).
+- **Credit line:** *Brandywine HEC-RAS flood models by Scott Jeffers (2026), https://github.com/scott-jeffers/exton-stormwater, licensed CC BY 4.0. Not engineering work; not reviewed or endorsed by any agency.*
+- **Not engineering work.** These models are not prepared or sealed by a licensed Professional Engineer and are not regulatory flood maps. They are provided as is, without warranty; you use them at your own risk. See [NOTICE.md](../NOTICE.md) for the full disclaimer and third-party data terms.

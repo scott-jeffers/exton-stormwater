@@ -1,0 +1,47 @@
+# Notice and disclaimer
+
+**Chester County flood models, maps and dashboards**
+Copyright © 2026 Scott Jeffers. https://github.com/scott-jeffers/exton-stormwater
+
+## Not engineering work — use at your own risk
+
+These models, maps, dashboards, results and documents are **screening and planning tools for education and discussion**.
+
+- They are **not engineering work**. They have **not been prepared, reviewed or sealed by a licensed Professional Engineer**.
+- They are **not regulatory flood maps** and do not replace FEMA Flood Insurance Rate Maps or any official study.
+- They have **not been reviewed or endorsed** by FEMA, PA DEP, PEMA, Chester County, the Chester County Water Resources Authority (CCWRA), the Brandywine Flood Study partners, or any municipality.
+- Many inputs are estimated or assumed: storm-sewer and culvert sizes, some dam outlets, bridge openings and soil conditions. Results can be wrong by several feet or more.
+- **Do not use them** for design, permitting, property transactions, insurance or life-safety decisions.
+  - For those, consult a licensed professional and the official studies.
+  - In an emergency, follow National Weather Service warnings and instructions from emergency management.
+
+The material is provided **"as is", without warranty of any kind**. The author accepts no liability for any use of it. See Section 5 of the CC BY 4.0 license and Sections 7–8 of the Apache 2.0 license.
+
+## Licenses
+
+| What | License |
+|---|---|
+| Models (HEC-RAS project, geometry, plan and flow files; model packages), results, maps, data products, web pages, text and figures | [Creative Commons Attribution 4.0 International (CC BY 4.0)](LICENSES/CC-BY-4.0.txt) |
+| Code (Python scripts, JavaScript, build and export tools) | [Apache License 2.0](LICENSES/Apache-2.0.txt) |
+
+**How to credit this work**, as required by both licenses:
+
+> Brandywine and Valley Creek HEC-RAS flood models by Scott Jeffers (2026), https://github.com/scott-jeffers/exton-stormwater, licensed CC BY 4.0. Not engineering work; not reviewed or endorsed by any agency.
+
+If you change the models or results, say so. Your work must not suggest that the author endorses it. Keep this notice, including the disclaimer, with any copy or adapted version.
+
+## Third-party data and documents
+
+These licenses cover only the author's own work. Material from others keeps its own terms:
+
+| Source | Used for | Terms |
+|---|---|---|
+| USGS 3D Elevation Program lidar | Terrain | U.S. public domain |
+| NRCS SSURGO soils | Hydrologic soil groups | U.S. public domain |
+| NOAA Atlas 14; NOAA MRMS radar rainfall | Design storms; Hurricane Ida rain | U.S. public domain |
+| USGS streamflow and peak-flow records | Calibration | U.S. public domain |
+| FEMA National Flood Hazard Layer; OpenFEMA datasets | Flood zones; claims and mitigation data | U.S. public domain (OpenFEMA asks for citation) |
+| Chester County open data (land use, impervious surfaces, buildings, roads, streams, storm sewers, municipal boundaries) | Land cover, losses, exposure, pipes | Chester County's terms of use |
+| DVRPC land use | Land cover | DVRPC's terms of use |
+| Brandywine Flood Study, Downingtown RFP and other reports | Comparison and context | © their authors. Linked, not redistributed |
+| Esri basemaps; Leaflet; Chart.js | Web maps and charts | Their own licenses |

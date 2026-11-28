@@ -22,3 +22,8 @@ The 24-hour storms start with a 3-hour warm-up run with small pipe time steps, t
 These are planning and screening results.
 - Many pipe and culvert sizes and depths were estimated, not surveyed.
 - These are not regulatory flood maps. Follow official National Weather Service warnings and emergency management instructions.
+
+## License and disclaimer
+Models, results, maps and text are licensed under [CC BY 4.0](LICENSES/CC-BY-4.0.txt), and code under [Apache 2.0](LICENSES/Apache-2.0.txt). Credit as shown in [NOTICE.md](NOTICE.md).
+
+**Not engineering work.** These models are not sealed by a licensed Professional Engineer, not regulatory flood maps, and not reviewed or endorsed by any agency. Use them at your own risk.
