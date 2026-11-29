@@ -1,0 +1,41 @@
+name: West Whiteland sync
+
+# Once a day, check westwhiteland.org for new agendas, minutes, bids and page
+# changes, rebuild Open West Whiteland, and commit only if something changed.
+# The crawler obeys robots.txt and its 10-second crawl delay, so a full pass
+# takes about an hour.
+on:
+  schedule:
+    - cron: '17 9 * * *'   # 4:17 a.m. Eastern (standard time)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: westwhiteland-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check the township site (polite crawl)
+        working-directory: WestWhiteland
+        run: python3 tools/scrape.py
+      - name: Rebuild pages
+        working-directory: WestWhiteland
+        run: python3 tools/build.py
+      - name: Commit if anything changed
+        run: |
+          git config user.name "westwhiteland-sync"
+          git config user.email "actions@users.noreply.github.com"
+          git add WestWhiteland
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git commit -m "West Whiteland sync: $(date -u +%Y-%m-%d)"
+          git push
