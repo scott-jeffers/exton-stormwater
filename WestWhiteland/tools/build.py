@@ -221,7 +221,7 @@ def build_map():
    <div id="streetOut" class="streetout" aria-live="polite"></div></div>
   <div class="ctl legend"><p class="ctl-h">Modeled water depth</p><div class="ramp" aria-hidden="true"></div><div class="ramp-l"><span>0.5 ft</span><span>3 ft</span><span>6 ft+</span></div>
    <p class="lg-row"><i class="lgx x0"></i>Crossing stays dry <i class="lgx x1"></i>½–2 ft over road <i class="lgx x2"></i>2 ft+</p></div>
-  <p class="fine">Volunteer HEC-RAS model, 1-meter USGS lidar, storm pipes included. Screening only — check FEMA maps and the township for official flood zones.</p>
+  <p class="fine">Volunteer HEC-RAS model, 1-meter USGS lidar, storm pipes included. Isolated puddles smaller than about a quarter acre are hidden so the real flood paths stand out (the counts above still include them). Screening only — check FEMA maps and the township for official flood zones.</p>
  </aside>
  <div id="fmap" class="map fmap" aria-label="Flood depth map of West Whiteland"></div>
 </div>'''
