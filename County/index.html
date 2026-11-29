@@ -357,7 +357,7 @@
     <div class="v ok"><b>Rainfall</b><span>Radar rainfall for Ida matches the rain gauges within 1–6% at four of seven sites.</span></div>
     <div class="v ok"><b>100-year flows</b><span>Within 6% of the gauge record at Dowlin Forge; 17% above it below Downingtown.</span></div>
     <div class="v mid"><b>Ida water levels</b><span>Within 1 ft at 8 of 12 USGS marks (average miss 0.9 ft); 1.4–1.8 ft low between Pennsylvania Ave and the Rte 30 Bypass.</span></div>
-    <div class="v mid"><b>Ida flows</b><span>Normal and fully wet soil bracket the measured peak below Downingtown: the ground was partly wet.</span></div>
+    <div class="v mid"><b>Ida flows</b><span>Wet ground upstream fits the marks; the extra flow below Downingtown comes from upstream, not local soil.</span></div>
   </div>
 
   <h2 class="sec">1. Design-storm flows against the gauge record</h2>
@@ -381,13 +381,13 @@
     <ul>
       <li><b>Rain was not the problem; the ground was.</b> With rainfall confirmed, the 3–4 ft shortfall in the first runs pointed to runoff. Tropical Storm Henri had soaked the ground a week earlier, and a band of morning rain on September 1 added more.</li>
       <li><b>Fully wet soil fixes the upper East Branch.</b> Treating the soils as saturated brings the Dowlin Forge peak to 13,984 cfs at 8:00 pm, against 16,100 measured at 7:37 pm, and the water level there to within 0.9 ft of the mark.</li>
-      <li><b>Downingtown needs something in between.</b> Below Downingtown the model gives about 18,000 cfs on normal soil and 28,000 on fully wet soil, against 21,000 measured. The ground there was partly wet.</li>
+      <li><b>Downingtown: local soil is not the answer.</b> Below Downingtown the model gives about 18,000 cfs on normal soil and 28,000 on fully wet soil, against 21,000 measured. A partly wet run (soil halfway between) gives 27,000 cfs and nearly the same water levels as fully wet: within a foot at 6 of 10 Downingtown marks, average miss 0.8 ft. So the extra water comes from upstream inflows, not from the soil around Downingtown. The likely source is Valley Creek, which enters as an estimated hydrograph (peak about 6,300 cfs) rather than its own Ida run.</li>
       <li><b>The bridges need detail (known limitation).</b> Earlier versions of this page showed the model 2–3 ft low at three bridges. Part of that gap came from where the marks were placed on our map; using the coordinates in the USGS survey table, the wet-ground run is within a foot at Rte 282 and above the Rte 30 Bypass, and 1.4–1.8 ft low from Pennsylvania Ave to the Bypass. That run also carries about a third more water past Downingtown than the gauge measured, so with the right soil setting the levels would drop and the downtown gap would grow. No bridges are modeled as structures yet: the lidar removes bridge decks, so the model sees an open channel at every crossing, with no deck, piers or low chord. At Rte 282 (Wallace Ave), Ida came within about 2 ft of the road, close to the underside of the deck, where a missing bridge matters most. Modeling the downtown bridges properly needs their surveyed shape (from the FEMA flood-study model or PennDOT bridge plans) and reruns of the Downingtown model only.</li>
     </ul>
   </div>
   <h3 class="sub">Next steps</h3>
   <ol class="steps2">
-    <li>Use a partly wet soil setting in the lower East Branch, and fully wet upstream where Henri's rain fell.</li>
+    <li>Run Valley Creek with Ida radar rain, so Downingtown gets a modeled inflow instead of an estimate.</li>
     <li>Model the bridges at the high-water marks with their decks and piers, once surveyed bridge data is in hand.</li>
     <li>Compare the modeled flood extent with the USGS Ida flood-extent and depth maps for Downingtown, Modena and Chadds Ford.</li>
     <li>Finish the West Branch (Coatesville, running now) and the main stem, then compare with the Modena and Chadds Ford gauges.</li>
@@ -489,6 +489,6 @@
     <div><b>About</b><a href="#about">Disclaimer and license</a><a href="#news">What's new</a><a href="https://github.com/scott-jeffers/exton-stormwater" target="_blank" rel="noopener">Source on GitHub</a><span class="upd">Updated Nov 28, 2026 · content CC BY 4.0</span></div>
   </div>
 </footer>
-<script src="app.js?v=20261128h"></script>
+<script src="app.js?v=20261129a"></script>
 </body>
 </html>
