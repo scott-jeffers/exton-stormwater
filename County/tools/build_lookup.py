@@ -9,8 +9,8 @@ src, out, perf = sys.argv[1:4]
 import geopandas as gpd
 from rasterio.features import geometry_mask
 PER = json.load(open(perf))
-STORMS = {'p03': ('10-year, 6-hour storm', ['M03', 'M12', 'M02', 'M04', 'M05']),
-          'p17': ('100-year, 24-hour storm', ['M03', 'M12', 'M02']),
+STORMS = {'p03': ('10-year, 6-hour storm', ['M03', 'M12', 'M02', 'M04', 'M05', 'M01']),
+          'p17': ('100-year, 24-hour storm', ['M03', 'M12', 'M02', 'M04', 'M01']),
           'p19w': ('Hurricane Ida, Sept 1, 2021 (best-match run)', ['M03', 'M12', 'M02'])}
 W, S, E, N, RES = -75.98, 39.84, -75.55, 40.18, 0.00018   # ~55-65 ft cells
 w, h = int((E - W) / RES), int((N - S) / RES); T = from_origin(W, N, RES, RES)
