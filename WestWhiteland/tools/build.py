@@ -170,8 +170,6 @@ def build_home():
  <a href="task-force.html"><b>Next Task Force meeting</b><span>{fmt_date(nd, True)}, 5:00 p.m.</span></a>
 </section>
 
-<section class="wrap block">{storm_dial()}</section>
-
 <section class="wrap block paths">
  <a class="path" href="flood-map.html"><img src="img/flood/thumb.jpg" alt="" loading="lazy"><span><b>Flood map</b>Modeled water depth on every street, culvert and bridge for nine design storms.</span></a>
  <a class="path" href="projects.html"><img src="img/path-projects.jpg" alt="" loading="lazy"><span><b>Projects</b>{len([p for p in S.PROJECTS if p[1] != "done"])} active and planned stormwater projects, with cost, funding and source.</span></a>
@@ -231,7 +229,7 @@ def build_map():
 
 def build_numbers():
     sc = FL['scen']
-    rows = ''.join(f'<tr><th scope="row">{E(s["name"])}</th><td>{s["in"]}</td><td>{s["b15"]:,}</td><td>{s["b3"]:,}</td><td>{s["roads"]}</td><td>{s["cx"]} of {FL["cx_total"]}</td></tr>' for s in sorted(sc, key=lambda s: (s['hr'], s['rp'])))
+    rows = ''.join(f'<tr><th scope="row">{E(s["name"])}</th><td>{s["in"]}</td><td>{100 / s["rp"]:g}%</td></tr>' for s in sorted(sc, key=lambda s: (s['hr'], s['rp'])))
     k10, k100 = '10yr-24-hr', '100yr-24-hr'
     cx = FL['crossings'][:15]
     def ot(v):
@@ -241,14 +239,10 @@ def build_numbers():
     rd = sorted(FL['roads'], key=lambda r: -r['len'])[:15]
     rrow = ''.join(f'<tr><th scope="row">{E(street_name(r["name"]))}</th><td>{"yes" if "10yr-24-hr" in r["d"] else "—"}</td><td>{r["len"]:,} ft</td></tr>' for r in rd)
     chart = json.dumps([[s['name'].replace(' storm', ''), s['hr'], s['rp'], s['b15'], s['b3'], s['roads'], s['cx']] for s in sc])
-    body = f'''<section class="pagehead"><div class="wrap"><h1>Flood model data</h1><p class="lede">Results of the Valley Creek flood model for West Whiteland, storm by storm, counted inside township limits. Tables can be downloaded below.</p></div></section>
+    body = f'''<section class="pagehead"><div class="wrap"><h1>Flood model data</h1><p class="lede">The storms behind the flood map, the creek crossings where the model puts water over the road, and downloadable tables for staff and engineers.</p></div></section>
 <div class="wrap block">
-<div class="kpis"><div><p class="big-num">{SC[k100]["b15"]}</p><p>buildings with 1½ ft+ of water alongside in the 100-year, 24-hour storm</p></div><div><p class="big-num">{SC[k10]["b15"]}</p><p>in the 10-year, 24-hour storm</p></div><div><p class="big-num">{SC[k100]["cx"]}</p><p>of {FL["cx_total"]} creek crossings go under in the 100-year storm</p></div><div><p class="big-num">{SC[k100]["roads"]}</p><p>streets with 1 ft+ of water somewhere along them</p></div></div>
-<div class="split">
- <div class="panel"><h2 class="h3">Buildings with water against a wall</h2><div class="chart"><canvas id="bChart" role="img" aria-label="Buildings with modeled water alongside, by storm"></canvas></div><p class="fine">Water depth on the ground next to the building, not inside. A building with 1½ ft alongside may still stay dry if its floor is raised; one with less can still get a wet basement.</p></div>
- <div class="panel"><h2 class="h3">Streets and crossings</h2><div class="chart"><canvas id="rChart" role="img" aria-label="Streets and crossings flooded, by storm"></canvas></div><p class="fine">A street counts if at least 50 ft of it has a foot of water or more. A crossing counts if water is half a foot or more over the road.</p></div>
-</div>
-<section class="block"><h2 class="h3">Every storm we modeled</h2><div class="tablewrap"><table class="money"><thead><tr><th scope="col">Storm</th><th scope="col">Rain (in)</th><th scope="col">Buildings, 1½ ft+</th><th scope="col">Buildings, 3 ft+</th><th scope="col">Streets, 1 ft+</th><th scope="col">Crossings over</th></tr></thead><tbody>{rows}</tbody></table></div>
+<div class="panel warn status"><h2 class="h4">Model status: draft</h2><p>These results come from a volunteer model that has not been calibrated against local measurements; Valley Creek has no active stream gauge. Use them to see where water tends to go and which crossings are worth a closer look, not to estimate damage to individual properties.</p></div>
+<section class="block"><h2 class="h3">Storms modeled</h2><div class="tablewrap narrow"><table class="money"><thead><tr><th scope="col">Storm</th><th scope="col">Rain (in)</th><th scope="col">Annual chance</th></tr></thead><tbody>{rows}</tbody></table></div>
 <p class="fine">A “10-year storm” has a 10% chance of happening in any year; a 100-year storm, 1%. Over a 30-year mortgage, the chance of at least one 100-year storm is about 26%. Ida (September 2021) dropped roughly 5½–6½ inches on the Brandywine headwaters in about six hours — more than the 100-year, 6-hour storm modeled here (5.0 in).</p></section>
 <section class="block"><h2 class="h3">Crossings that go under first</h2><p class="sub">Bridges and culverts in the township where the model puts water over the road, deepest in the 100-year storm first. These are good candidates for the township’s problem list — and for grant applications that need documented flooding.</p>
 <div class="tablewrap"><table class="money"><thead><tr><th scope="col">Road</th><th scope="col">Stream</th><th scope="col">Type</th><th scope="col">2-yr</th><th scope="col">10-yr</th><th scope="col">100-yr</th></tr></thead><tbody>{crow}</tbody></table></div>
@@ -256,13 +250,12 @@ def build_numbers():
 <section class="block"><h2 class="h3">Streets with the most water on them</h2><p class="sub">Total length with a foot or more of water in the 100-year storm. State roads (Route 30, Route 100, Ship Road and others) belong to PennDOT.</p>
 <div class="tablewrap narrow"><table class="money"><thead><tr><th scope="col">Street</th><th scope="col">Also in the 10-yr storm?</th><th scope="col">Length under 1 ft+</th></tr></thead><tbody>{rrow}</tbody></table></div></section>
 <section class="block" id="downloads"><h2 class="h3">Download the data</h2><p class="sub">Spreadsheet-ready files for staff, engineers and grant writers. Counts are inside the township line; depths are in feet.</p>
-<ul class="dls"><li><a href="data/downloads/storms.csv" download>storms.csv</a><span>Summary for all nine storms</span></li><li><a href="data/downloads/crossings.csv" download>crossings.csv</a><span>Every creek crossing with water over the road, by storm, with coordinates</span></li><li><a href="data/downloads/streets.csv" download>streets.csv</a><span>Deepest water on each street, by storm</span></li><li><a href="data/downloads/projects.csv" download>projects.csv</a><span>Project tracker with sources</span></li><li><a href="data/downloads/funding.csv" download>funding.csv</a><span>Grant and funding programs</span></li></ul></section>
+<ul class="dls"><li><a href="data/downloads/storms.csv" download>storms.csv</a><span>The nine storms and their rainfall</span></li><li><a href="data/downloads/crossings.csv" download>crossings.csv</a><span>Every creek crossing with water over the road, by storm, with coordinates</span></li><li><a href="data/downloads/streets.csv" download>streets.csv</a><span>Deepest water on each street, by storm</span></li><li><a href="data/downloads/projects.csv" download>projects.csv</a><span>Project tracker with sources</span></li><li><a href="data/downloads/funding.csv" download>funding.csv</a><span>Grant and funding programs</span></li></ul></section>
 <section class="block split">
  <div class="panel"><h2 class="h3">How the model works</h2><ul class="plain"><li><b>Rain on a grid.</b> NOAA Atlas 14 rainfall for each storm falls on every cell of a 1-meter USGS lidar surface, and HEC-RAS 2D routes it downhill.</li><li><b>Pipes included.</b> 2,383 storm pipes and 199 road crossings, from county and township mapping; some pipe sizes and depths are estimated.</li><li><b>Checked where it can be.</b> The same method, run county-wide, lands within a few percent of USGS flood-frequency flows at the Coatesville and Modena gauges. Valley Creek itself has no active stream gauge, so local results rest on the method and on field reports.</li></ul></div>
  <div class="panel warn"><h2 class="h3">What it can’t tell you</h2><ul class="plain"><li>Whether water gets <i>inside</i> a building — floor heights aren’t in the model.</li><li>Sinkholes, clogged inlets or a blocked culvert on the day.</li><li>Your flood insurance zone. FEMA’s maps are the official ones; see the FEMA layer on the <a href="flood-map.html">map</a>.</li></ul><p><a href="../Dashboard/">Valley Creek Flood Watch</a> runs the same model against the live rain forecast.</p></div>
 </section></div>'''
-    page('numbers.html', 'Flood model data — West Whiteland Stormwater', 'Buildings, streets and creek crossings in West Whiteland flooded in each modeled storm, from 2-year to 100-year.', body, 'numbers.html',
-         scripts=f'{CHART_JS}<script>window.SCEN={chart};</script>')
+    page('numbers.html', 'Flood model data — West Whiteland Stormwater', 'Storms modeled for West Whiteland, creek crossings with water over the road, and downloadable model tables.', body, 'numbers.html')
 
 SUF = {'RD': 'Rd', 'LA': 'Ln', 'DR': 'Dr', 'WY': 'Way', 'CI': 'Cir', 'PK': 'Pike', 'AV': 'Ave', 'BL': 'Blvd', 'CT': 'Ct', 'ST': 'St', 'BP': 'Bypass', 'PL': 'Pl', 'TR': 'Ter', 'HWY': 'Hwy', 'HW': 'Hwy'}
 def street_name(n):
@@ -322,7 +315,7 @@ def build_funding():
 <p class="fine">Suggestions from this site, not township decisions. Grant programs score higher when a project has documented flooding, a permit deadline, a local match and partners — the flood model and the PRP deadline help with the first two.</p></section>
 {"".join(secs)}
 <section class="block"><h2 class="h3">Money the township controls</h2><ul class="arealist">{local}</ul><p class="fine">On the stormwater-fee ruling: {fee}.</p></section>
-<section class="block panel"><h2 class="h3">Using the model in a grant application</h2><p>FEMA and state programs want evidence: how often a road floods, how many buildings are exposed, what a fix would change. The model behind this site can produce before-and-after runs for a proposed culvert or restoration, building counts by storm, and maps for an application. Ask through the <a href="task-force.html">Stormwater Task Force</a>.</p></section>
+<section class="block panel"><h2 class="h3">Using the model in a grant application</h2><p>FEMA and state programs want evidence: how often a road floods and what a fix would change. The model behind this site can produce before-and-after runs for a proposed culvert or restoration and maps for an application; engineering review would still be needed before results are submitted. Ask through the <a href="task-force.html">Stormwater Task Force</a>.</p></section>
 </div>'''
     page('funding.html', 'Funding & grants — West Whiteland Stormwater', 'Grants and funding options for West Whiteland stormwater projects: DEP Growing Greener, CFA, PENNVEST, DCNR, FEMA and more.', body, 'funding.html')
 
@@ -410,8 +403,8 @@ def build_downloads():
     d = os.path.join(ROOT, 'data', 'downloads'); os.makedirs(d, exist_ok=True)
     ids = [x['id'] for x in sorted(FL['scen'], key=lambda s: (s['hr'], s['rp']))]
     with open(os.path.join(d, 'storms.csv'), 'w', newline='') as f:
-        w = csv.writer(f); w.writerow(['storm', 'duration_hr', 'return_period_yr', 'rain_in', 'buildings_1p5ft', 'buildings_3ft', 'streets_1ft', 'crossings_overtopped_0p5ft', 'crossings_total'])
-        for s_ in sorted(FL['scen'], key=lambda s: (s['hr'], s['rp'])): w.writerow([s_['name'], s_['hr'], s_['rp'], s_['in'], s_['b15'], s_['b3'], s_['roads'], s_['cx'], FL['cx_total']])
+        w = csv.writer(f); w.writerow(['storm', 'duration_hr', 'return_period_yr', 'rain_in'])
+        for s_ in sorted(FL['scen'], key=lambda s: (s['hr'], s['rp'])): w.writerow([s_['name'], s_['hr'], s_['rp'], s_['in']])
     with open(os.path.join(d, 'crossings.csv'), 'w', newline='') as f:
         w = csv.writer(f); w.writerow(['id', 'road', 'stream', 'type', 'lat', 'lon'] + [f'overtop_ft_{i}' for i in ids])
         for c in FL['crossings']: w.writerow([c['id'], street_name(c['road']) if c['road'].strip() else '', c['stream'], c['kind'], c['lat'], c['lon']] + [c['ot'].get(i, '') for i in ids])

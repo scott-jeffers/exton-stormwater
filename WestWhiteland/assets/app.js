@@ -126,7 +126,7 @@ if ($('#fmap') && FLOOD) FLOOD.then(F => {
   };
   const stats = () => {
     const s = by[cur];
-    $('#mstats').innerHTML = `<p class="mstat-h">${esc(s.name)} · ${s.in} in of rain</p><div class="mstat"><div><b>${s.b15}</b><span>buildings with 1½ ft+ of water alongside</span></div><div><b>${s.b3}</b><span>with 3 ft+</span></div><div><b>${s.roads}</b><span>streets with 1 ft+ of water</span></div><div><b>${s.cx}</b><span>of ${F.cx_total} crossings under water</span></div></div>`;
+    $('#mstats').innerHTML = `<p class="mstat-h">${esc(s.name)}</p><p class="fine">${s.in} inches of rain · ${100 / s.rp}% chance in any year</p>`;
   };
   const pick = id => { cur = id; depth.setUrl(`img/flood/${id}.png?v=${IV}`); $$('.mapside .seg').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === id))); drawX(); stats(); };
   $$('.mapside .seg').forEach(b => b.addEventListener('click', () => pick(b.dataset.s)));
