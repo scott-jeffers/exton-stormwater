@@ -165,11 +165,21 @@ function initStory() {
         .bindPopup(`<b>${esc(h[0])}</b><br>USGS mark ${esc(h[4])}<br>Ida mark ${h[3].toFixed(1)} ft · model ${h[7].toFixed(1)} ft (NAVD88)<br><b>${d > 0 ? 'Model ' + d.toFixed(1) + ' ft high' : d < 0 ? 'Model ' + (-d).toFixed(1) + ' ft low' : 'Exact'}</b>`, {maxWidth: popW()}); };
     const hwm = L.layerGroup(HWM.map((h, k) => dtag(h, k)));
     drawHwmPlot(); drawSince(P);
+    // night replay
+    const night = L.layerGroup(); let nT = null, nI = 0, nF = [], nOv = null; const clock = L.control({position: 'topright'});
+    clock.onAdd = () => { const d = L.DomUtil.create('div', 'nclock'); d.id = 'nMapClock'; return d; };
+    const nShow = i => { if (!nF.length) return; nI = (i + nF.length) % nF.length; const f = nF[nI];
+      nOv.setUrl('results/anim/' + f.f); $('nClock').textContent = f.label; $('nScrub').value = nI; const c = $('nMapClock'); if (c) c.innerHTML = `<b>${f.label}</b><span>Sept 1–2, 2021</span>`; };
+    const nPlay = on => { clearInterval(nT); nT = null; $('nPlay').textContent = on ? '❚❚' : '▶'; $('nPlay').setAttribute('aria-label', on ? 'Pause' : 'Play'); if (on) nT = setInterval(() => nShow(nI + 1), 750); };
+    get('results/anim/ida.json').then(a => { nF = a.frames; nOv = L.imageOverlay('results/anim/' + nF[0].f, a.bounds, {opacity: .9, interactive: false}).addTo(night);
+      nF.forEach(f => { const im = new Image(); im.src = 'results/anim/' + f.f; }); $('nScrub').max = nF.length - 1;
+      $('nScrub').oninput = e => { nPlay(false); nShow(+e.target.value); }; $('nPlay').onclick = () => nPlay(!nT); });
     const maryO = mary ? L.geoJSON(mary, {style: {color: '#4b3f8f', weight: 2.5, dashArray: '4 3', fill: false}, interactive: false}) : L.layerGroup();
     const maryD = L.layerGroup(); get('results/mary_diff.json').then(m => L.imageOverlay('results/img/mary_diff_p17.png', m.bounds, {opacity: .9, interactive: false}).addTo(maryD));
     const maryL = mary ? L.geoJSON(mary, {style: {color: '#4b3f8f', weight: 2, fillColor: '#7a68b8', fillOpacity: .4}}).bindTooltip('Mary Street floodplain cut (tested)') : L.layerGroup();
     const V = {
       ida: {layers: [outlines, towns, hwmLayer(true), gauges], fit: bwB, leg: '<b>Ida peak flows</b> at USGS river gauges (cubic feet per second)<br><span style="color:#1d5c73">▭</span> Brandywine above Chadds Ford<br>' + hwmLegend},
+      night: {layers: [night], fit: L.latLngBounds([[39.993, -75.726], [40.041, -75.692]]), leg: '<b>Modeled Ida flood, hour by hour</b><br>' + [['#c6dbef', '0.5–1 ft'], ['#9ecae1', '1–2 ft'], ['#6baed6', '2–4 ft'], ['#3182bd', '4–8 ft'], ['#08519c', '8–12 ft'], ['#08306b', 'over 12 ft']].map(([c, l]) => `<span style="display:inline-block;width:12px;height:10px;background:${c};margin-right:5px"></span>${l}`).join('<br>'), on: () => { clock.addTo(map); nShow(0); nPlay(true); }, off: () => { nPlay(false); clock.remove(); }},
       history: {layers: [nfL, countyL], fit: countyL.getBounds(), leg: nfipLegend()},
       why: {layers: [outlines, q100, bridges, towns], fit: bwB, leg: '<b>Modeled 100-year flood</b> (blue) and the Flood Study\'s priority crossings and dams<br>' + statusLegend(['Complete', 'Recommended'])},
       plan: {layers: [outlines, recs, towns], fit: bwB, leg: '<b>Flood Study recommendations</b><br>' + statusLegend(['Recommended', 'Further study', 'Applied'])},
@@ -178,7 +188,7 @@ function initStory() {
       mary: {layers: [maryD, maryO], fit: L.latLngBounds([[40.0005, -75.727], [40.0125, -75.703]]), leg: '<b>Mary Street floodplain cut, 100-year storm</b><br>Water lower with the project:<br>' + [['#a0d2b4', '0.1–0.5 ft'], ['#50aa82', '0.5–1 ft'], ['#1a8064', '1–1.5 ft'], ['#005a46', 'over 1.5 ft']].map(([c, l]) => `<span style="display:inline-block;width:12px;height:10px;background:${c};margin-right:5px"></span>${l}`).join('<br>') + '<br><span style="display:inline-block;width:12px;height:10px;background:#bed7eb;margin-right:5px"></span>rest of the 100-year flood<br><span style="color:#4b3f8f">■</span> the cut'},
       next: {layers: [outlines, ida, since, recs], fit: bwB, leg: '<b>Modeled Ida flood</b> (blue) with projects done, under way and recommended<br>' + statusLegend(['Complete', 'Underway', 'Funded', 'Applied', 'Recommended', 'Further study'])}};
     let cur = null; const on = new Set();
-    const setV = k => { if (k === cur || !V[k]) return; cur = k; const v = V[k];
+    const setV = k => { if (k === cur || !V[k]) return; if (cur && V[cur].off) V[cur].off(); cur = k; const v = V[k]; if (v.on) setTimeout(v.on, 50);
       on.forEach(l => { if (!v.layers.includes(l)) { map.removeLayer(l); on.delete(l); } });
       v.layers.forEach(l => { if (!on.has(l)) { l.addTo(map); on.add(l); } });
       map.flyToBounds(v.fit, {padding: [20, 20], duration: .8, maxZoom: 14}); $('sLeg').innerHTML = `<div class="lh" onclick="this.parentNode.classList.toggle('open')">Legend <span>▾</span></div><div class="lb">${v.leg}</div>`;

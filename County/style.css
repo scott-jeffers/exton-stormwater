@@ -380,3 +380,11 @@ footer.site .upd{display:block;margin-top:10px;font-size:12.5px;color:#8fa0ad}
 .hwmplot figcaption{font-size:12px;color:#5d6c78;line-height:1.4;margin-top:2px}
 .dtagm{overflow:visible}.dtagm .dtag{position:absolute;left:0;top:0}.dtagm .dtag.l{flex-direction:row-reverse;left:auto;right:0}
 .sincechart{margin:12px 0 10px}.sincechart svg{width:100%;height:auto;display:block}.sincechart figcaption{font-size:12px;color:#5d6c78;margin-top:4px}
+
+.animctl{display:flex;align-items:center;gap:10px;margin:12px 0 8px}
+.animctl button{width:34px;height:30px;border:1px solid #c9d1d8;background:#fff;border-radius:4px;cursor:pointer;font-size:12px;color:#16232e}
+.animctl input{flex:1;accent-color:#1d5c73}
+.animctl span{font:600 14px "Public Sans",system-ui;min-width:68px;color:#16232e}
+.nclock{background:rgba(255,255,255,.94);padding:8px 12px;border-radius:4px;box-shadow:0 1px 3px rgba(22,35,46,.25);text-align:right}
+.nclock b{display:block;font:600 22px/1.1 "Source Serif 4",Georgia,serif;color:#16232e}
+.nclock span{font-size:11px;color:#5d6c78}
