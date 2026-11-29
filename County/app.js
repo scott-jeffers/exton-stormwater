@@ -326,13 +326,14 @@ function initFloodBand() {
   let ov = [], cur = 'p19w'; const hw = hwmSmart(map); hw.addTo(map);
   const fema = L.tileLayer.wms('https://hazards.fema.gov/arcgis/services/public/NFHL/MapServer/WMSServer', {layers: '28', format: 'image/png', transparent: true, opacity: .5, attribution: 'FEMA NFHL'});
   const depth = L.layerGroup().addTo(map);
-  L.control.layers(BM, {'Modeled flood depth': depth, 'USGS Ida high-water marks (photos)': hw, 'FEMA flood zones': fema}, {position: 'topright', collapsed: true}).addTo(map);
+  L.control.layers(BM, {'Modeled flood depth': depth, 'USGS Ida high-water marks (photos)': hw, 'FEMA flood zones': fema}, {position: 'topright', collapsed: isPhone()}).addTo(map);
   // full screen
   const FS = L.control({position: 'topleft'});
-  FS.onAdd = () => { const b = L.DomUtil.create('button', 'fsbtn'); b.type = 'button'; b.title = 'Full screen'; b.setAttribute('aria-label', 'Full screen map'); b.innerHTML = '<svg viewBox="0 0 16 16" width="16" height="16"><path d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
+  FS.onAdd = () => { const b = L.DomUtil.create('button', 'fsbtn'); b.type = 'button'; b.title = 'Full screen'; b.setAttribute('aria-label', 'Full screen map'); b.innerHTML = '<svg viewBox="0 0 16 16" width="15" height="15"><path d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Full screen</span>';
     L.DomEvent.disableClickPropagation(b); b.onclick = () => setFS(!box.classList.contains('fs')); return b; };
+  const fsLabel = on => { const s = box.querySelector('.fsbtn span'); if (s) s.textContent = on ? 'Exit full screen' : 'Full screen'; };
   FS.addTo(map);
-  const setFS = on => { box.classList.toggle('fs', on); document.body.classList.toggle('fs-open', on);
+  const setFS = on => { fsLabel(on); box.classList.toggle('fs', on); document.body.classList.toggle('fs-open', on);
     if (on) { box.prepend(bar); live(); if (box.requestFullscreen && !isPhone()) box.requestFullscreen().catch(() => {}); }
     else { barHome.insertBefore(bar, box); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
     setTimeout(() => map.invalidateSize(), 120); };

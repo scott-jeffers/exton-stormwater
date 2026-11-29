@@ -404,3 +404,16 @@ body.fs-open{overflow:hidden}
 .hwmth:hover{z-index:1000!important}.hwmth:hover span{transform:scale(1.6);transition:transform .12s}
 .leaflet-control-layers{font:13px var(--sans)}
 @media (max-width:700px){.fbmap.fs .fb-bar{left:52px;right:52px;top:8px}.fbmap.fs .fb-look{min-width:0;flex:1}}
+
+/* make map controls obvious */
+.fsbtn{width:auto;padding:0 12px;gap:7px;font:600 13px var(--sans);height:36px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.fbmap .leaflet-control-layers{border:0;border-radius:6px;box-shadow:0 1px 5px rgba(0,0,0,.3);padding:0}
+.fbmap .leaflet-control-layers-expanded{padding:10px 14px 10px 12px;min-width:190px}
+.fbmap .leaflet-control-layers-base::before{content:"Basemap";display:block;font:700 12px var(--sans);color:#16232e;margin-bottom:4px}
+.fbmap .leaflet-control-layers-overlays::before{content:"Show on map";display:block;font:700 12px var(--sans);color:#16232e;margin-bottom:4px}
+.fbmap .leaflet-control-layers label{margin:3px 0;font-size:13px;cursor:pointer}
+.fbmap .leaflet-control-layers-separator{margin:8px -14px 8px -12px}
+.fbmap .leaflet-control-layers-toggle{width:auto;height:36px;background-position:10px center;background-size:20px;padding:0 12px 0 38px;display:flex;align-items:center;font:600 13px var(--sans);color:#16232e;text-decoration:none}
+.fbmap .leaflet-control-layers-toggle::after{content:"Map layers"}
+.fbmap.fs .fb-bar{right:270px}
+@media (max-width:700px){.fbmap.fs .fb-bar{right:52px;top:56px;left:8px}}
