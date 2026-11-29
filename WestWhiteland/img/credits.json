@@ -96,19 +96,59 @@
   "source": "https://commons.wikimedia.org/wiki/File:Pump_sump_(3190648767).jpg"
  },
  {
-  "file": "img/flooded-basement.jpg",
-  "title": "Flood Basement ACG (5075030165).jpg",
-  "author": "Thomas Geersing",
-  "license": "CC BY 2.0",
-  "licurl": "https://creativecommons.org/licenses/by/2.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Flood_Basement_ACG_(5075030165).jpg"
- },
- {
   "file": "img/gutter-ladder.jpg",
   "title": "Cyrus Brame cleaning gutters (6086748364).jpg",
   "author": "U. S. Fish and Wildlife Service - Northeast Region",
   "license": "Public domain",
   "licurl": "",
   "source": "https://commons.wikimedia.org/wiki/File:Cyrus_Brame_cleaning_gutters_(6086748364).jpg"
+ },
+ {
+  "file": "img/learn/outfall.jpg",
+  "title": "A storm drain periodically discharges urban runoff",
+  "author": "U.S. Geological Survey",
+  "license": "Public domain",
+  "licurl": "",
+  "source": "https://www.usgs.gov/media/images/a-storm-drain-periodically-discharges-urban-runoff"
+ },
+ {
+  "file": "img/learn/erosion.jpg",
+  "title": "Bank Erosion at Long Branch",
+  "author": "U.S. Geological Survey",
+  "license": "Public domain",
+  "licurl": "",
+  "source": "https://www.usgs.gov/media/images/bank-erosion-long-branch"
+ },
+ {
+  "file": "img/learn/flooded-road.jpg",
+  "title": "FEMA - 34582 - Flooded road in rural Missouri",
+  "author": "John Shea, FEMA",
+  "license": "Public domain",
+  "licurl": "",
+  "source": "https://commons.wikimedia.org/wiki/File:FEMA_-_34582_-_Flooded_road_in_rural_Missouri.jpg"
+ },
+ {
+  "file": "img/path-learn.jpg",
+  "title": "Streambank erosion, Little Difficult Run",
+  "author": "U.S. Geological Survey",
+  "license": "Public domain",
+  "licurl": "",
+  "source": "https://www.usgs.gov/media/images/streambank-erosion-little-difficult-run"
+ },
+ {
+  "file": "img/path-projects.jpg",
+  "title": "Soft-engineering stream restoration practices, Turtle Creek",
+  "author": "Jason Fellon, Pennsylvania DEP, via USGS",
+  "license": "Public domain",
+  "licurl": "",
+  "source": "https://www.usgs.gov/media/images/soft-engineering-stream-restoration-practices-turtle-creek-stabilize-and-protect"
+ },
+ {
+  "file": "img/seepage.jpg",
+  "title": "2ndary efflorescence 01",
+  "author": "Achim Hering",
+  "license": "CC BY 3.0",
+  "licurl": "https://creativecommons.org/licenses/by/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:2ndary_efflorescence_01.jpg"
  }
 ]

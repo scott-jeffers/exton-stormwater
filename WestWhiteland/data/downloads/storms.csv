@@ -1,0 +1,10 @@
+storm,duration_hr,return_period_yr,rain_in,buildings_1p5ft,buildings_3ft,streets_1ft,crossings_overtopped_0p5ft,crossings_total
+"2-year, 6-hr storm",6,2,2.32,89,7,26,21,144
+"5-year, 6-hr storm",6,5,2.88,141,11,34,23,144
+"10-year, 6-hr storm",6,10,3.33,192,14,41,26,144
+"25-year, 6-hr storm",6,25,3.96,265,21,61,29,144
+"100-year, 6-hr storm",6,100,4.99,418,38,88,35,144
+"2-year, 24-hr storm",24,2,3.25,110,10,28,21,144
+"5-year, 24-hr storm",24,5,4.08,188,14,44,26,144
+"10-year, 24-hr storm",24,10,4.76,250,20,57,28,144
+"100-year, 24-hr storm",24,100,7.47,568,65,106,42,144

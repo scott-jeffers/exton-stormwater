@@ -87,13 +87,13 @@ if ($('#camGrid') || window.FLOOD_URL) {
 /* ---------- maps ---------- */
 function esri(s, o = {}) { return L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/${s}/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 19, maxNativeZoom: 16, attribution: 'Basemap &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors', ...o }); }
 function baseMap(id, zoom = 13, opts = {}) {
-  const map = L.map(id, { scrollWheelZoom: false, zoomControl: true, ...opts }).setView([LAT, LON], zoom);
+  const map = L.map(id, { scrollWheelZoom: false, zoomControl: true, zoomSnap: .25, ...opts }).setView([LAT, LON], zoom);
   map.on('focus click', () => map.scrollWheelZoom.enable());
   const streets = L.layerGroup([esri('Canvas/World_Light_Gray_Base'), esri('Canvas/World_Light_Gray_Reference', { pane: 'shadowPane' })]).addTo(map);
   const sat = L.layerGroup([esri('World_Imagery', { maxNativeZoom: 19 }), esri('Reference/World_Transportation', { pane: 'shadowPane', opacity: .55 })]);
   const ready = fetch('data/boundary.geojson').then(r => r.json()).then(g => {
     const b = L.geoJSON(g, { interactive: false, style: { color: '#12464c', weight: 3, dashArray: '1 7', lineCap: 'round', fill: false } }).addTo(map);
-    map.fitBounds(b.getBounds(), { padding: [10, 10] }); return b;
+    map.fitBounds(b.getBounds(), { padding: innerWidth < 600 ? [2, 2] : [12, 12] }); return b;
   });
   return { map, bases: { 'Light map': streets, 'Satellite': sat }, ready };
 }
@@ -113,7 +113,7 @@ if ($('#fmap') && FLOOD) FLOOD.then(F => {
   const { map, bases } = baseMap('fmap', 13, { scrollWheelZoom: true });
   const by = Object.fromEntries(F.scen.map(s => [s.id, s]));
   let cur = '10yr-24-hr';
-  const depth = L.imageOverlay(`img/flood/${cur}.png`, F.bounds, { opacity: .85, interactive: false }).addTo(map);
+  const IV = window.IMGV || ''; const depth = L.imageOverlay(`img/flood/${cur}.png?v=${IV}`, F.bounds, { opacity: .85, interactive: false }).addTo(map);
   const xing = L.layerGroup().addTo(map);
   const ot = v => v === undefined ? '—' : v > -5 ? (v >= 0 ? '+' : '') + v.toFixed(1) + ' ft' : 'dry';
   const drawX = () => {
@@ -128,7 +128,7 @@ if ($('#fmap') && FLOOD) FLOOD.then(F => {
     const s = by[cur];
     $('#mstats').innerHTML = `<p class="mstat-h">${esc(s.name)} · ${s.in} in of rain</p><div class="mstat"><div><b>${s.b15}</b><span>buildings with 1½ ft+ of water alongside</span></div><div><b>${s.b3}</b><span>with 3 ft+</span></div><div><b>${s.roads}</b><span>streets with 1 ft+ of water</span></div><div><b>${s.cx}</b><span>of ${F.cx_total} crossings under water</span></div></div>`;
   };
-  const pick = id => { cur = id; depth.setUrl(`img/flood/${id}.png`); $$('.mapside .seg').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === id))); drawX(); stats(); showStreet(); };
+  const pick = id => { cur = id; depth.setUrl(`img/flood/${id}.png?v=${IV}`); $$('.mapside .seg').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === id))); drawX(); stats(); showStreet(); };
   $$('.mapside .seg').forEach(b => b.addEventListener('click', () => pick(b.dataset.s)));
   drawX(); stats();
   const areas = L.layerGroup((window.AREAS || []).filter(a => F.streets[a.k]).map(a => L.marker(F.streets[a.k], { icon: icon('apin') }).bindPopup(`<b>${esc(a.n)}</b>Stormwater Task Force problem area<br>${esc(a.s)}`))).addTo(map);

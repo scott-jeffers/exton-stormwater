@@ -143,3 +143,62 @@ table.match td{min-width:18rem}
 .srclist{columns:1} @media (min-width:56rem){.srclist{columns:2;column-gap:2rem}}
 .srclist li{break-inside:avoid;margin-bottom:.35rem}
 .split.top-al{align-items:start}
+
+/* ---------- review pass: layout and mobile ---------- */
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:1.2rem}
+@media (min-width:56rem){.quick{grid-template-columns:repeat(4,1fr)}}
+.quick a{display:block;background:#fff;border:1px solid var(--line);border-left:4px solid var(--creek);border-radius:.5rem;padding:.7rem .85rem;text-decoration:none;color:var(--ink)}
+.quick a:hover{border-color:var(--creek)} .quick b{display:block;font-size:.95rem;line-height:1.25} .quick span{display:block;font-size:.82rem;color:var(--ink2);margin-top:.15rem}
+.dial-top{justify-content:space-between;align-items:flex-end}
+.dial-q{font:750 clamp(1.35rem,3.4vw,1.8rem)/1.15 var(--hd);margin:0;color:#fff}
+.dial-sub{margin:.25rem 0 0;color:#9fb4b4;font-size:.9rem}
+.dial-segs{display:grid;grid-template-columns:repeat(4,1fr);width:100%;max-width:28rem}
+@media (min-width:56rem){.dial-segs{width:auto}}
+.dial-segs .seg{text-align:center;padding:.5rem .4rem}
+.paths{grid-template-columns:1fr}
+@media (min-width:40rem){.paths{grid-template-columns:1fr 1fr}}
+@media (min-width:68rem){.paths{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:40rem){.path{grid-template-rows:none;grid-template-columns:7.5rem 1fr}.path img{aspect-ratio:auto;height:100%}.path span{padding:.75rem .9rem;font-size:.9rem}.path b{font-size:1.1rem}}
+.band-more{color:#fff;font-weight:600;font-size:.92rem;display:inline-block;margin-top:.6rem}
+.tl-mini a{text-decoration:none;font-weight:600} .tl-mini a:hover{text-decoration:underline}
+/* map: on phones, storms and search above the map, the rest below */
+@media (max-width:62rem){
+ .mapwrap{display:flex;flex-direction:column}
+ .mapside{display:contents}
+ .mapside>.ctl,.mapside>.ctl-note{padding:0 1.15rem;background:#fff}
+ .ctl-storm{order:1;padding-top:.8rem!important} .ctl-search{order:2;padding-bottom:.8rem!important}
+ .fmap{order:3;height:62svh;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .ctl-stats{order:4;padding-top:1rem!important;background:var(--stone)!important} .legend{order:5;padding-top:1rem!important;background:var(--stone)!important} .ctl-note{order:6;padding-top:.6rem!important;background:var(--stone)!important}
+ .ctl-storm .segs{display:flex;flex-wrap:nowrap;overflow-x:auto;max-width:100%}
+ .ctl-storm .ctl-h{margin-top:.5rem}
+ .maphead{padding:.9rem 0 .4rem}
+}
+
+/* learn */
+.toc{margin-top:1.2rem}
+.ltopic{display:grid;gap:1.4rem;padding:2.6rem 0;border-top:1px solid var(--line);align-items:start}
+.ltopic:first-child{border-top:0}
+@media (min-width:62rem){.ltopic{grid-template-columns:1fr 1.05fr;gap:2.6rem}.ltopic:nth-child(even) .ltx{order:2}}
+.lnum{font:800 .95rem var(--hd);color:var(--gold);margin:0 0 .3rem;letter-spacing:.02em}
+.llead{font-size:1.12rem;color:var(--ink)}
+.ltx p{max-width:40rem} .ltx p:not(.llead):not(.lnum):not(.src){color:var(--ink2)}
+.lfacts{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:1rem 0}
+.lfacts div{background:#fff;border:1px solid var(--line);border-radius:.5rem;padding:.6rem .75rem}
+.lfacts dt{font-size:.8rem;color:var(--ink2)} .lfacts dd{margin:.1rem 0 0;font:750 1.05rem/1.2 var(--hd);color:var(--creek-d)}
+.lfig{margin:0} .dgm{width:100%;height:auto;display:block}
+.lfig.photo img{border-radius:var(--r);width:100%;aspect-ratio:3/2;object-fit:cover}
+.lfig figcaption{font-size:.82rem;color:var(--ink2);margin-top:.4rem}
+.lfig figcaption a{color:var(--ink2)}
+table.who th{font-weight:500;min-width:16rem} table.who td a{font-weight:700;white-space:nowrap}
+.gloss{display:grid;gap:0;background:#fff;border:1px solid var(--line);border-radius:var(--r);margin:0}
+@media (min-width:56rem){.gloss{grid-template-columns:1fr 1fr}}
+.gloss div{padding:.75rem 1.1rem;border-top:1px solid var(--line)}
+.gloss dt{font-weight:700;color:var(--creek-d)} .gloss dd{margin:.15rem 0 0;color:var(--ink2);font-size:.95rem}
+.cta-panel{border-left:5px solid var(--creek)}
+.dls{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+@media (min-width:56rem){.dls{grid-template-columns:1fr 1fr}}
+.dls li{background:#fff;border:1px solid var(--line);border-radius:.5rem;padding:.7rem .9rem;display:grid;gap:.1rem}
+.dls a{font-weight:700;font-family:var(--hd)} .dls span{font-size:.88rem;color:var(--ink2)}
+.dial-segs .seg{white-space:nowrap}
+@media (max-width:30rem){.dial-segs .seg{font-size:.88rem;padding:.5rem .2rem}}
+.mapside .mstat div{background:#fff}

@@ -1,0 +1,17 @@
+{
+ "inlet": [
+  "img/learn/outfall.jpg",
+  "A storm pipe emptying into a creek",
+  "Photo: U.S. Geological Survey, public domain."
+ ],
+ "streamrest": [
+  "img/learn/erosion.jpg",
+  "An eroding streambank in a suburban watershed",
+  "Long Branch, Fairfax County, Va. Photo: U.S. Geological Survey, public domain."
+ ],
+ "floodroad": [
+  "img/learn/flooded-road.jpg",
+  "A road under floodwater",
+  "Photo: John Shea, FEMA, public domain (via Wikimedia Commons)."
+ ]
+}

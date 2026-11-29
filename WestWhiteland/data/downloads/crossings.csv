@@ -1,0 +1,43 @@
+id,road,stream,type,lat,lon,overtop_ft_2yr-6-hr,overtop_ft_5yr-6-hr,overtop_ft_10yr-6-hr,overtop_ft_25yr-6-hr,overtop_ft_100yr-6-hr,overtop_ft_2yr-24-hr,overtop_ft_5yr-24-hr,overtop_ft_10yr-24-hr,overtop_ft_100yr-24-hr
+C002,Jeffers Cir,Valley Creek,Culvert,40.01223,-75.65476,1.57,2.83,4.01,5.61,7.92,2.49,4.34,5.79,10.48
+C130,EB RT 30 Bypass,DEM flow path,Culvert,40.01579,-75.65747,1.16,1.86,2.44,3.25,4.53,1.63,2.55,3.29,5.77
+C155,Creamery Way,DEM flow path,Culvert,40.02341,-75.64479,-1.33,-0.61,-0.12,0.56,1.73,-0.79,-0.02,0.64,3.22
+C080,Burgoyne Rd,Unnamed Tributary to Valley Creek,Culvert,40.00875,-75.65081,0.81,0.91,0.99,1.24,2.2,0.9,1.07,1.32,3.13
+B017,Samuel Rd,Unnamed Tributary to Broad Run,Bridge,39.99406,-75.63626,-0.34,-0.26,0.11,0.75,1.72,-0.29,0.14,0.72,2.82
+B023,Shoen Rd,Unnamed Tributary to Valley Creek,Bridge,40.03977,-75.63485,1.88,2.09,2.18,2.18,2.41,2.02,2.18,2.18,2.47
+B022,Grove Rd,Unnamed Tributary to Broad Run,Bridge,39.99439,-75.63197,1.14,1.5,1.7,1.9,2.2,1.4,1.71,1.88,2.4
+B009,Locust Ln,Valley Creek,Bridge,40.03249,-75.6154,0.06,0.79,0.81,1.06,1.65,0.78,0.83,1.11,2.38
+C123,,DEM flow path,Culvert,40.0423,-75.61259,1.72,1.84,1.91,2.01,2.13,1.8,1.91,1.99,2.2
+C127,,Unnamed Tributary to Broad Run,Culvert,39.99907,-75.64184,0.94,1.18,1.37,1.64,1.85,1.1,1.4,1.65,1.96
+C084,Phoenixville Pike,Valley Creek,Culvert,40.0276,-75.5852,-0.08,0.1,0.24,0.43,1.68,0.04,0.24,0.41,1.94
+B008,Valley Rd,Valley Creek,Bridge,40.03229,-75.61661,1.1,1.19,1.24,1.31,1.41,1.14,1.23,1.29,1.83
+C051,NB RT 100,Unnamed Tributary to Valley Creek,Culvert,40.01621,-75.62003,0.5,0.62,0.8,1.0,1.27,0.47,0.73,0.93,1.78
+C121,Douglas Dr,Unnamed Tributary to Broad Run,Culvert,39.99871,-75.6292,0.97,1.14,1.26,1.42,1.57,1.08,1.26,1.41,1.63
+C077,Pottstown Pike,Unnamed Tributary to Valley Creek,Culvert,40.01423,-75.61649,1.25,1.38,1.43,1.45,1.52,1.34,1.42,1.44,1.59
+C068,Jeffers Cir,Unnamed Tributary to Valley Creek,Culvert,40.01081,-75.65347,0.7,0.83,0.98,1.17,1.4,0.78,1.02,1.18,1.57
+C150,Bowen Dr,DEM flow path,Culvert,40.04177,-75.62613,1.22,1.3,1.36,1.44,1.52,1.21,1.3,1.37,1.55
+C007,W Lincoln Hwy,Unnamed Tributary to Valley Creek,Culvert,40.02132,-75.66111,-1.46,-0.79,-0.39,0.1,0.78,-1.01,-0.38,0.05,1.47
+C113,Burgoyne Rd,Unnamed Tributary to Valley Creek,Culvert,40.00751,-75.65036,0.57,0.7,0.82,0.99,1.23,0.65,0.87,1.07,1.41
+C031,Shoen Rd,Unnamed Tributary to Valley Creek,Culvert,40.03698,-75.6399,0.81,1.0,1.16,1.28,1.28,0.95,1.17,1.28,1.39
+C131,Mcgregor Dr,Unnamed Tributary to Broad Run,Culvert,39.99968,-75.63,0.85,0.99,1.03,1.05,1.1,0.95,1.01,1.02,1.36
+C045,Church Farm Ln,Unnamed Tributary to Valley Creek,Culvert,40.04261,-75.59753,0.88,1.03,1.13,1.28,1.34,1.01,1.16,1.31,1.34
+C069,Chester Valley Ter,Unnamed Tributary to Valley Creek,Culvert,40.02887,-75.62096,0.47,0.58,0.71,0.84,1.04,0.47,0.66,0.78,1.15
+C020,EB RT 30 Byp To NB RT 100,Unnamed Tributary to Valley Creek,Culvert,40.01943,-75.62753,0.95,1.0,1.04,1.07,1.12,0.97,1.02,1.05,1.14
+C111,Ship Rd,DEM flow path,Culvert,40.02289,-75.60822,-5.2,-3.67,-2.65,-1.73,-0.5,-3.32,-2.38,-1.65,1.13
+C133,Waterwillow Rd,DEM flow path,Culvert,39.99959,-75.61888,-0.17,-0.13,-0.08,0.48,0.57,-0.14,-0.08,0.47,1.07
+C014,S Ship Rd,Unnamed Tributary to Valley Creek,Culvert,40.02498,-75.60862,0.05,0.07,0.1,0.35,0.73,0.05,0.08,0.38,1.06
+C148,King Rd,DEM flow path,Culvert,40.01127,-75.61125,0.77,0.83,0.87,0.94,1.02,0.79,0.85,0.9,1.06
+C092,Phoenixville Pike,Valley Creek,Culvert,40.02662,-75.58436,0.61,0.71,0.81,0.92,1.01,0.62,0.74,0.85,1.05
+B010,N Ship Rd,Valley Creek,Bridge,40.03282,-75.61166,-1.53,-1.51,-1.19,-0.61,0.25,-1.53,-1.02,-0.5,1.05
+C036,S Whitford Rd,Unnamed Tributary to Valley Creek,Culvert,40.01509,-75.6384,0.35,0.38,0.41,0.44,0.49,0.36,0.39,0.42,1.01
+C100,Whitford Hills Rd,Unnamed Tributary to Valley Creek,Culvert,40.02948,-75.6686,0.4,0.48,0.54,0.67,0.84,0.46,0.57,0.68,0.95
+C105,Grove Rd,Unnamed Tributary to Broad Run,Culvert,39.99583,-75.63236,-0.97,-0.56,-0.26,0.11,0.62,-0.66,-0.23,0.07,0.94
+C075,N Cote Cir,Unnamed Tributary to Valley Creek,Culvert,40.03551,-75.64472,0.39,0.49,0.56,0.66,0.79,0.42,0.53,0.61,0.91
+B018,Apple Dr,Unnamed Tributary to Valley Creek,Bridge,40.03598,-75.63459,0.5,0.55,0.57,0.6,0.64,0.5,0.55,0.58,0.86
+C154,Dunwoody Dr,DEM flow path,Culvert,40.02309,-75.58825,0.19,0.33,0.43,0.56,0.73,0.23,0.38,0.49,0.82
+C091,Atherton Dr,Unnamed Tributary to Valley Creek,Culvert,40.02902,-75.64234,0.35,0.44,0.54,0.63,0.74,0.4,0.53,0.62,0.8
+C009,S Whitford Rd,Unnamed Tributary to Valley Creek,Culvert,40.02061,-75.64198,-0.78,-0.73,-0.71,-0.67,-0.58,-0.76,-0.71,-0.69,0.74
+C094,Long Ridge Ln,DEM flow path,Culvert,40.03584,-75.64992,-0.03,0.12,0.24,0.34,0.5,0.04,0.2,0.31,0.62
+C112,,Unnamed Tributary to Broad Run,Culvert,39.99709,-75.63258,-0.89,-0.57,-0.32,0.01,0.34,-0.64,-0.3,-0.04,0.57
+C032,Locust Ln,Unnamed Tributary to Valley Creek,Culvert,40.03489,-75.617,-0.13,-0.05,0.0,0.07,0.19,-0.08,-0.01,0.04,0.54
+C087,Phoenixville Pike,Valley Creek,Culvert,40.02722,-75.58475,-0.12,-0.05,0.01,0.15,0.36,-0.11,0.04,0.22,0.54
