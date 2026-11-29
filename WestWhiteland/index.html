@@ -1,81 +1,91 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Open West Whiteland — services, meetings, money and maps for West Whiteland Township</title><meta name="description" content="An independent, resident-built guide to West Whiteland Township (Exton, PA): services, meetings, budget, projects, flood maps and live conditions.">
+<title>West Whiteland Stormwater — flood maps, projects and funding</title><meta name="description" content="Volunteer-built guide to flooding and stormwater in West Whiteland Township (Exton, PA): flood model, projects, Stormwater Task Force, grants and homeowner fixes.">
 <meta name="theme-color" content="#12464c"><link rel="icon" href="img/mark.svg">
-<meta property="og:title" content="Open West Whiteland — services, meetings, money and maps for West Whiteland Township"><meta property="og:description" content="An independent, resident-built guide to West Whiteland Township (Exton, PA): services, meetings, budget, projects, flood maps and live conditions."><meta property="og:image" content="img/exton-station.jpg">
+<meta property="og:title" content="West Whiteland Stormwater — flood maps, projects and funding"><meta property="og:description" content="Volunteer-built guide to flooding and stormwater in West Whiteland Township (Exton, PA): flood model, projects, Stormwater Task Force, grants and homeowner fixes."><meta property="og:image" content="img/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261129a">
+<link rel="stylesheet" href="assets/style.css?v=20261129b">
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="unofficial" role="note">Independent, resident-built guide. <b>Not the official township website</b> — that’s <a href="https://www.westwhiteland.org">westwhiteland.org</a>.</div>
+<div class="unofficial" role="note">Independent, volunteer-built. <b>Not the official township website</b> — that’s <a href="https://www.westwhiteland.org">westwhiteland.org</a>.</div>
 <header class="top"><div class="top-in">
-<a class="brand" href="index.html" aria-label="Open West Whiteland, home"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="13" y="2" width="6" height="28" rx="1"/><rect x="2" y="13" width="28" height="6" rx="1"/><circle cx="16" cy="16" r="4.5" class="dot"/></svg><span>Open<b>West Whiteland</b></span></a>
-<nav class="nav" aria-label="Main"><a href="services.html">Services</a><a href="meetings.html">Meetings</a><a href="money.html">Money</a><a href="projects.html">Projects</a><a href="maps.html">Maps</a><a href="flooding.html">Flooding</a><a href="about.html">About</a></nav>
+<a class="brand" href="index.html" aria-label="West Whiteland Stormwater, home"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3s9 9.6 9 16a9 9 0 0 1-18 0C7 12.6 16 3 16 3z"/><path class="dot" d="M10.5 19.5c1.6 1.4 3.4 2 5.5 2s3.9-.6 5.5-2" fill="none" stroke-width="2.4" stroke-linecap="round"/></svg><span>West Whiteland<b>Stormwater</b></span></a>
+<nav class="nav" aria-label="Main"><a href="flood-map.html">Flood map</a><a href="numbers.html">By the numbers</a><a href="projects.html">Projects</a><a href="funding.html">Funding</a><a href="task-force.html">Task Force</a><a href="at-home.html">At home</a><a href="about.html">About</a></nav>
 </div></header>
 <main id="main">
-<section class="hero"><div class="wrap hero-in">
+<section class="hero water"><div class="wrap hero-in">
  <div class="hero-copy">
   <p class="eyebrow">West Whiteland Township · Exton, Chester County</p>
-  <h1>Our township, out in the open.</h1>
-  <p class="lede">Services, meetings, money, projects and flood maps for the Crossroads of Chester County — in plain language, on any phone, and kept in step with the township’s own website.</p>
-  <form class="ask" action="services.html" role="search"><label class="sr" for="q">What do you need?</label><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-   <input id="q" name="q" type="search" placeholder="Try “trash bags”, “deck permit”, “pay sewer bill”" autocomplete="off"><button type="submit">Find</button></form>
+  <h1>Where the water goes.</h1>
+  <p class="lede">West Whiteland sits at the top of Valley Creek, on limestone, under a lot of pavement. This site puts the township’s flood model, its stormwater projects and the money to pay for them in one place — for neighbors and for the people planning the fixes.</p>
+  <p class="hero-cta"><a class="btn btn-gold" href="flood-map.html">Check your street</a> <a class="btn btn-line" href="projects.html">What’s being done</a></p>
  </div>
  <div class="now" id="now" aria-live="polite">
   <div class="now-head"><p>Right now</p><time id="nowTime"></time></div>
   <div class="now-wx" id="wx"><span class="muted">Loading weather…</span></div>
   <div class="now-alert" id="alerts" hidden></div>
   <dl class="now-grid">
-   <div><dt>Next public meeting</dt><dd id="nextMeet">Planning · Tue, Dec 1, 2026</dd></div>
-   <div><dt>East Branch Brandywine below Downingtown</dt><dd id="river">—</dd></div>
+   <div><dt>Rain expected, next 24 hours</dt><dd id="rain24">—</dd><small id="rainCmp"></small></div>
+   <div><dt>Brandywine below Downingtown, where Valley Creek ends up</dt><dd id="river">—</dd></div>
   </dl>
-  <a class="now-link" href="#cams">Live traffic cameras <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  <a class="now-link" href="../Dashboard/">Live rain, radar and gauges: Valley Creek Flood Watch <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
  </div>
 </div></section>
 
-<section class="wrap block"><h2 class="h2">Do it now</h2><div class="tasks"><a class="task" href="https://www.westwhiteland.org/RequestTracker.aspx"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span><b>Report a problem</b><small>Potholes, lights, drainage</small></span></a><a class="task" href="https://www.westwhiteland.org/313/Online-Payments"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span><b>Pay a bill</b><small>Sewer, trash, permits</small></span></a><a class="task" href="services.html#trash"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span><b>Trash &amp; recycling</b><small>Bags, pickup, recycling</small></span></a><a class="task" href="services.html#permits"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg><span><b>Get a permit</b><small>Build, grade, driveway</small></span></a><a class="task" href="https://www.westwhiteland.org/294/Code-Red"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><span><b>Emergency alerts</b><small>Sign up for Code Red</small></span></a><a class="task" href="https://www.westwhiteland.org/247/Park-Room-Reservations"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l6 9h-4l4 6H6l4-6H6z"/><path d="M12 18v3"/></svg><span><b>Reserve a park</b><small>Pavilions, fields, rooms</small></span></a><a class="task" href="https://www.westwhiteland.org/208/Open-Records---Right-to-Know-Requests"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg><span><b>Public records</b><small>Right-to-Know request</small></span></a><a class="task" href="meetings.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span><b>Meetings</b><small>Agendas, minutes, video</small></span></a></div></section>
-
-<section class="wrap block split">
- <div class="panel"><div class="panel-h"><h2 class="h3">Coming up</h2><a href="meetings.html">All meetings</a></div>
-  <ul class="meet"><li><a href="https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_12012026-1678"><time datetime="2026-12-01"><b>Dec</b>1</time><span><b>Planning Commission</b><small>3 documents posted</small></span></a></li></ul>
-  <div class="panel-h sub"><h3 class="h4">Recently</h3></div><ul class="meet"><li><a href="https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_11242026-1677"><time datetime="2026-11-24"><b>Nov</b>24</time><span><b>Board of Supervisors</b><small>1 document posted</small></span></a></li><li><a href="https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_11192026-1676"><time datetime="2026-11-19"><b>Nov</b>19</time><span><b>Zoning Hearing Board</b><small>1 document posted</small></span></a></li><li><a href="https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_11182026-1674"><time datetime="2026-11-18"><b>Nov</b>18</time><span><b>Stormwater Task Force</b><small>1 document posted</small></span></a></li><li><a href="https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_11172026-1675"><time datetime="2026-11-17"><b>Nov</b>17</time><span><b>Planning Commission</b><small>1 document posted</small></span></a></li></ul></div>
- <div class="panel"><div class="panel-h"><h2 class="h3">What changed on the township site</h2><a href="updates.html">All updates</a></div>
-  <ul class="changes"><li class="muted">Tracking began November 2026. New agendas, minutes, bids and page changes on westwhiteland.org will appear here automatically.</li></ul>
-  <p class="fine">We check westwhiteland.org every day and list new agendas, minutes, bids and page updates here, with a link to the official page.</p></div>
-</section>
-
-<section class="money-strip"><div class="wrap ms-in">
- <div><p class="eyebrow light">2026 general fund</p><p class="big-num">$17.5M</p><p>Most of it comes from the earned income tax — about half of every dollar. Police are the biggest cost.</p><a class="btn btn-gold" href="money.html">Follow the money</a></div>
- <div class="bars" aria-label="2026 general fund revenue by source"><div class="bar"><span style="--w:50.0%"></span><b>Earned income tax</b><i>$8.7M</i></div><div class="bar"><span style="--w:22.1%"></span><b>Real estate taxes</b><i>$3.9M</i></div><div class="bar"><span style="--w:8.4%"></span><b>Fees, licenses &amp; permits</b><i>$1.5M</i></div><div class="bar"><span style="--w:5.1%"></span><b>Real estate transfer tax</b><i>$900K</i></div><div class="bar"><span style="--w:5.0%"></span><b>Local services tax</b><i>$880K</i></div></div>
+<section class="wrap block"><div class="dial" id="dial" data-default="10yr-24-hr">
+ <div class="dial-top"><p class="dial-q">If a</p><div class="segs" role="group" aria-label="Pick a storm"><button type="button" class="seg" data-s="2yr-24-hr" aria-pressed="false">2-year</button><button type="button" class="seg" data-s="5yr-24-hr" aria-pressed="false">5-year</button><button type="button" class="seg" data-s="10yr-24-hr" aria-pressed="true">10-year</button><button type="button" class="seg" data-s="100yr-24-hr" aria-pressed="false">100-year</button></div><p class="dial-q">storm hit West Whiteland…</p></div>
+ <dl class="dial-nums">
+  <div><dt>rain in 24 hours</dt><dd><b data-k="in">4.76</b> in</dd></div>
+  <div><dt>buildings with 1½ ft+ of water against a wall</dt><dd><b data-k="b15">250</b></dd></div>
+  <div><dt>streets with a foot or more of water</dt><dd><b data-k="roads">57</b></dd></div>
+  <div><dt>creek crossings with water over the road</dt><dd><b data-k="cx">28</b></dd></div>
+ </dl>
+ <p class="fine dial-note">From a volunteer HEC-RAS model of the Valley Creek watershed (NOAA Atlas 14 rain, storm sewers included), counted inside the township line. A planning tool, not an official flood map. <a href="numbers.html">How these are counted</a></p>
 </div></section>
 
-<section class="wrap block split">
- <div class="panel"><div class="panel-h"><h2 class="h3">Big decisions in motion</h2><a href="projects.html">Project tracker</a></div><ul class="devlist"><li><a href="projects.html#dev"><b>Exton Square Mall redevelopment (ARD Exton Square)</b><span>Denied by supervisors Oct. 22, 2025; a county judge overturned the denial in Nov. 2026</span></a></li><li><a href="projects.html#dev"><b>Regency at Valley Creek (Valley Creek Homes)</b><span>Approved Mar. 26, 2025</span></a></li><li><a href="projects.html#dev"><b>Exton Park, Phase II</b><span>Approved May 28, 2025</span></a></li></ul></div>
- <div class="panel flood-card"><div class="panel-h"><h2 class="h3">Where water goes in a storm</h2><a href="flooding.html">Flooding</a></div>
-  <p>A volunteer flood model of the Valley Creek watershed shows <b>574 West Whiteland buildings</b> touched by water in a 100-year storm and 187 in a 10-year storm. See your street, and what you can do at home.</p>
-  <a class="btn" href="maps.html#flood">Open the flood map</a></div>
+<section class="wrap block paths">
+ <a class="path" href="flood-map.html"><img src="img/flood/thumb.jpg" alt="" loading="lazy"><span><b>Is my street at risk?</b>Pick a storm and see modeled water depth on every street, culvert and bridge in the township.</span></a>
+ <a class="path" href="projects.html"><img src="img/cvt.jpg" alt="" loading="lazy"><span><b>What is the township doing?</b>11 stormwater projects and plans, from the Miller Park stream restoration to the 10-year capital plan.</span></a>
+ <a class="path" href="at-home.html"><img src="img/downspout.jpg" alt="" loading="lazy"><span><b>What can I do at home?</b>Five step-by-step fixes, from free to a weekend project, for wet basements and soggy yards.</span></a>
 </section>
 
-<section class="wrap block" id="cams"><div class="panel-h"><h2 class="h2">Live traffic cameras</h2><p class="fine">PennDOT cameras via <a href="https://www.windy.com/webcams">Windy</a>. Images refresh every few minutes; tap one for the full view.</p></div>
+<section class="wrap block split">
+ <div class="panel"><div class="panel-h"><h2 class="h3">Stormwater Task Force</h2><a href="task-force.html">Everything it has worked on</a></div>
+  <p class="next"><span>Next meeting</span><b>Wed, Dec 16, 2026, 5:00 p.m.</b> <small>Third Wednesday · Township Building and Zoom · agenda usually posted about five days ahead</small></p>
+  <ul class="tl-mini"><li><time datetime="2026-07-15">Jul 15, 2026</time><a href="task-force.html#t2026-07-15"><b>Outreach: Make-A-Difference Day</b></a></li><li><time datetime="2026-06-17">Jun 17, 2026</time><a href="task-force.html#t2026-06-17"><b>First look at a public stormwater flow map</b></a></li><li><time datetime="2026-06-10">Jun 10, 2026</time><a href="task-force.html#t2026-06-10"><b>Board hears the revised Pollutant Reduction Plan</b></a></li><li><time datetime="2026-04-15">Apr 15, 2026</time><a href="task-force.html#t2026-04-15"><b>Data center basins and Exton Park Phase II</b></a></li></ul></div>
+ <div class="panel"><div class="panel-h"><h2 class="h3">In motion</h2><a href="projects.html">Project tracker</a></div><ul class="pj-mini"><li><span class="st st-now">Underway</span><b>MS4 Pollutant Reduction Plan — 10% sediment cut</b><small>Due June 30, 2027</small></li><li><span class="st st-next">Planned</span><b>Miller Park stream restoration</b><small>Design 2026–27 · $3.6M</small></li><li><span class="st st-next">Planned</span><b>Exton Park riparian buffer</b><small>Capital plan · $600K</small></li><li><span class="st st-now">Underway</span><b>Exton Park Phase II stormwater</b><small>Approved May 2025</small></li></ul></div>
+</section>
+
+<section class="band"><div class="wrap band-in">
+ <div><p class="eyebrow light">The deadline that drives the next two years</p><p class="big-num">June 30, 2027</p><p>The state’s stormwater permit requires West Whiteland to cut sediment washing into its streams by 10% by this date. The plan is a stream restoration at Miller Park — about $3.6 million to design and build.</p><a class="btn btn-gold" href="funding.html">How it could be paid for</a></div>
+ <div class="band-list"><p class="band-h">Grant windows to watch</p><ul><li><b>PENNVEST</b><span>Quarterly. Next: Feb. 3, 2027 for the Apr. 21, 2027 board.</span></li><li><b>Flood Mitigation Assistance (FMA)</b><span>FY2026 open now — FEMA deadline Feb. 26, 2027; PEMA sets an earlier state deadline.</span></li></ul></div>
+</div></section>
+
+<section class="wrap block split top-al">
+ <div class="panel flood-card"><h2 class="h3">A bigger storm is a different town</h2><p>In the modeled <b>10-year</b> storm, 250 buildings have 1½ ft or more of water against a wall and 28 creek crossings go under. In the <b>100-year</b> storm it is 568 buildings and 42 crossings.</p><a class="btn" href="numbers.html">See all the numbers</a></div>
+ <figure class="panel photo"><img src="img/flood/thumb-wide.jpg" alt="Map of modeled 100-year flood depth across West Whiteland, darkest along Valley Creek and its tributaries" loading="lazy"><figcaption>Modeled depth in the 100-year, 24-hour storm. Darker blue is deeper.</figcaption></figure>
+</section>
+
+<section class="wrap block" id="cams"><div class="panel-h"><h2 class="h2">Eyes on the road</h2><p class="fine">PennDOT traffic cameras in the township, via <a href="https://www.windy.com/webcams">Windy</a>. Handy during a storm to see standing water before you drive. Tap one for the full view.</p></div>
  <div class="cams" id="camGrid"><p class="muted">Loading cameras…</p></div></section>
 
 <section class="wrap block pride">
- <figure><img src="img/exton-station.jpg" alt="An Amtrak Keystone train arriving at Exton station under a red-roofed platform canopy" loading="lazy"></figure>
- <div><h2 class="h2">The Crossroads of Chester County</h2>
- <p>Settled by Welsh Quakers on William Penn’s Welsh Tract, split from Whiteland Township in 1765, and grown from about 7,900 people in 1973 to 19,632 in 2020. Two highways, two train stations, the Chester Valley Trail and Valley Creek all meet here.</p>
- <a class="btn" href="about.html">About West Whiteland</a></div>
+ <figure><img src="img/thomas-mill.jpg" alt="Thomas Mill, a stone and red-painted mill building on the National Register" loading="lazy"></figure>
+ <div><h2 class="h2">A creek town before it was a crossroads</h2>
+ <p>West Whiteland’s stone mills, Thomas Mill among them, ran on its creeks. Valley Creek now carries the runoff from Route 30, Route 100, the Exton malls and a century of neighborhoods. Most of it reaches the East Branch of the Brandywine near Downingtown.</p>
+ <a class="btn" href="about.html">About this site</a></div>
 </section></main>
 <footer class="foot"><div class="wrap foot-in">
-<div><p class="foot-brand">Open West Whiteland</p>
-<p>An independent, volunteer-built window into West Whiteland Township, Chester County, Pennsylvania. Built by residents so that everything the township does is easy to find, read and follow.</p>
-<p><b>This is not the official township website.</b> For official business, forms and notices, use <a href="https://www.westwhiteland.org">westwhiteland.org</a> or call 610-363-9525. Township pages are linked, not copied; numbers are summarized from public records and cite their source.</p></div>
-<div><p class="foot-h">Find</p><a href="services.html">Services</a><a href="meetings.html">Meetings</a><a href="money.html">Budget &amp; money</a><a href="projects.html">Projects</a><a href="maps.html">Maps</a></div>
-<div><p class="foot-h">Learn</p><a href="flooding.html">Flooding &amp; stormwater</a><a href="about.html">About West Whiteland</a><a href="updates.html">Township site updates</a><a href="about.html#credits">Sources &amp; credits</a></div>
-<p class="foot-meta">Last synced with westwhiteland.org: <span>not yet — first sync pending</span> · <a href="https://github.com/scott-jeffers/exton-stormwater/tree/main/WestWhiteland">Source code</a></p>
+<div><p class="foot-brand">West Whiteland Stormwater</p>
+<p>A volunteer-built guide to flooding and stormwater in West Whiteland Township, Chester County, Pennsylvania: flood model results, what the township and its Stormwater Task Force are working on, how projects could be funded, and what residents can do at home.</p>
+<p><b>This is not the official township website.</b> For official business use <a href="https://www.westwhiteland.org">westwhiteland.org</a> or call 610-363-9525. To report a clogged storm inlet on a township road, call Public Works at <a href="tel:4848756020">484-875-6020</a>. Township documents are linked, not copied.</p></div>
+<div><p class="foot-h">See</p><a href="flood-map.html">Flood map</a><a href="numbers.html">By the numbers</a><a href="../Dashboard/">Valley Creek Flood Watch</a><a href="../County/">Chester County Flood Atlas</a></div>
+<div><p class="foot-h">Follow</p><a href="projects.html">Projects</a><a href="funding.html">Funding &amp; grants</a><a href="task-force.html">Stormwater Task Force</a><a href="at-home.html">At home</a><a href="about.html">About &amp; sources</a></div>
+<p class="foot-meta">Task Force agendas last checked: <span>first sync pending</span> · <a href="https://github.com/scott-jeffers/exton-stormwater/tree/main/WestWhiteland">Source code</a></p>
 </div></footer>
-<nav class="tabs" aria-label="Quick"><a class="tab" href="index.html" aria-current=page><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a><a class="tab" href="services.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Services</span></a><a class="tab" href="meetings.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Meetings</span></a><a class="tab" href="maps.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l-6 2v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Maps</span></a><button type="button" class="tab" id="moreBtn" aria-expanded="false" aria-controls="moreSheet"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>More</span></button></nav>
-<div class="sheet" id="moreSheet" hidden><div class="sheet-in"><p class="sheet-h">More</p><a href="money.html">Money</a><a href="projects.html">Projects</a><a href="flooding.html">Flooding</a><a href="about.html">About</a><a href="updates.html">Township site updates</a></div></div>
-<script src="assets/app.js?v=20261129a"></script>
+<nav class="tabs" aria-label="Quick"><a class="tab" href="index.html" aria-current=page><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a><a class="tab" href="flood-map.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l-6 2v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Map</span></a><a class="tab" href="projects.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span>Projects</span></a><a class="tab" href="at-home.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10l8-6 8 6v10H4z"/><path d="M9 20v-5h6v5"/><path d="M2 12l2-2M22 12l-2-2"/></svg><span>At home</span></a><button type="button" class="tab" id="moreBtn" aria-expanded="false" aria-controls="moreSheet"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>More</span></button></nav>
+<div class="sheet" id="moreSheet" hidden><div class="sheet-in"><p class="sheet-h">More</p><a href="numbers.html">By the numbers</a><a href="funding.html">Funding</a><a href="task-force.html">Task Force</a><a href="about.html">About</a></div></div>
+<script src="assets/app.js?v=20261129b"></script>
 </body></html>
