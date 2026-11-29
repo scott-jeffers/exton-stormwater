@@ -1,0 +1,343 @@
+{
+ "method": "USACE National Structure Inventory 2022 buildings; flood depth at each building from the model depth grid (connected flooding of 5+ acres, 0.5 ft+); depth above first floor = depth - NSI foundation height; damage = USACE EGM 01-03 generic residential structure depth-damage curves x NSI structure value (other building types use the one-story, no-basement curve). Structure only, no contents. Screening estimate.",
+ "scen": {
+  "ida": {
+   "name": "Ida 2021 (East Branch and Buck & Doe Run models)",
+   "bldg": 415,
+   "above": 297,
+   "dmg": 70350000.0
+  },
+  "y100": {
+   "name": "100-year, 24-hour (East Branch and Buck & Doe Run models)",
+   "bldg": 377,
+   "above": 237,
+   "dmg": 55070000.0
+  },
+  "y10": {
+   "name": "10-year, 6-hour (all models except Valley Creek)",
+   "bldg": 164,
+   "above": 113,
+   "dmg": 16600000.0
+  }
+ },
+ "muni": {
+  "Caln": {
+   "ida": {
+    "bldg": 28,
+    "above": 8,
+    "dmg": 4119000.0
+   },
+   "y100": {
+    "bldg": 21,
+    "above": 5,
+    "dmg": 3939000.0
+   },
+   "y10": {
+    "bldg": 1,
+    "above": 1,
+    "dmg": 2641000.0
+   }
+  },
+  "Downingtown": {
+   "ida": {
+    "bldg": 314,
+    "above": 228,
+    "dmg": 39171000.0
+   },
+   "y100": {
+    "bldg": 256,
+    "above": 155,
+    "dmg": 25876000.0
+   },
+   "y10": {
+    "bldg": 8,
+    "above": 6,
+    "dmg": 288000.0
+   }
+  },
+  "East Bradford": {
+   "ida": {
+    "bldg": 7,
+    "above": 6,
+    "dmg": 3177000.0
+   },
+   "y100": {
+    "bldg": 3,
+    "above": 3,
+    "dmg": 1194000.0
+   },
+   "y10": {
+    "bldg": 27,
+    "above": 25,
+    "dmg": 2857000.0
+   }
+  },
+  "East Brandywine": {
+   "ida": {
+    "bldg": 11,
+    "above": 7,
+    "dmg": 2059000.0
+   },
+   "y100": {
+    "bldg": 12,
+    "above": 7,
+    "dmg": 2280000.0
+   }
+  },
+  "East Caln": {
+   "ida": {
+    "bldg": 17,
+    "above": 17,
+    "dmg": 15226000.0
+   },
+   "y100": {
+    "bldg": 16,
+    "above": 16,
+    "dmg": 11363000.0
+   },
+   "y10": {
+    "bldg": 3,
+    "above": 3,
+    "dmg": 161000.0
+   }
+  },
+  "East Fallowfield": {
+   "ida": {
+    "bldg": 5,
+    "above": 3,
+    "dmg": 1015000.0
+   },
+   "y100": {
+    "bldg": 7,
+    "above": 4,
+    "dmg": 1198000.0
+   },
+   "y10": {
+    "bldg": 2,
+    "above": 2,
+    "dmg": 669000.0
+   }
+  },
+  "Highland": {
+   "ida": {
+    "bldg": 2,
+    "above": 2,
+    "dmg": 184000.0
+   },
+   "y100": {
+    "bldg": 2,
+    "above": 2,
+    "dmg": 225000.0
+   },
+   "y10": {
+    "bldg": 1,
+    "above": 1,
+    "dmg": 23000.0
+   }
+  },
+  "Londonderry": {
+   "ida": {
+    "bldg": 2,
+    "above": 2,
+    "dmg": 144000.0
+   },
+   "y100": {
+    "bldg": 2,
+    "above": 2,
+    "dmg": 192000.0
+   },
+   "y10": {
+    "bldg": 2,
+    "above": 2,
+    "dmg": 107000.0
+   }
+  },
+  "Sadsbury": {
+   "ida": {
+    "bldg": 3,
+    "above": 2,
+    "dmg": 327000.0
+   },
+   "y100": {
+    "bldg": 6,
+    "above": 5,
+    "dmg": 786000.0
+   }
+  },
+  "Upper Uwchlan": {
+   "ida": {
+    "bldg": 3,
+    "above": 2,
+    "dmg": 769000.0
+   },
+   "y100": {
+    "bldg": 4,
+    "above": 3,
+    "dmg": 932000.0
+   }
+  },
+  "Uwchlan": {
+   "ida": {
+    "bldg": 3,
+    "above": 2,
+    "dmg": 658000.0
+   },
+   "y100": {
+    "bldg": 3,
+    "above": 2,
+    "dmg": 716000.0
+   },
+   "y10": {
+    "bldg": 1,
+    "above": 1,
+    "dmg": 221000.0
+   }
+  },
+  "Wallace": {
+   "ida": {
+    "bldg": 3,
+    "above": 2,
+    "dmg": 766000.0
+   },
+   "y100": {
+    "bldg": 5,
+    "above": 2,
+    "dmg": 1032000.0
+   },
+   "y10": {
+    "bldg": 2,
+    "above": 2,
+    "dmg": 387000.0
+   }
+  },
+  "West Bradford": {
+   "ida": {
+    "bldg": 8,
+    "above": 7,
+    "dmg": 1613000.0
+   },
+   "y100": {
+    "bldg": 4,
+    "above": 3,
+    "dmg": 460000.0
+   }
+  },
+  "West Marlborough": {
+   "ida": {
+    "bldg": 7,
+    "above": 7,
+    "dmg": 586000.0
+   },
+   "y100": {
+    "bldg": 8,
+    "above": 8,
+    "dmg": 946000.0
+   },
+   "y10": {
+    "bldg": 4,
+    "above": 2,
+    "dmg": 215000.0
+   }
+  },
+  "West Nantmeal": {
+   "ida": {
+    "bldg": 1,
+    "above": 1,
+    "dmg": 220000.0
+   },
+   "y100": {
+    "bldg": 5,
+    "above": 3,
+    "dmg": 686000.0
+   },
+   "y10": {
+    "bldg": 1,
+    "above": 1,
+    "dmg": 201000.0
+   }
+  },
+  "Parkesburg": {
+   "y100": {
+    "bldg": 7,
+    "above": 7,
+    "dmg": 2321000.0
+   }
+  },
+  "West Chester": {
+   "y100": {
+    "bldg": 14,
+    "above": 9,
+    "dmg": 567000.0
+   }
+  },
+  "West Goshen": {
+   "y100": {
+    "bldg": 1,
+    "above": 0,
+    "dmg": 0.0
+   }
+  },
+  "Birmingham": {
+   "y10": {
+    "bldg": 5,
+    "above": 4,
+    "dmg": 928000.0
+   }
+  },
+  "Coatesville": {
+   "y10": {
+    "bldg": 77,
+    "above": 40,
+    "dmg": 3970000.0
+   }
+  },
+  "Honey Brook": {
+   "y10": {
+    "bldg": 3,
+    "above": 3,
+    "dmg": 328000.0
+   }
+  },
+  "Modena": {
+   "y10": {
+    "bldg": 1,
+    "above": 0,
+    "dmg": 23000.0
+   }
+  },
+  "Pocopson": {
+   "y10": {
+    "bldg": 18,
+    "above": 12,
+    "dmg": 1254000.0
+   }
+  },
+  "South Coatesville": {
+   "y10": {
+    "bldg": 3,
+    "above": 3,
+    "dmg": 301000.0
+   }
+  },
+  "Valley": {
+   "y10": {
+    "bldg": 1,
+    "above": 1,
+    "dmg": 728000.0
+   }
+  },
+  "West Brandywine": {
+   "y10": {
+    "bldg": 3,
+    "above": 3,
+    "dmg": 883000.0
+   }
+  }
+ },
+ "mary": {
+  "note": "Buildings within 1,000 ft of the Mary Street cut, 100-year storm",
+  "above_base": 39,
+  "above_proj": 27,
+  "avoided": 220000
+ }
+}

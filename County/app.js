@@ -117,6 +117,7 @@ window.addEventListener('hashchange', route);
 const PSTAT = {'Complete': '#2f6b4f', 'Underway': '#4b3f8f', 'Funded': '#7a68b8', 'Applied': '#a99ad6', 'Recommended': '#b7862b', 'Further study': '#8b97a3', 'Not recommended': '#c8ced4'};
 const money = n => n == null ? '' : n >= 1e6 ? '$' + (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + 'M' : '$' + Math.round(n / 1000) + 'k';
 const projects = get('data/projects.json'), nfip = get('data/nfip_munis.geojson');
+let DMG = null; get('data/damage.json').then(d => DMG = d).catch(() => {});
 // ---- USGS Ida high-water marks (Chester County), with field photos
 const idaHwm = get('data/ida_hwms.json');
 function hwmPopup(h) {
@@ -514,6 +515,7 @@ function initPlaces() {
         `<h3>Buildings touched by modeled flooding</h3>` + (Object.keys(bl).length ? `<table><tr><th>Storm</th><th class="n">Buildings</th></tr>` +
           [['p03', '10-year storm (6-hour)'], ['p17', '100-year storm'], ['p19w', 'Ida 2021, best match']].filter(([k]) => bl[k] != null).map(([k, n]) => `<tr><td>${n}</td><td class="n">${fmt(bl[k])}</td></tr>`).join('') +
           `</table><p class="fine">Building footprints with at least 0.5 ft of modeled water alongside; not a count of flooded floors. Some storms are not yet run for every model.</p>` : '<p class="muted">Not yet covered by the open models, which so far span the Brandywine above Chadds Ford.</p>') +
+        (DMG && DMG.muni[name] ? `<h3>Modeled building damage (screening)</h3><table><tr><th>Storm</th><th class="n">Water above first floor</th><th class="n">Structure damage</th></tr>` + [['ida', 'Ida 2021'], ['y100', '100-year storm'], ['y10', '10-year storm (6-hour)']].filter(([k]) => DMG.muni[name][k]).map(([k, n]) => `<tr><td>${n}</td><td class="n">${fmt(DMG.muni[name][k].above)} buildings</td><td class="n">${money(DMG.muni[name][k].dmg)}</td></tr>`).join('') + `</table><p class="fine">USACE National Structure Inventory buildings and standard depth-damage curves; replacement value, structure only. An order-of-magnitude estimate, not an appraisal. <a href="#checks">Method</a></p>` : '') +
         (marks.length ? `<h3>Ida high-water marks</h3><ul class="plain">${marks.map(h => `<li>${h[0]}: mark ${h[3]} ft, model ${h[7]} ft (${(h[7] - h[3]).toFixed(1)})</li>`).join('')}</ul>` : '') +
         `<h3>Projects</h3>` + (pj.length ? `<ul class="plain">${pj.map(x => `<li><span class="chip" style="background:${PSTAT[x.status]}">${x.status}</span><a href="#projects" data-pid="${x.id}">${esc(x.name)}</a>${x.cost ? ' · ' + money(x.cost) : ''}</li>`).join('')}</ul>` : '<p class="muted">None on record yet.</p>') +
         `<h3>Studies, plans and grants</h3>` + ((docs.length || libDocs.length) ? `<ul class="plain">${[...docs, ...libDocs].map(x => `<li><a href="${x.url}" target="_blank" rel="noopener">${esc(x.title)}</a> <span class="fine">${esc(x.type)}${x.date ? ', ' + esc(x.date) : ''}</span></li>`).join('')}</ul>` : '<p class="muted">None on record yet. County-wide documents are in the <a href="#library">Library</a>.</p>') +
@@ -747,6 +749,10 @@ function drawRun() {
 
 // =================================================================== checks
 function initChecks() {
+  get('data/damage.json').then(D => { if (!$('cDmg')) return;
+    $('cDmg').innerHTML = '<tr><th>Storm</th><th class="n">Buildings in modeled flooding</th><th class="n">Water above first floor</th><th class="n">Structure damage</th></tr>' + ['ida', 'y100', 'y10'].map(k => { const x = D.scen[k]; return `<tr><td>${esc(x.name)}</td><td class="n">${fmt(x.bldg)}</td><td class="n">${fmt(x.above)}</td><td class="n">${money(x.dmg)}</td></tr>`; }).join('');
+    const top = Object.entries(D.muni).filter(([, v]) => v.ida).sort((a, b) => b[1].ida.dmg - a[1].ida.dmg).slice(0, 4).map(([m, v]) => `${m} ${money(v.ida.dmg)}`).join(', ');
+    $('cDmgNote').textContent = 'Ida damage by municipality (modeled area): ' + top + '. Storms not yet run for every model are left out, so totals will grow as the West Branch and main-stem runs are added.'; });
   results.then(() => {
     const r = (m, p) => R.runs[m + '_' + p], q = (m, p) => r(m, p) && r(m, p).peak ? r(m, p).peak.Outlet : null;
     const F = [
