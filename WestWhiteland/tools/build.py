@@ -210,10 +210,10 @@ def build_map():
 <p class="sub">Maximum modeled water depth for the selected storm. Search for an address, or select a creek crossing to see how far water rises over the road.</p></div></section>
 <div class="mapwrap">
  <aside class="mapside" aria-label="Map controls">
-  <div class="ctl ctl-storm"><p class="ctl-h">24-hour storms</p><div class="segs" role="group" aria-label="24-hour storms">{segs}</div>
-   <p class="ctl-h">6-hour storms (short, intense downpours)</p><div class="segs" role="group" aria-label="6-hour storms">{segs6}</div></div>
+  <div class="ctl ctl-storm"><p class="ctl-h">24-hour<span class="long"> storms</span></p><div class="segs" role="group" aria-label="24-hour storms">{segs}</div>
+   <p class="ctl-h">6-hour<span class="long"> storms (short, intense downpours)</span></p><div class="segs" role="group" aria-label="6-hour storms">{segs6}</div></div>
   <div class="ctl ctl-stats" id="mstats"></div>
-  <div class="ctl ctl-search"><label class="ctl-h" for="addr">Find an address</label>
+  <div class="ctl ctl-search"><label class="ctl-h addr-h" for="addr">Find an address</label>
    <div class="addr-wrap"><div class="ask small">{icon("search")}<input id="addr" type="search" placeholder="e.g. 101 Commerce Dr" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="addrList"></div>
    <ul id="addrList" class="addr-list" role="listbox" hidden></ul></div>
    <p id="addrMsg" class="fine" aria-live="polite"></p></div>
