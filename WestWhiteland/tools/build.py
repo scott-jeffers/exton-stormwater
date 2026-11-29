@@ -198,7 +198,6 @@ def build_home():
 def build_map():
     segs = ''.join(f'<button type="button" class="seg" data-s="{s["id"]}" aria-pressed="{"true" if s["id"] == "10yr-24-hr" else "false"}">{s["rp"]}-yr</button>' for s in FL['scen'] if s['hr'] == 24)
     segs6 = ''.join(f'<button type="button" class="seg" data-s="{s["id"]}" aria-pressed="false">{s["rp"]}-yr</button>' for s in FL['scen'] if s['hr'] == 6)
-    streets = ''.join(f'<option value="{E(street_name(n))}"></option>' for n in sorted(FL['streets']) if n.strip())
     areas = [{'n': a[0], 's': a[1], 'k': a[3]} for a in S.TF_AREAS if a[3]]
     projs = []
     for p in S.PROJECTS:
@@ -210,15 +209,16 @@ def build_map():
         else: pos = loc
         if pos: projs.append({'n': p[0], 's': S.STATUS[p[1]], 'd': p[5], 'p': pos})
     body = f'''<section class="maphead"><div class="wrap"><h1 class="h2">Flood map</h1>
-<p class="sub">Maximum modeled water depth for the selected storm. Search for a street, or select a creek crossing to see how far water rises over the road.</p></div></section>
+<p class="sub">Maximum modeled water depth for the selected storm. Search for an address, or select a creek crossing to see how far water rises over the road.</p></div></section>
 <div class="mapwrap">
  <aside class="mapside" aria-label="Map controls">
   <div class="ctl ctl-storm"><p class="ctl-h">24-hour storms</p><div class="segs" role="group" aria-label="24-hour storms">{segs}</div>
    <p class="ctl-h">6-hour storms (short, intense downpours)</p><div class="segs" role="group" aria-label="6-hour storms">{segs6}</div></div>
   <div class="ctl ctl-stats" id="mstats"></div>
-  <div class="ctl ctl-search"><label class="ctl-h" for="street">Find a street</label>
-   <div class="ask small">{icon("search")}<input id="street" list="streetList" placeholder="e.g. Ship Rd, Katie Way" autocomplete="off"></div><datalist id="streetList">{streets}</datalist>
-   <div id="streetOut" class="streetout" aria-live="polite"></div></div>
+  <div class="ctl ctl-search"><label class="ctl-h" for="addr">Find an address</label>
+   <div class="addr-wrap"><div class="ask small">{icon("search")}<input id="addr" type="search" placeholder="e.g. 101 Commerce Dr" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="addrList"></div>
+   <ul id="addrList" class="addr-list" role="listbox" hidden></ul></div>
+   <p id="addrMsg" class="fine" aria-live="polite"></p></div>
   <div class="ctl legend"><p class="ctl-h">Modeled water depth</p><div class="ramp" aria-hidden="true"></div><div class="ramp-l"><span>0.5 ft</span><span>3 ft</span><span>6 ft+</span></div>
    <p class="lg-row"><i class="lgx x0"></i>Crossing stays dry <i class="lgx x1"></i>½–2 ft over road <i class="lgx x2"></i>2 ft+</p></div>
   <p class="fine ctl-note">Volunteer HEC-RAS model, 1-meter USGS lidar, storm pipes included. Isolated puddles smaller than about a quarter acre are hidden so the real flood paths stand out (the counts above still include them). Screening only — check FEMA maps and the township for official flood zones.</p>

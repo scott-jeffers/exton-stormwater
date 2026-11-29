@@ -128,7 +128,7 @@ if ($('#fmap') && FLOOD) FLOOD.then(F => {
     const s = by[cur];
     $('#mstats').innerHTML = `<p class="mstat-h">${esc(s.name)} · ${s.in} in of rain</p><div class="mstat"><div><b>${s.b15}</b><span>buildings with 1½ ft+ of water alongside</span></div><div><b>${s.b3}</b><span>with 3 ft+</span></div><div><b>${s.roads}</b><span>streets with 1 ft+ of water</span></div><div><b>${s.cx}</b><span>of ${F.cx_total} crossings under water</span></div></div>`;
   };
-  const pick = id => { cur = id; depth.setUrl(`img/flood/${id}.png?v=${IV}`); $$('.mapside .seg').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === id))); drawX(); stats(); showStreet(); };
+  const pick = id => { cur = id; depth.setUrl(`img/flood/${id}.png?v=${IV}`); $$('.mapside .seg').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === id))); drawX(); stats(); };
   $$('.mapside .seg').forEach(b => b.addEventListener('click', () => pick(b.dataset.s)));
   drawX(); stats();
   const areas = L.layerGroup((window.AREAS || []).filter(a => F.streets[a.k]).map(a => L.marker(F.streets[a.k], { icon: icon('apin') }).bindPopup(`<b>${esc(a.n)}</b>Stormwater Task Force problem area<br>${esc(a.s)}`))).addTo(map);
@@ -136,24 +136,51 @@ if ($('#fmap') && FLOOD) FLOOD.then(F => {
   const cams = L.layerGroup();
   if (camsReady) camsReady.then(cs => cs.forEach(c => L.marker([c.lat, c.lon], { icon: icon('ppin') }).bindPopup(`<a href="${esc(c.link)}" rel="noopener"><img src="${esc(c.image)}" width="${c.width}" height="${c.height}" alt="Traffic camera view" style="max-width:240px;height:auto"></a><br>${esc(c.label)}`).addTo(cams)));
   L.control.layers(bases, { 'Modeled flood depth': depth, 'Creek crossings': xing, 'Task Force problem areas': areas, 'Stormwater projects': proj, 'FEMA flood zones': FEMA(), 'Traffic cameras': cams }, { position: 'topright', collapsed: innerWidth < 900 }).addTo(map);
-  // street search
-  const keys = Object.keys(F.streets), road = Object.fromEntries(F.roads.map(r => [r.name, r]));
-  const LONG = { ROAD: 'RD', LANE: 'LA', LN: 'LA', DRIVE: 'DR', WAY: 'WY', CIRCLE: 'CI', CIR: 'CI', PIKE: 'PK', AVENUE: 'AV', AVE: 'AV', BOULEVARD: 'BL', BLVD: 'BL', COURT: 'CT', STREET: 'ST', BYPASS: 'BP', PLACE: 'PL', TERRACE: 'TR', TER: 'TR' };
-  const norm = s => s.toUpperCase().replace(/[.,]/g, '').split(/\s+/).filter(Boolean).map(x => LONG[x] || x).join(' ');
-  let mark = null, curKey = null;
-  function showStreet() {
-    const out = $('#streetOut'); if (!curKey) return;
-    const r = road[curKey];
-    const rows = F.scen.filter(s => s.hr === 24).map(s => { const d = r && r.d[s.id]; return `<tr><th>${s.rp}-year</th><td>${d ? 'Up to ' + d.toFixed(1) + ' ft on the street' : 'Under 1 ft'}</td></tr>`; }).join('');
-    out.innerHTML = `<b>${esc(title(curKey))}</b><table>${rows}</table><p class="fine">Deepest water on any stretch of 50 ft or more. Where a road crosses a creek, this can include the channel under the bridge.</p>`;
-  }
-  $('#street').addEventListener('change', e => {
-    const q = norm(e.target.value); const U = x => x.toUpperCase(); const k = keys.find(x => U(x) === q) || keys.find(x => U(x).startsWith(q)) || keys.find(x => U(x).includes(q));
-    if (!k) { $('#streetOut').innerHTML = '<p class="fine">No street by that name in the model. Try just the name, like “Ship”.</p>'; return; }
-    curKey = k; map.flyTo(F.streets[k], 16, { duration: REDUCED ? 0 : .8 });
-    if (mark) mark.remove(); mark = L.circleMarker(F.streets[k], { radius: 9, color: '#e3a72f', weight: 3, fill: false }).addTo(map);
-    showStreet();
+  // address search (Esri World Geocoder, limited to the township area)
+  const GEO = 'https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/';
+  const EXT = '-75.700,39.960,-75.555,40.070';
+  const inp = $('#addr'), list = $('#addrList'), msg = $('#addrMsg');
+  let mark = null, timer = null, sugg = [], active = -1;
+  const close = () => { list.hidden = true; inp.setAttribute('aria-expanded', 'false'); active = -1; };
+  const go = (lat, lon, label) => {
+    close(); inp.value = label; msg.textContent = '';
+    if (mark) mark.remove();
+    mark = L.marker([lat, lon], { title: label }).addTo(map).bindPopup(`<b>${esc(label)}</b>`).openPopup();
+    map.flyTo([lat, lon], 17, { duration: REDUCED ? 0 : .8 });
+  };
+  const pickAddr = sg => getJSON(`${GEO}findAddressCandidates?f=json&maxLocations=1&magicKey=${encodeURIComponent(sg.magicKey)}&SingleLine=${encodeURIComponent(sg.text)}`)
+    .then(j => { const c = (j.candidates || [])[0]; if (!c) { msg.textContent = 'Address not found.'; return; } go(c.location.y, c.location.x, c.address.replace(/, (Pennsylvania|PA), \d{5}.*$/, '')); })
+    .catch(() => { msg.textContent = 'Address search is unavailable right now.'; });
+  const show = () => {
+    list.innerHTML = sugg.map((x, i) => `<li role="option" id="ao${i}" aria-selected="${i === active}">${esc(x.text.replace(/, USA$/, ''))}</li>`).join('');
+    list.hidden = !sugg.length; inp.setAttribute('aria-expanded', String(!!sugg.length));
+    if (active >= 0) inp.setAttribute('aria-activedescendant', 'ao' + active); else inp.removeAttribute('aria-activedescendant');
+  };
+  inp.addEventListener('input', () => {
+    clearTimeout(timer); const q = inp.value.trim(); msg.textContent = '';
+    if (q.length < 3) { sugg = []; show(); return; }
+    timer = setTimeout(() => getJSON(`${GEO}suggest?f=json&countryCode=USA&maxSuggestions=6&location=${LON},${LAT}&searchExtent=${EXT}&text=${encodeURIComponent(q)}`)
+      .then(j => { sugg = (j.suggestions || []).filter(x => !x.isCollection); active = -1; show(); }).catch(() => {}), 220);
   });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' && sugg.length) { active = (active + 1) % sugg.length; show(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp' && sugg.length) { active = (active - 1 + sugg.length) % sugg.length; show(); e.preventDefault(); }
+    else if (e.key === 'Enter') { e.preventDefault(); const sg = sugg[active >= 0 ? active : 0]; if (sg) pickAddr(sg); else if (inp.value.trim()) msg.textContent = 'Choose an address from the list.'; }
+    else if (e.key === 'Escape') close();
+  });
+  list.addEventListener('mousedown', e => { const li = e.target.closest('li'); if (li) { e.preventDefault(); pickAddr(sugg[+li.id.slice(2)]); } });
+  inp.addEventListener('blur', () => setTimeout(close, 150));
+  // expand the map to the full screen
+  const wrap = $('.mapwrap'), btn = L.control({ position: 'topleft' });
+  btn.onAdd = () => { const b = L.DomUtil.create('button', 'map-expand'); b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.title = 'Expand map'; b.innerHTML = '<span class="sr">Expand map</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+    L.DomEvent.disableClickPropagation(b);
+    b.addEventListener('click', () => { const on = !wrap.classList.contains('full'); wrap.classList.toggle('full', on); document.body.classList.toggle('map-full', on); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Exit full screen' : 'Expand map';
+      b.innerHTML = on ? '<span class="sr">Exit full screen</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>' : '<span class="sr">Expand map</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+      setTimeout(() => map.invalidateSize(), 60); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && wrap.classList.contains('full')) b.click(); });
+    return b; };
+  btn.addTo(map);
+  map.attributionControl.addAttribution('Geocoding &copy; Esri');
 });
 
 if ($('#pmap')) {
