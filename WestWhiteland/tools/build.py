@@ -286,11 +286,15 @@ def build_projects():
 <h3 class="h4">{E(p[0])}</h3><p>{E(p[5])}</p>
 <dl class="pc-dl"><div><dt>Cost</dt><dd>{money(p[3])}</dd></div><div><dt>Funding</dt><dd>{E(p[4])}</dd></div></dl>{src(p[6])}</li>''' for p in ps)
         secs.append(f'<section class="block" id="g-{k}"><h2 class="h3">{t} <span class="count">{len(ps)}</span></h2><ul class="pgrid">{cards}</ul></section>')
-    pins = [{'n': p[0], 's': S.STATUS[p[1]], 'k': p[1], 'p': place_pos(p[7])} for p in S.PROJECTS if place_pos(p[7])]
+    pins = [{'n': p[0], 's': S.STATUS[p[1]] + ' · ' + p[2], 'k': p[1], 'p': place_pos(p[7]), 'a': 'g-' + p[1]} for p in S.PROJECTS if place_pos(p[7])]
+    pins += [{'n': a[0], 's': a[1], 'k': 'area', 'p': FL['streets'][a[3]], 'a': 'areas'} for a in S.TF_AREAS if a[3] and a[3] in FL['streets']]
+    nmap = sum(1 for p in S.PROJECTS if place_pos(p[7]))
     areas = ''.join(f'<li><b>{E(a[0])}</b><span>{E(a[1])}</span>{src([a[2]])}</li>' for a in S.TF_AREAS)
     body = f'''<section class="pagehead"><div class="wrap"><h1>Projects</h1><p class="lede">Stormwater projects and plans in the township’s public record: scope, status, cost and funding. Status reflects the most recent public document, which is linked on each entry.</p></div></section>
 <div class="wrap block">
 <div class="mapbox small"><div id="pmap" class="map" aria-label="Map of stormwater projects"></div></div>
+<div class="plegend" aria-label="Map legend"><span><i class="pl pl-now"></i>Underway</span><span><i class="pl pl-next"></i>Planned</span><span><i class="pl pl-idea"></i>Option</span><span><i class="pl pl-done"></i>Done</span><span><i class="pl pl-area"></i>Task Force problem area</span>
+<p class="fine">{nmap} of {len(S.PROJECTS)} projects have a single location and are mapped; township-wide plans and programs are listed below. Problem areas are placed at the middle of the named street.</p></div>
 <nav class="chips" aria-label="Jump to">{"".join(f'<a href="#g-{k}">{t}</a>' for k, t in groups)}<a href="#areas">Problem areas</a></nav>
 {"".join(secs)}
 <section class="block" id="areas"><h2 class="h3">Problem areas the Task Force is tracking</h2><p class="sub">Neighborhood-level areas named in public Task Force packets. House numbers are left out on purpose; the township’s full site list is in the linked agenda packets.</p><ul class="arealist">{areas}</ul></section>

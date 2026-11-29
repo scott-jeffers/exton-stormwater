@@ -184,11 +184,19 @@ if ($('#fmap') && FLOOD) FLOOD.then(F => {
 });
 
 if ($('#pmap')) {
-  const { map, bases } = baseMap('pmap');
+  const { map, bases, ready } = baseMap('pmap');
   const col = { now: '#1f6b73', next: '#e3a72f', idea: '#8fa3a8', done: '#5e8a3a' };
-  (window.PINS || []).forEach(p => L.marker(p.p, { icon: L.divIcon({ className: '', html: `<div class="xpin" style="background:${col[p.k]}"></div>`, iconSize: [14, 14], iconAnchor: [7, 7] }) })
-    .bindPopup(`<b>${esc(p.n)}</b>${esc(p.s)}`).addTo(map));
-  L.control.layers(bases, { 'FEMA flood zones': FEMA() }, { position: 'topright' }).addTo(map);
+  const pins = window.PINS || [], seen = {};
+  const layer = L.featureGroup().addTo(map);
+  pins.forEach(p => {
+    const k = p.p[0].toFixed(4) + ',' + p.p[1].toFixed(4), n = seen[k] = (seen[k] || 0) + 1;
+    const ang = n * 2.1, off = n > 1 ? 0.0012 : 0, pos = [p.p[0] + off * Math.sin(ang), p.p[1] + off * Math.cos(ang) * 1.3];
+    const html = p.k === 'area' ? '<div class="apin"></div>' : `<div class="xpin big" style="background:${col[p.k]}"></div>`;
+    L.marker(pos, { icon: L.divIcon({ className: '', html, iconSize: [18, 18], iconAnchor: [9, 9] }), title: p.n })
+      .bindPopup(`<b>${esc(p.n)}</b>${esc(p.s)}<br><a href="#${esc(p.a)}">Details below</a>`).addTo(layer);
+  });
+  L.control.layers(bases, { 'FEMA flood zones': FEMA() }, { position: 'topright', collapsed: innerWidth < 700 }).addTo(map);
+  ready.then(() => { if (pins.length) map.fitBounds(layer.getBounds().pad(.15), { maxZoom: 14 }); });
 }
 
 /* ---------- numbers charts ---------- */
