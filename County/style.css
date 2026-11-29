@@ -431,3 +431,4 @@ body.fs-open{overflow:hidden}
 .sc-hi{margin:8px 0 4px;font-size:13px}.sc-hi ul{list-style:none;padding:0;margin:6px 0 0}.sc-hi li{margin:4px 0}
 .sc-hi .chip{margin-right:6px}
 .score .fine{margin:6px 0 0}
+.fz{display:block;font-size:11px;color:#5d6c78;margin:2px 0 0 18px}.fz i{display:inline-block;width:10px;height:8px;margin:0 3px 0 6px;vertical-align:0;border:1px solid #ccc}.fz i:first-child{margin-left:0}.fz i.fw{background:repeating-linear-gradient(45deg,#f4a6a6 0 2px,#b3f2fb 2px 4px)}

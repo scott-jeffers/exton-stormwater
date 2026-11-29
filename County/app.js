@@ -13,6 +13,12 @@ L.Popup.mergeOptions({maxHeight: isPhone() ? Math.round(window.innerHeight * 0.3
 const base = () => [
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {attribution: 'Esri, HERE, Garmin, OpenStreetMap', maxNativeZoom: 16, maxZoom: 19}),
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {maxNativeZoom: 16, maxZoom: 19, pane: 'shadowPane'})];
+// FEMA flood zones (NFHL) via the ArcGIS REST export endpoint, as 256 px tiles (the NFHL WMS endpoint is unreliable)
+const FEMA_DL = encodeURIComponent(JSON.stringify([{id: 28, source: {type: 'mapLayer', mapLayerId: 28}, drawingInfo: {showLabels: false}}]));
+const FemaTiles = L.TileLayer.extend({ getTileUrl(c) { const s = this.getTileSize(), nw = c.scaleBy(s), se = nw.add(s), m = this._map, z = c.z;
+  const a = L.CRS.EPSG3857.project(m.unproject(nw, z)), b = L.CRS.EPSG3857.project(m.unproject(se, z));
+  return `https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/export?bbox=${a.x},${b.y},${b.x},${a.y}&bboxSR=3857&imageSR=3857&size=${s.x},${s.y}&dynamicLayers=${FEMA_DL}&transparent=true&format=png32&dpi=96&f=image`; } });
+const femaLayer = () => new FemaTiles('', {opacity: .55, attribution: 'FEMA NFHL', minZoom: 11, maxZoom: 19});
 const esri = (s, o) => L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/${s}/MapServer/tile/{z}/{y}/{x}`, Object.assign({maxZoom: 19}, o));
 const basemaps = () => ({
   'Light gray': L.layerGroup(base()),
@@ -344,9 +350,9 @@ function initFloodBand() {
   $('fbAct').onclick = live;
   const NAMES = {p19w: 'Hurricane Ida, 2021', p17: '100-year storm', p03: '10-year storm'};
   let ov = [], cur = 'p19w'; const hw = hwmSmart(map); hw.addTo(map);
-  const fema = L.tileLayer.wms('https://hazards.fema.gov/arcgis/services/public/NFHL/MapServer/WMSServer', {layers: '28', format: 'image/png', transparent: true, opacity: .5, attribution: 'FEMA NFHL'});
+  const fema = femaLayer();
   const depth = L.layerGroup().addTo(map);
-  L.control.layers(BM, {'Modeled flood depth': depth, 'USGS Ida high-water marks (photos)': hw, 'FEMA flood zones': fema}, {position: 'topright', collapsed: isPhone()}).addTo(map);
+  L.control.layers(BM, {'Modeled flood depth': depth, 'USGS Ida high-water marks (photos)': hw, 'FEMA flood zones <span class="fz"><i style="background:#b3f2fb"></i>100-yr <i style="background:#fdd8a8"></i>500-yr <i class="fw"></i>floodway</span>': fema}, {position: 'topright', collapsed: isPhone()}).addTo(map);
   // full screen
   const FS = L.control({position: 'topleft'});
   FS.onAdd = () => { const b = L.DomUtil.create('button', 'fsbtn'); b.type = 'button'; b.title = 'Full screen'; b.setAttribute('aria-label', 'Full screen map'); b.innerHTML = '<svg viewBox="0 0 16 16" width="15" height="15"><path d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Full screen</span>';
@@ -441,7 +447,7 @@ function initPlaces() {
   lb.onclick = () => { const o = ctl.classList.toggle('open'); lb.setAttribute('aria-expanded', o); };
   const STL = [['p19w', 'Ida 2021 (best match)'], ['p17', '100-year storm'], ['p03', '10-year storm (6-hour)']];
   $('plStorm').innerHTML = STL.map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
-  const fema = L.tileLayer.wms('https://hazards.fema.gov/arcgis/services/public/NFHL/MapServer/WMSServer', {layers: '28', format: 'image/png', transparent: true, opacity: .55, attribution: 'FEMA NFHL'});
+  const fema = femaLayer();
   let pin = null, depthOv = [], claimsL = null, projL = L.layerGroup(), muniL = null, byName = {}, sel = null;
   Promise.all([nfip, projects, results, get('data/library.json'), get('data/studies.json'), get('data/usgs_gauges.geojson')]).then(([fc, pr, _r, lib, stud, usgs]) => {
     fc.features.sort((a, b) => a.properties.name.localeCompare(b.properties.name));
