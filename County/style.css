@@ -417,3 +417,17 @@ body.fs-open{overflow:hidden}
 .fbmap .leaflet-control-layers-toggle::after{content:"Map layers"}
 .fbmap.fs .fb-bar{right:270px}
 @media (max-width:700px){.fbmap.fs .fb-bar{right:52px;top:56px;left:8px}}
+
+/* Flood Study scorecard */
+.score{border:1px solid #d9dee3;border-radius:8px;padding:14px 16px 10px;margin:12px 0 16px;background:#fbfcfd}
+.sc-top{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:10px}
+.sc-top div{flex:1;min-width:110px}
+.sc-top b{display:block;font:600 26px/1.1 "Source Serif 4",Georgia,serif;color:#16232e}
+.sc-top div:last-child b{color:#a3361f}
+.sc-top span{font-size:12.5px;color:#5d6c78;line-height:1.3;display:block;margin-top:2px}
+.sc-bar{display:flex;height:14px;border-radius:3px;overflow:hidden;gap:2px;margin:4px 0 8px}
+.sc-leg{list-style:none;padding:0;margin:0 0 6px;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:#3a4a57}
+.sc-leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.sc-hi{margin:8px 0 4px;font-size:13px}.sc-hi ul{list-style:none;padding:0;margin:6px 0 0}.sc-hi li{margin:4px 0}
+.sc-hi .chip{margin-right:6px}
+.score .fine{margin:6px 0 0}

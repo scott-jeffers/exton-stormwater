@@ -181,7 +181,7 @@ function initStory() {
       return L.marker([h[1], h[2]], {icon: L.divIcon({className: 'dtagm', iconSize: [10, 10], iconAnchor: [5, 5], html: `<span class="dtag ${ok ? 'ok' : 'off'}${left ? ' l' : ''}"><i style="background:${ok ? '#2f6b4f' : '#b7862b'}"></i><b>${d > 0 ? '+' : d < 0 ? '−' : ''}${Math.abs(d).toFixed(1)}</b></span>`})})
         .bindPopup(`<b>${esc(h[0])}</b><br>USGS mark ${esc(h[4])}<br>Ida mark ${h[3].toFixed(1)} ft · model ${h[7].toFixed(1)} ft (NAVD88)<br><b>${d > 0 ? 'Model ' + d.toFixed(1) + ' ft high' : d < 0 ? 'Model ' + (-d).toFixed(1) + ' ft low' : 'Exact'}</b>`, {maxWidth: popW()}); };
     const hwm = L.layerGroup(HWM.map((h, k) => dtag(h, k)));
-    drawHwmPlot(); drawSince(P);
+    drawHwmPlot(); drawSince(P); drawScore($('stScore'), P, true);
     // night replay
     const night = L.layerGroup(); let nT = null, nI = 0, nF = [], nOv = null; const clock = L.control({position: 'topright'});
     clock.onAdd = () => { const d = L.DomUtil.create('div', 'nclock'); d.id = 'nMapClock'; return d; };
@@ -217,6 +217,24 @@ function initStory() {
 }
 
 
+
+
+// ---- Flood Study scorecard: what has happened to the 2025 recommendations
+const IDA = new Date('2021-09-01T20:00:00-04:00'), STUDY = new Date('2025-04-23T12:00:00-04:00'), CHECKED = 'November 28, 2026';
+const SC = [['Complete', 'Done'], ['Underway', 'Under way'], ['Funded', 'Funded'], ['Applied', 'Applied for'], ['Further study', 'Still being studied'], ['Recommended', 'No funding or timetable found']];
+function drawScore(el, P, compact) {
+  if (!el) return;
+  const R = P.filter(p => (p.id.startsWith('FS-') && p.status !== 'Not recommended') || p.id === 'CF-DAM');
+  const n = s => R.filter(p => p.status === s).length, days = d => Math.floor((Date.now() - d) / 864e5);
+  const moving = n('Complete') + n('Underway') + n('Funded');
+  const bar = SC.map(([s, l]) => n(s) ? `<span style="flex:${n(s)};background:${s === 'Recommended' ? '#c8ced4' : PSTAT[s]}" title="${l}: ${n(s)}"></span>` : '').join('');
+  const leg = SC.map(([s, l]) => n(s) ? `<li><i style="background:${s === 'Recommended' ? '#c8ced4' : PSTAT[s]}"></i><b>${n(s)}</b> ${l}</li>` : '').join('');
+  const hi = R.filter(p => p.priority === 'High').map(p => `<li><span class="chip" style="background:${p.status === 'Recommended' ? '#8b97a3' : PSTAT[p.status]}">${p.status === 'Recommended' ? 'No funding found' : p.status}</span>${esc(p.name)}</li>`).join('');
+  el.innerHTML = `<div class="sc-top"><div><b>${days(IDA).toLocaleString()}</b><span>days since Ida</span></div><div><b>${days(STUDY).toLocaleString()}</b><span>days since the Flood Study</span></div><div><b>${moving} of ${R.length}</b><span>recommendations done, under way or funded</span></div></div>` +
+    `<div class="sc-bar">${bar}</div><ul class="sc-leg">${leg}</ul>` +
+    (compact ? '' : `<div class="sc-hi"><b>High-priority projects</b><ul>${hi}</ul></div>`) +
+    `<p class="fine">The 2025 Flood Study's recommended projects in Pennsylvania, tracked from public records. The Inquirer reports a second recommended dam removal is also done; it isn't listed separately here. Last checked ${CHECKED}. Know of a change? <a href="https://github.com/scott-jeffers/exton-stormwater/issues/new?title=Project%20status%20update" target="_blank" rel="noopener">Tell us</a>.</p>`;
+}
 
 // spending since Ida, for the story
 const SHORT = {MUSEUM: 'Brandywine Museum flood-proofing', 'DTN-BUY1': 'Downingtown buyouts, round 1', 'DTN-BUY2': 'Downingtown buyouts, round 2', 'DTN-RFP': 'Downingtown flood study', 'DTN-LSA': 'Beaver Creek / Mary St work', 'COA-GIB': 'Gibbons Run culvert, Coatesville', 'WIL-DIV': 'Willistown diversion', 'MOD-REC': 'Modena reconstruction', 'TRE-SW': 'Tredyffrin Crabby Creek retrofit'};
@@ -254,7 +272,7 @@ function initProjects() {
   base().forEach(l => l.addTo(map));
   get('data/county_outline.geojson').then(c => L.geoJSON(c, {style: {color: '#111', weight: 2.5, fill: false}, interactive: false}).addTo(map));
   projects.then(pr => {
-    const P = pr.items, mk = {};
+    const P = pr.items, mk = {}; drawScore($('prScore'), P);
     P.forEach(p => { if (p.lat == null) return; mk[p.id] = L.marker([p.lat, p.lon], {icon: projIcon(p)}).bindPopup(projHtml(p), {maxWidth: popW()}).addTo(map); });
     const cnt = s => P.filter(p => s.includes(p.status)).length;
     const funded = P.filter(p => ['Complete', 'Underway', 'Funded'].includes(p.status) && p.cost).reduce((a, p) => a + p.cost, 0);
