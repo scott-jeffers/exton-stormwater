@@ -13,6 +13,23 @@ L.Popup.mergeOptions({maxHeight: isPhone() ? Math.round(window.innerHeight * 0.3
 const base = () => [
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {attribution: 'Esri, HERE, Garmin, OpenStreetMap', maxNativeZoom: 16, maxZoom: 19}),
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {maxNativeZoom: 16, maxZoom: 19, pane: 'shadowPane'})];
+const esri = (s, o) => L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/${s}/MapServer/tile/{z}/{y}/{x}`, Object.assign({maxZoom: 19}, o));
+const basemaps = () => ({
+  'Light gray': L.layerGroup(base()),
+  'Streets': esri('World_Street_Map', {attribution: 'Esri, HERE, Garmin, OpenStreetMap'}),
+  'Satellite': L.layerGroup([esri('World_Imagery', {attribution: 'Esri, Maxar, Earthstar Geographics'}), esri('Reference/World_Boundaries_and_Places', {pane: 'shadowPane'})]),
+  'Topographic': esri('World_Topo_Map', {attribution: 'Esri, USGS, NOAA'})});
+// USGS marks as photo thumbnails when zoomed in, dots when zoomed out
+function hwmSmart(map) {
+  const dots = hwmLayer(), thumbs = L.layerGroup(), g = L.layerGroup();
+  idaHwm.then(H => H.forEach(h => { const ic = h.ph.length
+      ? L.divIcon({className: 'hwmth', iconSize: [38, 38], iconAnchor: [19, 19], html: `<span style="background-image:url(photos/ida/${h.ph[0]}.jpg)"></span>`})
+      : L.divIcon({className: 'hwmth none', iconSize: [14, 14], iconAnchor: [7, 7], html: '<span></span>'});
+    L.marker([h.lat, h.lon], {icon: ic, title: h.place || h.stream}).bindPopup(() => hwmPopup(h), {maxWidth: popW(), minWidth: 220}).addTo(thumbs); }));
+  const sync = () => { if (!map.hasLayer(g)) return; const z = map.getZoom() >= 15; g.clearLayers(); g.addLayer(z ? thumbs : dots); };
+  map.on('zoomend', sync); g.on('add', () => setTimeout(sync, 0));
+  return g;
+}
 $('draft').onclick = e => e.currentTarget.classList.toggle('open');
 
 // ---- Brandywine reference data
@@ -301,16 +318,30 @@ function initLibrary() {
 function initFloodBand() {
   const phone = isPhone();
   const map = window._mapF = L.map('mapF', {scrollWheelZoom: false, dragging: !phone, touchZoom: !phone, doubleClickZoom: !phone, tap: !phone, zoomControl: !phone}).setView([40.003, -75.715], 13);
-  base().forEach(l => l.addTo(map));
-  const box = document.querySelector('.fbmap');
-  $('fbAct').onclick = () => { box.classList.add('live'); ['dragging', 'touchZoom', 'doubleClickZoom'].forEach(k => map[k].enable()); };
+  const BM = basemaps(); BM['Light gray'].addTo(map);
+  const box = document.querySelector('.fbmap'), bar = document.querySelector('.fb-bar'), barHome = bar.parentNode;
+  const live = () => { box.classList.add('live'); ['dragging', 'touchZoom', 'doubleClickZoom', 'scrollWheelZoom'].forEach(k => map[k].enable()); };
+  $('fbAct').onclick = live;
   const NAMES = {p19w: 'Hurricane Ida, 2021', p17: '100-year storm', p03: '10-year storm'};
-  let ov = [], cur = 'p19w'; const hw = hwmLayer();
-  const draw = s => { cur = s; ov.forEach(o => map.removeLayer(o)); ov = [];
+  let ov = [], cur = 'p19w'; const hw = hwmSmart(map); hw.addTo(map);
+  const fema = L.tileLayer.wms('https://hazards.fema.gov/arcgis/services/public/NFHL/MapServer/WMSServer', {layers: '28', format: 'image/png', transparent: true, opacity: .5, attribution: 'FEMA NFHL'});
+  const depth = L.layerGroup().addTo(map);
+  L.control.layers(BM, {'Modeled flood depth': depth, 'USGS Ida high-water marks (photos)': hw, 'FEMA flood zones': fema}, {position: 'topright', collapsed: true}).addTo(map);
+  // full screen
+  const FS = L.control({position: 'topleft'});
+  FS.onAdd = () => { const b = L.DomUtil.create('button', 'fsbtn'); b.type = 'button'; b.title = 'Full screen'; b.setAttribute('aria-label', 'Full screen map'); b.innerHTML = '<svg viewBox="0 0 16 16" width="16" height="16"><path d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
+    L.DomEvent.disableClickPropagation(b); b.onclick = () => setFS(!box.classList.contains('fs')); return b; };
+  FS.addTo(map);
+  const setFS = on => { box.classList.toggle('fs', on); document.body.classList.toggle('fs-open', on);
+    if (on) { box.prepend(bar); live(); if (box.requestFullscreen && !isPhone()) box.requestFullscreen().catch(() => {}); }
+    else { barHome.insertBefore(bar, box); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
+    setTimeout(() => map.invalidateSize(), 120); };
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && box.classList.contains('fs')) setFS(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && box.classList.contains('fs')) setFS(false); });
+  const draw = s => { cur = s; depth.clearLayers(); ov = [];
     const rs = Object.values(R.runs).filter(r => r.plan === s);
-    rs.forEach(r => ov.push(L.imageOverlay('results/img/' + r.model + '_' + s + '.png', r.bounds, {opacity: .9, interactive: false}).addTo(map)));
-    $('fbCov').textContent = `${NAMES[s]}: ${rs.map(r => MODELNAME[r.model]).join(', ')}.` + (s === 'p19w' ? ' Red dots are surveyed USGS high-water marks; tap one for its photo.' : '');
-    if (s === 'p19w') hw.addTo(map); else map.removeLayer(hw);
+    rs.forEach(r => ov.push(L.imageOverlay('results/img/' + r.model + '_' + s + '.png', r.bounds, {opacity: .9, interactive: false}).addTo(depth)));
+    $('fbCov').textContent = `${NAMES[s]}: ${rs.map(r => MODELNAME[r.model]).join(', ')}.` + ' Red dots are surveyed USGS Ida high-water marks; zoom in to see their photos, or tap one. Use ⤢ for full screen and the layers button to change the basemap.';
     document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === s)); };
   document.querySelectorAll('.seg button').forEach(b => b.onclick = () => draw(b.dataset.s));
   results.then(() => draw('p19w'));
@@ -319,7 +350,12 @@ function initFloodBand() {
       L.popup({maxWidth: popW()}).setLatLng(e.latlng).setContent(`<div class="fbpop"><b>Modeled flood depth here</b><table>` +
         [['p19w', 'Ida, 2021'], ['p17', '100-year storm'], ['p03', '10-year storm']].map(([k, n]) => `<tr><td>${n}</td><td>${depthChip(d(k))}</td></tr>`).join('') +
         `</table><a href="#places/@${lat.toFixed(5)},${lng.toFixed(5)}">FEMA zone and details</a></div>`).openOn(map); }); });
-  $('fbF').onsubmit = e => { e.preventDefault(); const q = $('fbQ').value.trim(); if (!q) return; sessionStorage.setItem('geoQ', q); location.hash = 'places'; if (window._runGeo) window._runGeo(); };
+  const showAt = ll => { map.fire('click', {latlng: ll}); };
+  $('fbF').onsubmit = e => { e.preventDefault(); const q = $('fbQ').value.trim(); if (!q) return;
+    if (!box.classList.contains('fs')) { sessionStorage.setItem('geoQ', q); location.hash = 'places'; if (window._runGeo) window._runGeo(); return; }
+    fetch('https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&maxLocations=1&outFields=Match_addr&searchExtent=-76.2,39.7,-75.3,40.3&SingleLine=' + encodeURIComponent(q))
+      .then(r => r.json()).then(j => { const c = j.candidates && j.candidates[0]; if (!c) { $('fbQ').value = ''; $('fbQ').placeholder = 'Address not found, try again'; return; }
+        const ll = L.latLng(c.location.y, c.location.x); map.setView(ll, 17); setTimeout(() => showAt(ll), 400); }).catch(() => {}); };
 }
 
 // =================================================================== hero: Chadds Ford gauge staff

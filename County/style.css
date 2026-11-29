@@ -388,3 +388,19 @@ footer.site .upd{display:block;margin-top:10px;font-size:12.5px;color:#8fa0ad}
 .nclock{background:rgba(255,255,255,.94);padding:8px 12px;border-radius:4px;box-shadow:0 1px 3px rgba(22,35,46,.25);text-align:right}
 .nclock b{display:block;font:600 22px/1.1 "Source Serif 4",Georgia,serif;color:#16232e}
 .nclock span{font-size:11px;color:#5d6c78}
+
+/* front map: full screen, photo thumbnails, layer switcher */
+.fsbtn{width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:#fff;border:2px solid rgba(0,0,0,.2);border-radius:4px;cursor:pointer;color:#16232e;background-clip:padding-box}
+.fsbtn:hover{background:#f4f6f8}
+.fbmap.fs{position:fixed;inset:0;z-index:3000;height:100vh;height:100dvh;border-radius:0;border:0;background:#16232e}
+.fbmap.fs .map{position:absolute;inset:0;height:auto}
+.fbmap.fs .fb-bar{position:absolute;top:10px;left:56px;right:56px;z-index:1000;margin:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;pointer-events:none}
+.fbmap.fs .fb-bar>*{pointer-events:auto}
+.fbmap.fs .seg{background:#16232e;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.fbmap.fs .fsbtn svg path{d:path("M6 1v5H1M15 6h-5V1M10 15v-5h5M1 10h5v5")}
+body.fs-open{overflow:hidden}
+.hwmth span{display:block;width:100%;height:100%;border-radius:50%;background:#a3361f center/cover no-repeat;border:3px solid #a3361f;box-shadow:0 1px 4px rgba(0,0,0,.45);box-sizing:border-box}
+.hwmth.none span{background:#fff;border-width:3px}
+.hwmth:hover{z-index:1000!important}.hwmth:hover span{transform:scale(1.6);transition:transform .12s}
+.leaflet-control-layers{font:13px var(--sans)}
+@media (max-width:700px){.fbmap.fs .fb-bar{left:52px;right:52px;top:8px}.fbmap.fs .fb-look{min-width:0;flex:1}}
