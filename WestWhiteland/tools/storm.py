@@ -17,6 +17,12 @@ SRC = {
  'bos_feb26': ('Board agenda, Feb. 25, 2026 (215 Valley Creek Blvd plan)', 'https://westwhiteland.org/AgendaCenter/ViewFile/Agenda/_02252026-1579'),
  'bos_jan26': ('Board agenda, Jan. 28, 2026 (Task Force appointment)', 'https://westwhiteland.org/AgendaCenter/ViewFile/Agenda/_01282026-1563'),
  'news2023': ('Township newsletter, fall 2023', WW + '/Archive.aspx?ADID=73'),
+ 'stf_nov26': ('Task Force agenda, Nov. 18, 2026', WW + '/AgendaCenter/ViewFile/Agenda/_11182026-1674'),
+ 'stf_sep26': ('Task Force agenda, Sept. 16, 2026', WW + '/AgendaCenter/ViewFile/Agenda/_09162026-1654'),
+ 'stf_aug26': ('Task Force agenda, Aug. 19, 2026', WW + '/AgendaCenter/ViewFile/Agenda/_08192026-1645'),
+ 'stf_may26': ('Task Force agenda, May 20, 2026', WW + '/AgendaCenter/ViewFile/Agenda/_05202026-1609'),
+ 'stf_feb26': ('Task Force agenda, Feb. 18, 2026', WW + '/AgendaCenter/ViewFile/Agenda/_02182026-1573'),
+ 'stf_oct25': ('Task Force agenda, Oct. 15, 2025', WW + '/AgendaCenter/ViewFile/Agenda/_10152025-1522'),
  'cp_feb25_sites': ('CitizenPortal: task force tweaks site priorities (Feb. 19, 2025)', CP + '8374447/pennsylvania/chester-county/west-whiteland/west-whiteland-task-force-tweaks-stormwater-site-priorities-after-staff-review'),
  'cp_feb25_plan': ('CitizenPortal: staff unveils 10-year stormwater plan (Feb. 19, 2025)', CP + '8374444/Pennsylvania/Chester-County/West-Whiteland/West-Whiteland-staff-unveils-10-year-stormwater-plan-Brandywine-flood-study-open-for-comment'),
  'cp_jan26': ('CitizenPortal: $3.4M Miller Park restoration weighed (Jan. 21, 2026)', CP + '8530366/pennsylvania/chester-county/west-whiteland/west-whiteland-task-force-weighs-34m-miller-park-stream-restoration-to-meet-dep-pollutant-reduction-mandate'),
@@ -45,12 +51,18 @@ TF_FACTS = [
 
 # (date, headline, what happened, [source keys]) — newest first
 TF_TIMELINE = [
+ ('2026-11-18', 'Exton Grove / Summerhill basin and MS4 training', 'Agenda: conditions at a stormwater basin serving the Exton Grove and Summerhill area, and an MS4 permit training session set for Dec. 16, 9–11 a.m. Next meeting Dec. 16.', ['stf_nov26']),
+ ('2026-09-16', 'Flow map, round three, and the stormwater capital budget', 'Agenda: another review of the public flow map, now as a web experience, and a review of the township’s stormwater capital budget with Public Works.', ['stf_sep26']),
+ ('2026-08-19', 'Second draft of the flow map; a stream-restoration story map', 'Agenda: education and turnout for Make-A-Difference Day, the second draft of the stormwater flow map, and a story map showing an example stream-restoration project and its benefits.', ['stf_aug26']),
  ('2026-07-15', 'Outreach: Make-A-Difference Day', 'Staff set Sept. 19, 2026 for the volunteer day and talked through watershed education and homeowner stormwater practices.', ['cp_jul26']),
+ ('2026-05-20', 'MS4 training and the West Chester fee ruling', 'Agenda: MS4 permit training by the Center for Watershed Protection for staff and members, an update on mapping flows and floodplains, and a discussion of the court decision on West Chester University and the borough’s stormwater fee.', ['stf_may26']),
  ('2026-06-17', 'First look at a public stormwater flow map', 'The Sustainability Coordinator showed a draft web map. Members asked for simpler colors, floodplains on by default with flow layers added step by step, contours, a higher minimum depth so the map doesn’t look like everything floods, and a short how-to guide. Staff will bring it back.', ['cp_jun26_map']),
  ('2026-06-10', 'Board hears the revised Pollutant Reduction Plan', 'Staff explained that many basins in the 2022 plan belong to homeowners associations that declined redesigns, so the revision moves credits to township land — stream restoration at Miller Park and Exton Park. A 30-day public review followed before a Board vote and submission to DEP.', ['cp_jun26_notice', 'cp_jun26_bos']),
  ('2026-04-15', 'Data center basins and Exton Park Phase II', 'An amended plan for a data center in East Whiteland moves about 4 acres of water-quality basins into West Whiteland. Staff also described Exton Park Phase II stormwater facilities and a $1.5M grant-funded connector trail that crosses an existing culvert; members raised culvert flooding and Chester Valley Trail sinkholes.', ['cp_apr26_dc', 'cp_apr26_ep']),
  ('2026-03-18', 'Pollutant Reduction Plan recommended', 'Members voted unanimously to recommend the MS4 Pollutant Reduction Plan to the Board. A feasibility study found Miller Park would earn more sediment credit than Exton Park: about $125,000 to design and $3.5M to build, with the township pursuing two grants.', ['cp_mar26_prp', 'cp_mar26_miller']),
+ ('2026-02-18', 'HOA open house; Task Force resolution reviewed', 'Agenda: a township open house for homeowners associations on March 4 (many basins belong to HOAs), and a review of the resolution that sets up the Task Force.', ['stf_feb26']),
  ('2026-01-21', 'The 10% sediment deadline', 'DEP requires a 10% sediment reduction by June 30, 2027. Keva Flats stream restoration has already been credited; Miller Park could cover the rest at roughly $3.4M but may miss the deadline without grants and landowner cooperation. Staff noted more than 200 stormwater basins in the township, some unmaintained, and that much of today’s runoff comes from older neighborhoods built before modern rules. New chair and vice chair elected.', ['cp_jan26', 'bos_jan26']),
+ ('2025-10-15', 'Who does what, and working with HOAs', 'Agenda: a second draft of a RACI chart (who is responsible, accountable, consulted and informed for each stormwater task) and coordination with homeowners associations.', ['stf_oct25']),
  ('2025-08-06', 'Stormwater master & capital plan drafts', 'The Public Services Commission reviewed draft master and capital improvement plans for parks, roads, sewer and stormwater, including integrating stormwater features into parks and trails and phasing projects by cost-benefit and funding.', ['psc_aug25']),
  ('2025-02-19', 'Priority list and a 10-year plan', 'Members re-rated problem sites after Public Works and engineer reviews (some marked public/private, some low priority where only one lot is affected and no easy fix exists). Staff presented a draft 10-year stormwater plan budgeting $400,000–$500,000 a year, and flagged the Brandywine Flood Study draft, which includes bridge work along Valley Creek.', ['cp_feb25_sites', 'cp_feb25_plan']),
  ('2024-08-21', 'Valley Creek study and the site backlog', 'The packet set out a strategic outlook: work through a backlog of reported hotspots (including Meadowbrook Manor, Whiteland Crest and the Katie Way area), review zoning and flood ordinances, and review Valley Creek flood-study recommendations. It also included a first educational map and the first group of resident-reported sites.', ['stf_aug24']),
@@ -59,6 +71,7 @@ TF_TIMELINE = [
 
 # Neighborhood-level problem areas discussed in public packets (street names only; no house numbers)
 TF_AREAS = [
+ ('Exton Grove / Summerhill basin', 'Basin conditions on the Nov. 2026 Task Force agenda.', 'stf_nov26', None),
  ('Meadowbrook Manor', 'Reported hotspot in the 2024 backlog.', 'stf_aug24', None),
  ('Whiteland Crest', 'Reported hotspot in the 2024 backlog.', 'stf_aug24', None),
  ('Katie Way area', 'Reported hotspot in the 2024 backlog.', 'stf_aug24', 'Katie WY'),
