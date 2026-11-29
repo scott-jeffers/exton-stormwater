@@ -164,7 +164,9 @@ function initStory() {
       return L.marker([h[1], h[2]], {icon: L.divIcon({className: 'dtagm', iconSize: [10, 10], iconAnchor: [5, 5], html: `<span class="dtag ${ok ? 'ok' : 'off'}${left ? ' l' : ''}"><i style="background:${ok ? '#2f6b4f' : '#b7862b'}"></i><b>${d > 0 ? '+' : d < 0 ? '−' : ''}${Math.abs(d).toFixed(1)}</b></span>`})})
         .bindPopup(`<b>${esc(h[0])}</b><br>USGS mark ${esc(h[4])}<br>Ida mark ${h[3].toFixed(1)} ft · model ${h[7].toFixed(1)} ft (NAVD88)<br><b>${d > 0 ? 'Model ' + d.toFixed(1) + ' ft high' : d < 0 ? 'Model ' + (-d).toFixed(1) + ' ft low' : 'Exact'}</b>`, {maxWidth: popW()}); };
     const hwm = L.layerGroup(HWM.map((h, k) => dtag(h, k)));
-    drawHwmPlot();
+    drawHwmPlot(); drawSince(P);
+    const maryO = mary ? L.geoJSON(mary, {style: {color: '#4b3f8f', weight: 2.5, dashArray: '4 3', fill: false}, interactive: false}) : L.layerGroup();
+    const maryD = L.layerGroup(); get('results/mary_diff.json').then(m => L.imageOverlay('results/img/mary_diff_p17.png', m.bounds, {opacity: .9, interactive: false}).addTo(maryD));
     const maryL = mary ? L.geoJSON(mary, {style: {color: '#4b3f8f', weight: 2, fillColor: '#7a68b8', fillOpacity: .4}}).bindTooltip('Mary Street floodplain cut (tested)') : L.layerGroup();
     const V = {
       ida: {layers: [outlines, towns, hwmLayer(true), gauges], fit: bwB, leg: '<b>Ida peak flows</b> at USGS river gauges (cubic feet per second)<br><span style="color:#1d5c73">▭</span> Brandywine above Chadds Ford<br>' + hwmLegend},
@@ -173,6 +175,7 @@ function initStory() {
       plan: {layers: [outlines, recs, towns], fit: bwB, leg: '<b>Flood Study recommendations</b><br>' + statusLegend(['Recommended', 'Further study', 'Applied'])},
       since: {layers: [countyL, since, towns], fit: countyL.getBounds(), leg: '<b>Done, under way or funded</b><br>' + statusLegend(['Complete', 'Underway', 'Funded', 'Applied'])},
       models: {layers: [ida, maryL, hwm], fit: L.latLngBounds([[39.993, -75.722], [40.041, -75.692]]), leg: '<b>Modeled Ida flood, Downingtown</b> (darker = deeper)<br><span class="dtag ok" style="position:static;display:inline-flex"><i style="background:#2f6b4f"></i><b>+0.5</b></span> model within 1 ft of the USGS mark (ft)<br><span class="dtag off" style="position:static;display:inline-flex"><i style="background:#b7862b"></i><b>−1.4</b></span> more than 1 ft off<br><span style="color:#4b3f8f">■</span> Mary Street cut (tested)'},
+      mary: {layers: [maryD, maryO], fit: L.latLngBounds([[40.0005, -75.727], [40.0125, -75.703]]), leg: '<b>Mary Street floodplain cut, 100-year storm</b><br>Water lower with the project:<br>' + [['#a0d2b4', '0.1–0.5 ft'], ['#50aa82', '0.5–1 ft'], ['#1a8064', '1–1.5 ft'], ['#005a46', 'over 1.5 ft']].map(([c, l]) => `<span style="display:inline-block;width:12px;height:10px;background:${c};margin-right:5px"></span>${l}`).join('<br>') + '<br><span style="display:inline-block;width:12px;height:10px;background:#bed7eb;margin-right:5px"></span>rest of the 100-year flood<br><span style="color:#4b3f8f">■</span> the cut'},
       next: {layers: [outlines, ida, since, recs], fit: bwB, leg: '<b>Modeled Ida flood</b> (blue) with projects done, under way and recommended<br>' + statusLegend(['Complete', 'Underway', 'Funded', 'Applied', 'Recommended', 'Further study'])}};
     let cur = null; const on = new Set();
     const setV = k => { if (k === cur || !V[k]) return; cur = k; const v = V[k];
@@ -186,6 +189,23 @@ function initStory() {
   });
 }
 
+
+
+// spending since Ida, for the story
+const SHORT = {MUSEUM: 'Brandywine Museum flood-proofing', 'DTN-BUY1': 'Downingtown buyouts, round 1', 'DTN-BUY2': 'Downingtown buyouts, round 2', 'DTN-RFP': 'Downingtown flood study', 'DTN-LSA': 'Beaver Creek / Mary St work', 'COA-GIB': 'Gibbons Run culvert, Coatesville', 'WIL-DIV': 'Willistown diversion', 'MOD-REC': 'Modena reconstruction', 'TRE-SW': 'Tredyffrin Crabby Creek retrofit'};
+function drawSince(P) {
+  const el = $('sinceChart'); if (!el) return;
+  const rows = P.filter(p => p.cost && ['Complete', 'Underway', 'Funded', 'Applied'].includes(p.status) && /202[1-9]/.test(p.year || '') && !/20(0|1)\d/.test(p.year || '')).sort((a, b) => b.cost - a.cost);
+  const W = 520, rh = 24, L0 = 190, R0 = 60, H = rows.length * rh + 22, mx = Math.max(...rows.map(r => r.cost));
+  const xs = v => L0 + (W - L0 - R0) * v / mx;
+  let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Dollars for flood work since Ida by project">`;
+  rows.forEach((r, i) => { const y = i * rh + 4, nm = SHORT[r.id] || r.name.split(/[,(]/)[0].trim();
+    g += `<g><title>${esc(r.name)} · ${esc(r.status)} · ${money(r.cost)}</title><text x="${L0 - 8}" y="${y + 15}" text-anchor="end" font-size="11.5" fill="#16232e">${esc(nm.length > 30 ? nm.slice(0, 29) + '…' : nm)}</text>` +
+      `<rect x="${L0}" y="${y + 3}" width="${Math.max(2, xs(r.cost) - L0)}" height="${rh - 8}" rx="2" fill="${PSTAT[r.status]}"/>` +
+      `<text x="${xs(r.cost) + 6}" y="${y + 15}" font-size="11.5" fill="#5d6c78">${money(r.cost)}</text></g>`; });
+  const lg = ['Underway', 'Funded', 'Applied'].map((s, i) => `<rect x="${L0 + i * 92}" y="${H - 12}" width="10" height="10" rx="2" fill="${PSTAT[s]}"/><text x="${L0 + i * 92 + 14}" y="${H - 3}" font-size="11" fill="#5d6c78">${s}</text>`).join('');
+  el.innerHTML = g + lg + '</svg>';
+}
 
 // model-minus-mark strip for the story
 function drawHwmPlot() {

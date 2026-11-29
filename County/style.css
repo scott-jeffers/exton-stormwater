@@ -379,3 +379,4 @@ footer.site .upd{display:block;margin-top:10px;font-size:12.5px;color:#8fa0ad}
 .hwmplot svg{width:100%;height:auto;display:block}
 .hwmplot figcaption{font-size:12px;color:#5d6c78;line-height:1.4;margin-top:2px}
 .dtagm{overflow:visible}.dtagm .dtag{position:absolute;left:0;top:0}.dtagm .dtag.l{flex-direction:row-reverse;left:auto;right:0}
+.sincechart{margin:12px 0 10px}.sincechart svg{width:100%;height:auto;display:block}.sincechart figcaption{font-size:12px;color:#5d6c78;margin-top:4px}

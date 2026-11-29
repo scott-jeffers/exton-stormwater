@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="style.css?v=20261129b">
+<link rel="stylesheet" href="style.css?v=20261129c">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -80,7 +80,7 @@
   <div class="story">
     <div class="chs" id="chs">
       <article class="chap" data-v="ida" id="s-ida">
-        <p class="cnum">1 of 7</p>
+        <p class="cnum">1 of 8</p>
         <h2>September 1, 2021: the flood of record</h2>
         <p>The remnants of Hurricane Ida dropped about 8 inches of rain on Downingtown and 7 on Coatesville, most of it within six hours. At Modena, six-hour rainfall exceeded NOAA's estimate for a once-in-1,000-years storm.</p>
         <p>The water reached Chadds Ford overnight, peaking near 49,000 cubic feet per second. Damage to homes and public infrastructure came to about $45 million. Flood-insurance claims alone paid $12.9 million in Chester County, 87 of the 178 claims in Downingtown.</p>
@@ -94,7 +94,7 @@
       </article>
 
       <article class="chap" data-v="history">
-        <p class="cnum">2 of 7</p>
+        <p class="cnum">2 of 8</p>
         <h2>Not the first time, and the same places</h2>
         <p>Since 1978, the National Flood Insurance Program has paid <b>$37.6 million</b> on 1,914 claims in Chester County. Ida tops the list, followed by floods in 2006, 1999, 2011 and 2003.</p>
         <p>Losses cluster. Downingtown has the most claims (390, $8.3 million), followed by Pocopson, West Chester, Avondale and Tredyffrin. FEMA lists <b>223 properties</b> in the county that have flooded more than once; 57 are in Downingtown, and only 4 county-wide are recorded as mitigated.</p>
@@ -103,7 +103,7 @@
       </article>
 
       <article class="chap" data-v="why">
-        <p class="cnum">3 of 7</p>
+        <p class="cnum">3 of 8</p>
         <h2>Why the Brandywine floods</h2>
         <dl class="reasons">
           <dt>Steep land</dt><dd>Piedmont valleys funnel water quickly toward Chadds Ford and Wilmington.</dd>
@@ -116,7 +116,7 @@
       </article>
 
       <article class="chap" data-v="plan">
-        <p class="cnum">4 of 7</p>
+        <p class="cnum">4 of 8</p>
         <h2>What the 2025 Flood Study recommends</h2>
         <p>The Brandywine Conservancy, the Chester County Water Resources Authority and the University of Delaware's Water Resources Center assessed about 300 sites. Their main recommendations:</p>
         <ul>
@@ -131,7 +131,7 @@
       </article>
 
       <article class="chap" data-v="since">
-        <p class="cnum">5 of 7</p>
+        <p class="cnum">5 of 8</p>
         <h2>What has happened since</h2>
         <ul>
           <li><b>Dams.</b> Two of the four recommended dam removals are done, the latest just upstream of the Brandywine Museum in October 2026. The Beaver Creek and Hibernia flood-control dams were rehabilitated in 2020–22.</li>
@@ -139,12 +139,13 @@
           <li><b>Downingtown.</b> FEMA approved $2.9 million to buy out nine flood-damaged buildings; a second $2.8 million request for nine more is pending. The Borough hired GEI Consultants for a flood-mitigation study, without its optional 2D-modeling task, and has a $375,000 state grant for work at Beaver Creek and Mary Street.</li>
           <li><b>Coatesville.</b> Design is under way to replace the Gibbons Run culvert, with construction estimated at about $9 million.</li>
         </ul>
+        <figure class="sincechart"><div id="sinceChart"></div><figcaption>Dollars for Brandywine-area flood work since Ida, by project and status. Hover a bar for details.</figcaption></figure>
         <p>For most of the rest there is no timetable and no identified funding. In October 2026 the Philadelphia Inquirer reported that federal money is drying up.</p>
         <p class="src-line">Sources: <a href="https://www.inquirer.com/news/brandywine-flooding-ida-20261024.html" target="_blank" rel="noopener">Philadelphia Inquirer, Oct 2026</a>; FEMA Hazard Mitigation Assistance records; municipal records. Every item is on the <a href="#projects">Projects</a> page.</p>
       </article>
 
       <article class="chap" data-v="models">
-        <p class="cnum">6 of 7</p>
+        <p class="cnum">6 of 8</p>
         <h2>A model that remembers Ida, and can test what comes next</h2>
         <p>Six linked 2D flood models now cover the Brandywine above Chadds Ford, 292 square miles, with the flood-control dams built in. The map shows the modeled Ida flood through Downingtown. Each tag is how far the model's water level lands from a surveyed USGS high-water mark.</p>
         <figure class="hwmplot"><div id="hwmPlot"></div><figcaption>Model minus surveyed mark, in feet, at the 12 USGS marks from Rte 322 (left) up to Dowlin Forge (right). The band is ±1 ft.</figcaption></figure>
@@ -156,8 +157,20 @@
         <p class="note-sm">Screening tools, not engineering work. Every comparison is on the <a href="#checks">Checks page</a>.</p>
       </article>
 
+      <article class="chap" data-v="mary">
+        <p class="cnum">7 of 8</p>
+        <h2>What one project does</h2>
+        <p>The first project tested in the models is the floodplain cut at Mary Street in Downingtown (purple). In the 100-year storm it lowers the flood by 1 to 1.8 feet right beside the site and by up to half a foot a few blocks upstream.</p>
+        <ul>
+          <li><b>Green</b> is where the water would be lower with the project; darker is a bigger drop.</li>
+          <li><b>Pale blue</b> is the rest of the 100-year flood, where the project makes less than a tenth of a foot of difference.</li>
+          <li>Nowhere downstream gets meaningfully higher. The benefit stays local, which is exactly what a town needs to know before it pays for design.</li>
+        </ul>
+        <p class="note-sm">The same test can be run for the Barnston Dam upgrade, a bridge replacement or a buyout area. Details on the <a href="#technical">Technical</a> page.</p>
+      </article>
+
       <article class="chap" data-v="next">
-        <p class="cnum">7 of 7</p>
+        <p class="cnum">8 of 8</p>
         <h2>Where to go from here</h2>
         <div class="paths">
           <a href="#places"><b>Places</b><span>Every municipality's flood history, projects, documents and modeled flooding. Look up an address.</span></a>
@@ -490,6 +503,6 @@
     <div><b>About</b><a href="#about">Disclaimer and license</a><a href="#news">What's new</a><a href="https://github.com/scott-jeffers/exton-stormwater" target="_blank" rel="noopener">Source on GitHub</a><span class="upd">Updated Nov 28, 2026 · content CC BY 4.0</span></div>
   </div>
 </footer>
-<script src="app.js?v=20261129b"></script>
+<script src="app.js?v=20261129c"></script>
 </body>
 </html>
