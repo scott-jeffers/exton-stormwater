@@ -39,7 +39,7 @@ function hwmSmart(map) {
 $('draft').onclick = e => e.currentTarget.classList.toggle('open');
 
 // ---- Brandywine reference data
-const IMGV = '20261129c';
+const IMGV = '20261129d';
 const MODELNAME = {M01: 'Valley Creek (Exton)', M03: 'Upper East Branch', M12: 'Buck & Doe Run', M02: 'Downingtown', M04: 'Coatesville', M05: 'Main stem'};
 const MODELORDER = ['M03', 'M01', 'M12', 'M02', 'M04', 'M05'];
 const STORMS = [{id: 'p19w', name: 'Ida 2021, best match (radar rain, wet ground)'}, {id: 'p17', name: '100-year, 24-hour storm'}, {id: 'p14', name: '10-year, 24-hour storm'}, {id: 'p03', name: '10-year, 6-hour storm'}, {id: 'p19', name: 'Ida 2021, radar rain, normal ground'}];
@@ -764,11 +764,11 @@ function initChecks() {
     const F = [
       ['East Branch at Dowlin Forge (60 sq mi, ' + usgsLink('01480700') + ')', 5505, 11591, 'FEMA 100-yr 6,549', q('M03', 'p14'), q('M03', 'p17')],
       ['East Branch below Downingtown (90 sq mi, ' + usgsLink('01480870') + ')', 7578, 14861, 'At the confluence (123 sq mi): 10-yr 8,417 / 100-yr 12,605', 7050, 17400],
-      ['West Branch at Coatesville (' + usgsLink('01480500') + ')', 5145, 11510, '', 5180, null],
-      ['West Branch at Modena (' + usgsLink('01480617') + ')', 6481, 13720, '', 6200, null],
+      ['West Branch at Coatesville (' + usgsLink('01480500') + ')', 5145, 11510, '', 5180, 13750],
+      ['West Branch at Modena (' + usgsLink('01480617') + ')', 6481, 13720, '', 6200, 16550],
       ['Brandywine at Chadds Ford (287 sq mi, ' + usgsLink('01481000') + ')', 15434, 31913, '10-yr 17,137 / 100-yr 32,711', null, null]];
     $('cFlow').innerHTML = '<tr><th>Location</th><th class="n">Gauge 10-yr</th><th class="n">Gauge 100-yr</th><th>Flood Study</th><th class="n">Model 10-yr</th><th class="n">Model 100-yr</th></tr>' +
-      F.map(f => `<tr><td>${f[0]}</td><td class="n">${fmt(f[1])}</td><td class="n">${fmt(f[2])}</td><td class="fine">${f[3]}</td><td class="n">${f[4] ? ([7050, 5180, 6200].includes(f[4]) ? '~' : '') + fmt(f[4]) + '<br>' + pct(f[4], f[1]) : '<span class="fine">not yet run</span>'}</td><td class="n">${f[5] ? (f[5] === 17400 ? '~' : '') + fmt(f[5]) + '<br>' + pct(f[5], f[2]) : '<span class="fine">not yet run</span>'}</td></tr>`).join('');
+      F.map(f => `<tr><td>${f[0]}</td><td class="n">${fmt(f[1])}</td><td class="n">${fmt(f[2])}</td><td class="fine">${f[3]}</td><td class="n">${f[4] ? ([7050, 5180, 6200].includes(f[4]) ? '~' : '') + fmt(f[4]) + '<br>' + pct(f[4], f[1]) : '<span class="fine">not yet run</span>'}</td><td class="n">${f[5] ? ([17400, 13750, 16550].includes(f[5]) ? '~' : '') + fmt(f[5]) + '<br>' + pct(f[5], f[2]) : '<span class="fine">not yet run</span>'}</td></tr>`).join('');
     $('cRain').innerHTML = '<tr><th>Rain gauge</th><th class="n">Gauge</th><th class="n">Radar</th><th class="n">Diff</th></tr>' + RAIN.map(x => `<tr><td>${x[0]}</td><td class="n">${x[1].toFixed(2)}</td><td class="n">${x[2].toFixed(2)}</td><td class="n">${pct(x[2], x[1])}</td></tr>`).join('');
     $('cHwm').innerHTML = '<tr><th>High-water mark (East Branch)</th><th class="n">Ida mark</th><th class="n">Even rain</th><th class="n">Radar, normal ground</th><th class="n">Radar, wet ground</th><th>USGS mark</th></tr>' +
       HWM.map(h => `<tr><td>${h[0]}</td><td class="n">${h[3].toFixed(1)}</td><td class="n">${h[5].toFixed(1)} <span class="neg">(${(h[5] - h[3]).toFixed(1)})</span></td><td class="n">${h[6].toFixed(1)} <span class="neg">(${(h[6] - h[3]).toFixed(1)})</span></td><td class="n"><b>${h[7].toFixed(1)}</b> <span class="neg">(${(h[7] - h[3]).toFixed(1)})</span></td><td class="fine">${h[4]}</td></tr>`).join('');
