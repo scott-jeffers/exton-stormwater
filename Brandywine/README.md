@@ -3,32 +3,21 @@
 A static web page with no build step. Open `index.html` directly, or host the folder on any static web host. GitHub Pages serves it from the `main` branch.
 
 ## What it shows
-- **Rain:** what has fallen (NOAA MRMS), and the NWS forecast for the next 6 hr, 1 day, 3 days, 5 days and 7 days. Each total is compared to a NOAA Atlas 14 design storm ("about a 10-year storm"). The forecast map layer also offers 2 days.
-- **Radar:** current radar and a 50-minute loop, both off by default.
-- **Alerts:** NWS warning areas.
-- **Gauges:**
-  - one marker per site, with live USGS stage and flow, the last 2 days, and a USGS link;
-  - where NWS forecasts the site, the NOAA hydrograph and a link to the NOAA gauge viewer.
-- **Flood map:** HEC-RAS maximum depth for the design storm picked in the dropdown. The automatic match picks the modeled storm closest to the NWS rain forecast, once that forecast reaches about a 2-year storm.
-- **Critical only / Everything:** thresholds that control which roads, crossings and buildings are flagged.
+- **Conditions:** NWS alerts, rain that has fallen (NOAA MRMS) and the NWS rain forecast compared with NOAA Atlas 14, and live readings at the five NWS flood-stage gauges.
+- **Flood maps:** HEC-RAS peak depths for the 10-year 6-hr, 10-year 24-hr and 100-year 24-hr storms and the Ida 2021 replay, with flooded roads, over-topped crossings and buildings with water alongside. "Follow the NWS rain forecast" picks the closest modeled storm. Exports for SARTopo / CalTopo and a road-closure CSV.
+- **River gauges:** for Honey Brook, Coatesville, Modena, Downingtown and Chadds Ford, a map colored by the NWS stage at which each spot first gets wet (Action, Minor, Moderate, Major), a slider for any stage, NWS impact statements and the live and forecast readings.
+- **Hurricane Ida:** USGS high-water marks with field photos and the USGS mapped extent (loaded from the Flood Atlas folder).
+- **Map:** MapLibre GL with a 3D mode (tilt, terrain and OpenFreeMap 3D buildings; flagged buildings raised in color), radar and radar loop, forecast rain, FEMA flood zones, model areas.
+- **Model downloads:** bottom-left of the map, linking the HEC-RAS projects in the v0.9 release.
 
-| | Critical only | Everything |
-|---|---|---|
-| Roads | 2 ft+ of water over 150 ft+ (evacuation and major roads: 1 ft+ over 50 ft+) | 1 ft+ over 50 ft+ |
-| Crossings under a mapped road | 1 ft+ over the road | ½ ft+ |
-| Buildings | 3 ft+ of water alongside | 1½ ft+ |
-| Shaded depth | 1 ft+ | ½ ft+ |
-
-- **FEMA flood zones:** the effective NFHL zones, embedded in the page.
-- **Model layers:** storm sewers, outfalls, road crossings, the watershed and streams.
-- **Exports:** a GeoJSON for SARTopo / CalTopo and a CSV of roads to close.
-- **Defaults:** imagery background map, legend collapsed.
+## Flood-stage maps
+`tools/flood_stage_maps.py` builds `data/gauges/*.png` and `gauges.json`. For each gauge it traces the river 2.5 to 6 miles around the gauge, takes the peak water-surface profile of each finished model run, and maps it onto 10-ft lidar (height above the river, connected to the channel). The gauge stage sets the level at the gauge, using the USGS datum and a small correction where the model's 10- and 100-year flows can be checked against the USGS rating. Between runs the profile is interpolated; below the smallest run the depth above the channel is scaled down; above the largest it is raised evenly. Each pixel stores the lowest stage that wets it. These are screening maps, not surveyed flood limits.
 
 ## Brandywine notes
 - Five linked HEC-RAS 2D models (Upper East Branch, Buck/Doe Run, Downingtown, Coatesville, main stem). Scenarios merge the models that have finished each storm; `meta.models` in each scenario file lists them.
-- FEMA zones are drawn live from FEMA's NFHL map service, not embedded.
+- FEMA zones are drawn live from FEMA's NFHL map service.
 - Storm sewers are not modeled. Road flags come from a 30-ft depth grid on bare-earth lidar; runs that sit 8 ft+ below the road on both sides (bridge spans) are dropped.
-- Built by `floodwatch_export.py` in the model workspace.
+- Storm files are built by `tools/floodwatch_export.py` (paths at the top point at the model workspace).
 
 ## Data
 - `data/model_layers.js`: watershed, streams, crossings, pipes, outfalls, municipalities and Atlas 14 values.

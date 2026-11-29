@@ -130,8 +130,11 @@ for m in have0:
     f = f'out/{m}_{plan}_bldg.geojson'
     if not os.path.exists(f): continue
     b = gpd.read_file(f); c = b.geometry.representative_point()
-    for p, d, mu in zip(c, b.d, b.iloc[:, 1]):
-        out_b.append({'type': 'Feature', 'geometry': {'type': 'Point', 'coordinates': [round(p.x, 6), round(p.y, 6)]}, 'properties': {'upi': str(mu), 'max_ft': round(float(d), 2)}})
+    for p, d, mu, poly in zip(c, b.d, b.iloc[:, 1], b.geometry):
+        if d < 1.5: continue
+        pg = max(getattr(poly, 'geoms', [poly]), key=lambda q: q.area).simplify(0.000005)
+        fp = [[round(x, 6), round(y, 6)] for x, y in pg.exterior.coords]
+        out_b.append({'type': 'Feature', 'geometry': {'type': 'Point', 'coordinates': [round(p.x, 6), round(p.y, 6)]}, 'properties': {'upi': str(mu), 'max_ft': round(float(d), 2), 'fp': fp}})
 if vcs:
     for f in vcs['roads']['features']:
         if f['properties']['max_ft'] >= 1.0: out_roads.append(f)
