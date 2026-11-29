@@ -432,3 +432,5 @@ body.fs-open{overflow:hidden}
 .sc-hi .chip{margin-right:6px}
 .score .fine{margin:6px 0 0}
 .fz{display:block;font-size:11px;color:#5d6c78;margin:2px 0 0 18px}.fz i{display:inline-block;width:10px;height:8px;margin:0 3px 0 6px;vertical-align:0;border:1px solid #ccc}.fz i:first-child{margin-left:0}.fz i.fw{background:repeating-linear-gradient(45deg,#f4a6a6 0 2px,#b3f2fb 2px 4px)}
+/* iPhone Safari: 16px form text stops zoom-on-focus; finger-sized filter chips */
+@media (max-width:900px){input,select,textarea{font-size:16px!important}.filters button{min-height:38px;padding-top:8px;padding-bottom:8px}}
