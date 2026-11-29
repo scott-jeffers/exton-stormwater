@@ -368,3 +368,14 @@ footer.site .upd{display:block;margin-top:10px;font-size:12.5px;color:#8fa0ad}
 .hwmpop td{padding:1px 8px 1px 0;vertical-align:top}
 .hwmpop .fine{font-size:11.5px;color:#5d6c78;margin:4px 0}
 @media (max-width:600px){.idastrip figcaption{font-size:11px}.hwmpop .hph img{height:90px}}
+
+/* story: model-vs-mark tags and strip plot */
+.dtag{display:flex;align-items:center;gap:4px;white-space:nowrap;font:600 12px/1 "Public Sans",system-ui,sans-serif;color:#16232e}
+.dtag i{width:10px;height:10px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(22,35,46,.35);flex:none}
+.dtag b{background:#fff;border-radius:3px;padding:2px 5px;box-shadow:0 1px 2px rgba(22,35,46,.25)}
+.dtag.ok i{background:#2f6b4f}.dtag.off i{background:#b7862b}
+.dtag.ok b{color:#2f6b4f}.dtag.off b{color:#8a5f12}
+.hwmplot{margin:14px 0 10px}
+.hwmplot svg{width:100%;height:auto;display:block}
+.hwmplot figcaption{font-size:12px;color:#5d6c78;line-height:1.4;margin-top:2px}
+.dtagm{overflow:visible}.dtagm .dtag{position:absolute;left:0;top:0}.dtagm .dtag.l{flex-direction:row-reverse;left:auto;right:0}

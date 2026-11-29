@@ -112,9 +112,9 @@ function hwmPopup(h) {
     `<tr><td>Mark quality</td><td>${esc(h.q)}${h.type ? ', ' + esc(h.type.toLowerCase()) : ''}</td></tr></table>` +
     `<p class="fine">USGS mark ${esc(h.id)}${h.ph.length ? ', photo by USGS field crew, Sept 2021' : ''}. <a href="https://www.sciencebase.gov/catalog/item/63a32236d34e176674f520be" target="_blank" rel="noopener">Data ↗</a></p></div>`;
 }
-function hwmLayer() {
+function hwmLayer(small) {
   const g = L.layerGroup();
-  idaHwm.then(H => H.forEach(h => L.circleMarker([h.lat, h.lon], {radius: h.ph.length ? 6 : 4, color: '#a3361f', weight: 2, fillColor: h.ph.length ? '#a3361f' : '#fff', fillOpacity: 1})
+  idaHwm.then(H => H.forEach(h => L.circleMarker([h.lat, h.lon], {radius: small ? (h.ph.length ? 4 : 3) : (h.ph.length ? 6 : 4), color: '#a3361f', weight: 2, fillColor: h.ph.length ? '#a3361f' : '#fff', fillOpacity: 1})
     .bindPopup(() => hwmPopup(h), {maxWidth: popW(), minWidth: 220}).addTo(g)));
   return g;
 }
@@ -158,17 +158,22 @@ function initStory() {
     const bridges = projLayer(p => p.status === 'Recommended' && p.type === 'Bridge / culvert' || p.id.startsWith('DAM') || p.id === 'FS-BARN');
     const recs = projLayer(p => ['Recommended', 'Further study', 'Applied'].includes(p.status));
     const since = projLayer(p => ['Complete', 'Underway', 'Funded', 'Applied'].includes(p.status));
-    const hwm = L.layerGroup(HWM.map(h => L.circleMarker([h[1], h[2]], {radius: 8, color: '#7c2d12', weight: 2, fillColor: Math.abs(h[7] - h[3]) <= 1 ? '#2f6b4f' : '#b7862b', fillOpacity: 1})
-      .bindTooltip(`${h[0]}<br>Ida mark ${h[3]} ft · model ${h[7]} ft (${(h[7] - h[3]).toFixed(1)})`, {direction: 'left', permanent: !isPhone()})));
+    const depthL = plan => { const g = L.layerGroup(); results.then(() => Object.values(R.runs).filter(r => r.plan === plan).forEach(r => L.imageOverlay('results/img/' + r.model + '_' + plan + '.png', r.bounds, {opacity: .85, interactive: false}).addTo(g))); return g; };
+    const ida = depthL('p19w'), q100 = depthL('p17');
+    const dtag = (h, k) => { const d = h[7] - h[3], ok = Math.abs(d) <= 1, left = k === 1;
+      return L.marker([h[1], h[2]], {icon: L.divIcon({className: 'dtagm', iconSize: [10, 10], iconAnchor: [5, 5], html: `<span class="dtag ${ok ? 'ok' : 'off'}${left ? ' l' : ''}"><i style="background:${ok ? '#2f6b4f' : '#b7862b'}"></i><b>${d > 0 ? '+' : d < 0 ? '−' : ''}${Math.abs(d).toFixed(1)}</b></span>`})})
+        .bindPopup(`<b>${esc(h[0])}</b><br>USGS mark ${esc(h[4])}<br>Ida mark ${h[3].toFixed(1)} ft · model ${h[7].toFixed(1)} ft (NAVD88)<br><b>${d > 0 ? 'Model ' + d.toFixed(1) + ' ft high' : d < 0 ? 'Model ' + (-d).toFixed(1) + ' ft low' : 'Exact'}</b>`, {maxWidth: popW()}); };
+    const hwm = L.layerGroup(HWM.map((h, k) => dtag(h, k)));
+    drawHwmPlot();
     const maryL = mary ? L.geoJSON(mary, {style: {color: '#4b3f8f', weight: 2, fillColor: '#7a68b8', fillOpacity: .4}}).bindTooltip('Mary Street floodplain cut (tested)') : L.layerGroup();
     const V = {
-      ida: {layers: [outlines, gauges, towns, hwmLayer()], fit: bwB, leg: '<b>Ida peak flows</b> at USGS river gauges (cubic feet per second)<br><span style="color:#1d5c73">▭</span> Brandywine above Chadds Ford<br>' + hwmLegend},
+      ida: {layers: [outlines, towns, hwmLayer(true), gauges], fit: bwB, leg: '<b>Ida peak flows</b> at USGS river gauges (cubic feet per second)<br><span style="color:#1d5c73">▭</span> Brandywine above Chadds Ford<br>' + hwmLegend},
       history: {layers: [nfL, countyL], fit: countyL.getBounds(), leg: nfipLegend()},
-      why: {layers: [outlines, bridges, towns], fit: bwB, leg: '<b>Flood Study priority crossings and dams</b><br>' + statusLegend(['Complete', 'Recommended'])},
+      why: {layers: [outlines, q100, bridges, towns], fit: bwB, leg: '<b>Modeled 100-year flood</b> (blue) and the Flood Study\'s priority crossings and dams<br>' + statusLegend(['Complete', 'Recommended'])},
       plan: {layers: [outlines, recs, towns], fit: bwB, leg: '<b>Flood Study recommendations</b><br>' + statusLegend(['Recommended', 'Further study', 'Applied'])},
       since: {layers: [countyL, since, towns], fit: countyL.getBounds(), leg: '<b>Done, under way or funded</b><br>' + statusLegend(['Complete', 'Underway', 'Funded', 'Applied'])},
-      models: {layers: [hwm, maryL, outlines], fit: L.latLngBounds([[39.99, -75.725], [40.043, -75.695]]), leg: '<b>Ida high-water marks, Downingtown</b><br><span style="color:#2f6b4f">●</span> model within 1 ft · <span style="color:#b7862b">●</span> model more than 1 ft off<br><span style="color:#4b3f8f">■</span> Mary Street cut (tested)'},
-      next: {layers: [outlines, since, recs], fit: bwB, leg: statusLegend(['Complete', 'Underway', 'Funded', 'Applied', 'Recommended', 'Further study'])}};
+      models: {layers: [ida, maryL, hwm], fit: L.latLngBounds([[39.993, -75.722], [40.041, -75.692]]), leg: '<b>Modeled Ida flood, Downingtown</b> (darker = deeper)<br><span class="dtag ok" style="position:static;display:inline-flex"><i style="background:#2f6b4f"></i><b>+0.5</b></span> model within 1 ft of the USGS mark (ft)<br><span class="dtag off" style="position:static;display:inline-flex"><i style="background:#b7862b"></i><b>−1.4</b></span> more than 1 ft off<br><span style="color:#4b3f8f">■</span> Mary Street cut (tested)'},
+      next: {layers: [outlines, ida, since, recs], fit: bwB, leg: '<b>Modeled Ida flood</b> (blue) with projects done, under way and recommended<br>' + statusLegend(['Complete', 'Underway', 'Funded', 'Applied', 'Recommended', 'Further study'])}};
     let cur = null; const on = new Set();
     const setV = k => { if (k === cur || !V[k]) return; cur = k; const v = V[k];
       on.forEach(l => { if (!v.layers.includes(l)) { map.removeLayer(l); on.delete(l); } });
@@ -179,6 +184,21 @@ function initStory() {
     document.querySelectorAll('.chap').forEach(c => io.observe(c));
     setV('ida');
   });
+}
+
+
+// model-minus-mark strip for the story
+function drawHwmPlot() {
+  const el = $('hwmPlot'); if (!el) return;
+  const H = HWM.slice(0, 12), W = 520, Ht = 150, L0 = 34, R0 = 10, T = 10, B = 26;
+  const x = i => L0 + i * (W - L0 - R0) / (H.length - 1), y = v => T + (2.5 - v) * (Ht - T - B) / 5;
+  let g = `<svg viewBox="0 0 ${W} ${Ht}" role="img" aria-label="Model minus surveyed high-water mark at 12 USGS marks">`;
+  g += `<rect x="${L0}" y="${y(1)}" width="${W - L0 - R0}" height="${y(-1) - y(1)}" fill="#2f6b4f" opacity=".09"/>`;
+  [-2, -1, 0, 1, 2].forEach(v => g += `<line x1="${L0}" x2="${W - R0}" y1="${y(v)}" y2="${y(v)}" stroke="${v ? '#e3e7eb' : '#9aa6b1'}" stroke-width="1"/><text x="${L0 - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#5d6c78">${v > 0 ? '+' + v : v < 0 ? '−' + (-v) : 0}</text>`);
+  H.forEach((h, i) => { const d = h[7] - h[3], ok = Math.abs(d) <= 1;
+    g += `<line x1="${x(i)}" x2="${x(i)}" y1="${y(0)}" y2="${y(d)}" stroke="${ok ? '#2f6b4f' : '#b7862b'}" stroke-width="2"/><circle cx="${x(i)}" cy="${y(d)}" r="5" fill="${ok ? '#2f6b4f' : '#b7862b'}"><title>${h[0]}: ${d > 0 ? '+' : ''}${d.toFixed(1)} ft</title></circle>`; });
+  g += `<text x="${L0}" y="${Ht - 6}" font-size="11" fill="#5d6c78">Rte 322</text><text x="${(x(4) + x(8)) / 2}" y="${Ht - 6}" font-size="11" fill="#5d6c78" text-anchor="middle">downtown bridges</text><text x="${W - R0}" y="${Ht - 6}" font-size="11" fill="#5d6c78" text-anchor="end">Dowlin Forge</text></svg>`;
+  el.innerHTML = g;
 }
 
 // =================================================================== projects

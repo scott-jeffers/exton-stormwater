@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="style.css?v=20261128i">
+<link rel="stylesheet" href="style.css?v=20261129b">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -145,14 +145,15 @@
 
       <article class="chap" data-v="models">
         <p class="cnum">6 of 7</p>
-        <h2>A way to test projects before building them</h2>
-        <p>Six linked 2D flood models now cover the Brandywine above Chadds Ford, 292 square miles, with the region's flood-control dams built in. They are free to download and review.</p>
+        <h2>A model that remembers Ida, and can test what comes next</h2>
+        <p>Six linked 2D flood models now cover the Brandywine above Chadds Ford, 292 square miles, with the flood-control dams built in. The map shows the modeled Ida flood through Downingtown. Each tag is how far the model's water level lands from a surveyed USGS high-water mark.</p>
+        <figure class="hwmplot"><div id="hwmPlot"></div><figcaption>Model minus surveyed mark, in feet, at the 12 USGS marks from Rte 322 (left) up to Dowlin Forge (right). The band is ±1 ft.</figcaption></figure>
         <ul>
-          <li><b>They reproduce Ida reasonably well.</b> With radar rainfall and ground already soaked by earlier rain, the model is within a foot of 8 of the 12 surveyed USGS high-water marks from Downingtown to Dowlin Forge, and 1.4 to 1.8 feet low between Pennsylvania Ave and the Rte 30 Bypass. That run carries somewhat more water than the gauge measured, so the soil setting and the bridges are the next steps.</li>
-          <li><b>They can test a project.</b> The first test, a floodplain cut at Mary Street, lowers the 100-year flood by about a foot near the site but makes no difference at the Downingtown bridges. Smaller, more frequent storms are next.</li>
-          <li><b>They fill a gap.</b> Downingtown's study left out 2D modeling; these models can supply it.</li>
+          <li><b>Close where it counts.</b> Within a foot at 8 of the 12 marks. It runs 1.4–1.8 ft low from Pennsylvania Ave to the Rte 30 Bypass, where the bridges are not yet modeled.</li>
+          <li><b>Ready to test projects.</b> The Mary Street floodplain cut lowers the 100-year flood about a foot near the site, with no change downstream. Any proposal can be screened the same way before design money is spent.</li>
+          <li><b>Open to everyone.</b> The models are <a href="https://github.com/scott-jeffers/exton-stormwater/releases/tag/brandywine-models-v0.9" target="_blank" rel="noopener">free to download and rerun</a>, so engineers can check the work.</li>
         </ul>
-        <p class="note-sm">Screening tools, not engineering work. The <a href="#checks">checks against gauges and high-water marks</a> show how well they match.</p>
+        <p class="note-sm">Screening tools, not engineering work. Every comparison is on the <a href="#checks">Checks page</a>.</p>
       </article>
 
       <article class="chap" data-v="next">
@@ -489,6 +490,6 @@
     <div><b>About</b><a href="#about">Disclaimer and license</a><a href="#news">What's new</a><a href="https://github.com/scott-jeffers/exton-stormwater" target="_blank" rel="noopener">Source on GitHub</a><span class="upd">Updated Nov 28, 2026 · content CC BY 4.0</span></div>
   </div>
 </footer>
-<script src="app.js?v=20261129a"></script>
+<script src="app.js?v=20261129b"></script>
 </body>
 </html>
