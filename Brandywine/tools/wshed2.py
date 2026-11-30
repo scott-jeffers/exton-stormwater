@@ -75,7 +75,7 @@ def run(m):
         X2, Y2 = TM.transform(GX.ravel(), GY.ravel()); _, k = KT.query(np.c_[X2, Y2]); s = sts[k]
         Zc = np.where(s < cuts[0], 0, np.where(s < cuts[1], 1, 2)).astype('uint8').reshape(hc, wc)
     # smooth peak water surface of each design run on the coarse grid
-    WSc = {}; FLc = {}
+    WSc = {}; FLc = {}; FWc = {}
     t = Transformer.from_crs(2272, 3857, always_xy=True)
     for p in DESIGN:
         if not have(m, p): continue
@@ -87,10 +87,13 @@ def run(m):
         WSc[p] = a
         # where this run is real flooding (model cell 1 ft+ deep at its low point), not the thin rain sheet on dry ground
         cd = np.where(ok, C['wse'] - C['zmin'], 0); _, nn = cKDTree(np.c_[cx, cy]).query(np.c_[GX.ravel(), GY.ravel()], distance_upper_bound=60)
-        fl = np.zeros(nn.shape, bool); g = nn < len(cd); fl[g] = cd[nn[g]] >= 1.0
+        fl = np.zeros(nn.shape, bool); g = nn < len(cd); fl[g] = cd[nn[g]] >= 2.0
         FLc[p] = ndimage.binary_dilation(fl.reshape(hc, wc), iterations=3)       # ~40 m margin for the rise to spread
+        # cells this run actually floods (0.5 ft+ at the low point): river/creek water, not the rain film on every cell
+        fw = np.zeros(nn.shape, bool); fw[g] = cd[nn[g]] >= 1.0
+        FWc[p] = ndimage.binary_dilation(fw.reshape(hc, wc), iterations=1)
     # per level: an effective water surface (coarse) and a depth factor per zone
-    LW = np.full((5, hc, wc), np.nan, 'float32'); LF = np.ones((5, hc, wc), 'float32')
+    LW = np.full((5, hc, wc), np.nan, 'float32'); LF = np.ones((5, hc, wc), 'float32'); LM = np.zeros((5, hc, wc), 'uint8')
     used = {}
     for gi, g in enumerate(GORDER):
         zm = Zc == gi
@@ -101,12 +104,15 @@ def run(m):
         used[g] = runs; Wk = np.array([Wg[p] for p in runs]); WS = [WSc[p] for p in runs]
         for li, stage in enumerate(LEVELS[gi]):
             tt = lvl(stage)
-            if tt <= Wk[0]: w = WS[0]; LF[li][zm] = max(0.0, (tt - bedg) / max(0.1, Wk[0] - bedg))
-            elif tt >= Wk[-1]: w = WS[-1] + min(3.0, tt - Wk[-1]) * FLc[runs[-1]]      # raise only the flooded areas
+            if tt <= Wk[0]: w = WS[0]; LF[li][zm] = max(0.0, (tt - bedg) / max(0.1, Wk[0] - bedg)); fm = FWc[runs[0]]
+            elif tt >= Wk[-1]: w = WS[-1] + min(3.0, tt - Wk[-1]) * FLc[runs[-1]]; fm = FWc[runs[-1]] | FLc[runs[-1]]      # raise only the flooded areas
             else:
-                k = int(np.searchsorted(Wk, tt)) - 1; fr = (tt - Wk[k]) / max(1e-6, Wk[k + 1] - Wk[k]); w = WS[k] + fr * (WS[k + 1] - WS[k])
-            LW[li][zm] = w[zm]
-    del WSc, FLc, GX, GY
+                k = int(np.searchsorted(Wk, tt)) - 1; fr = (tt - Wk[k]) / max(1e-6, Wk[k + 1] - Wk[k]); w = WS[k] + fr * (WS[k + 1] - WS[k]); fm = FWc[runs[k + 1]]
+            LW[li][zm] = w[zm]; LM[li][zm] = fm[zm]
+    del WSc, FLc, FWc, GX, GY
+    sb = gpd.GeoSeries([poly], crs=3857).to_crs(2272).total_bounds
+    stl = gpd.read_file('/home/claude/bm/gis/streams.gpkg', bbox=tuple(sb)); stl = stl[stl.STREAM_ORD >= 2].geometry.buffer(8).to_crs(3857)
+    SM = np.zeros((H, W), bool)
     first = np.zeros((H, W), 'uint8'); zone = np.zeros((H, W), 'uint8')
     S = 512
     for a in range(0, H, S):
@@ -115,12 +121,14 @@ def run(m):
         rr, cc = np.mgrid[a:a + h, 0:W].astype('float32'); crd = [rr / CO, cc / CO]
         ins = rasterize([(poly, 1)], out_shape=(h, W), transform=ts, dtype='uint8') == 1
         fz = ndimage.map_coordinates(Zc, crd, order=0, mode='nearest')
+        SM[a:a + h] = rasterize([(g, 1) for g in stl if g is not None and not g.is_empty], out_shape=(h, W), transform=ts, dtype='uint8', all_touched=True) == 1
         blk = np.zeros((h, W), 'uint8')
         for li in range(4, -1, -1):                    # highest level first, lower levels overwrite
             w = ndimage.map_coordinates(LW[li], crd, order=1, mode='nearest', cval=np.nan)
             fct = ndimage.map_coordinates(LF[li], crd, order=0, mode='nearest')
             d = (w - G) * fct
-            blk[ins & np.isfinite(d) & (d >= MIN_FT)] = li + 1
+            fmk = ndimage.map_coordinates(LM[li], crd, order=0, mode='nearest') == 1
+            blk[ins & fmk & np.isfinite(d) & (d >= MIN_FT)] = li + 1
         first[a:a + h] = blk; zone[a:a + h] = np.where(blk > 0, fz, 0)
         del G, rr, cc, w, d, fz
     # drop specks under 1/4 acre at every level (levels nest, so test each cumulative extent)
@@ -130,11 +138,11 @@ def run(m):
         mk = (first > 0) & (first <= li)
         lab, n = ndimage.label(mk, structure=np.ones((3, 3), bool))
         if n:
-            sz = np.bincount(lab.ravel(), minlength=n + 1) * ga / 4046.86     # (ndimage.sum would copy the grid to float64)
-            k = sz >= SPECK_AC; k[0] = False
+            # keep only flooding connected to a mapped creek or river channel (drops isolated ponding and specks)
+            k = np.bincount(lab[SM], minlength=n + 1) > 0; k[0] = False
             keep_first[k[lab]] = li                    # smallest level whose extent keeps the pixel
         del lab, mk
-    first = keep_first; zone[first == 0] = 0
+    first = keep_first; zone[first == 0] = 0; del SM
     prof = dict(driver='GTiff', height=H, width=W, count=2, dtype='uint8', crs='EPSG:3857', transform=tr, nodata=0, compress='deflate', tiled=True, blockxsize=256, blockysize=256)
     with rasterio.open(f'ws2/{m}.tif', 'w', **prof) as o: o.write(first, 1); o.write(zone, 2)
     print(m, 'runs', used, 'px by level', [int((first == k).sum()) for k in range(1, 6)], flush=True)
@@ -151,7 +159,7 @@ def summary(cur):
     G = '/home/claude/exton-stormwater/Brandywine/data/gauges'
     Image.fromarray(img, 'RGBA').save(f'{G}/watershed.png', optimize=True)
     J = json.load(open(f'{G}/watershed.json'))
-    J.update({'bounds': [[round(s_, 6), round(w_, 6)], [round(n_, 6), round(e_, 6)]], 'levels': LEVELS, 'tiles': 'data/gauges/wstiles', 'method': 'lidar z16, 0.25 ft, specks < 1/4 acre removed'})
+    J.update({'bounds': [[round(s_, 6), round(w_, 6)], [round(n_, 6), round(e_, 6)]], 'levels': LEVELS, 'tiles': 'data/gauges/wstiles', 'method': 'lidar z16, 0.25 ft, model-flooded cells (1 ft+) connected to a creek', 'creek': True})
     json.dump(J, open(f'{G}/watershed.json', 'w'), separators=(',', ':'))
     print('summary', img.shape)
 
