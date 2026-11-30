@@ -95,6 +95,11 @@ a{color:var(--river)}
 .switch input:checked+.track::after{transform:translateX(16px)}
 .switch input:focus-visible+.track{outline:2px solid var(--river);outline-offset:2px}
 .storms{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.storms:has(.sgroup){display:block}
+.sgroup+.sgroup{margin-top:14px}
+.sg-h{font-size:12.5px;font-weight:600;color:var(--muted);margin:0 0 6px}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+a.grow{text-decoration:none;color:inherit}
 .storm{position:relative;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:10px 11px 9px;cursor:pointer;min-height:76px}
 .storm:hover{border-color:#a9bccb}
 .storm.on{border-color:var(--river);box-shadow:0 0 0 3px rgba(23,105,143,.14)}
@@ -265,7 +270,7 @@ button.kpi:hover{border-color:#b9c7d2}
   .dl .mbtn span{display:none}
   .dl .mbtn{padding:0 10px}
   #legend{right:8px;bottom:26px;max-width:min(240px,calc(100vw - 80px))}
-  .storms{grid-template-columns:1fr 1fr}
+  .storms,.sgrid{grid-template-columns:1fr 1fr}
   .loopbar{top:56px}
   .loopbar input{width:110px}
   .list{max-height:none}
