@@ -356,7 +356,7 @@ function drawScenario() {
 }
 function stormCard(c) {
   const on = c.id === selR || c.id === selL;
-  return `<button class="storm${c.kind === 'combo' || c.event ? ' ida' : ''}${on ? ' on' : ''}" role="radio" aria-checked="${on}" data-id="${c.id}">
+  return `<button class="storm${c.event || (c.kind === 'combo' && !RIVER) ? ' ida' : ''}${on ? ' on' : ''}" role="radio" aria-checked="${on}" data-id="${c.id}">
     <span class="t">${esc(c.short || c.name)}</span><span class="d">${esc(c.sub || '')}</span><span class="c">${esc(c.coverage || '')}</span></button>`;
 }
 function renderStorms() {
