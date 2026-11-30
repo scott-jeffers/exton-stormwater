@@ -45,11 +45,8 @@ if VC and os.path.exists(f'/home/claude/exton-stormwater/Dashboard/data/scenario
     (s_, w_), (n_, e_) = vcs['bounds']; from pyproj import Transformer
     tm = Transformer.from_crs(4326, 3857, always_xy=True); x0, y0 = tm.transform(w_, s_); x1, y1 = tm.transform(e_, n_)
     vtr = rasterio.transform.from_bounds(x0, y0, x1, y1, v.shape[1], v.shape[0])
-# ---- drop isolated patches under 2 acres (rain ponding in fields and lots), same rule for every model
-from scipy import ndimage as _nd
-_lab, _n = _nd.label(np.isfinite(D) & (D >= 0.5), structure=np.ones((3, 3)))
-_sz = _nd.sum(np.ones_like(_lab), _lab, range(1, _n + 1)) * R * R / 43560
-_small = np.zeros(_n + 1, bool); _small[1:] = _sz < 2.0; D[_small[_lab] | (D < 0.5)] = np.nan
+# ---- same rule as the Atlas: depth 0.5 ft+ (the per-model depth grids already drop specks under 40 cells in depth.py)
+D[D < 0.5] = np.nan
 # ---- display images (web mercator, ~60 ft)
 dt, dw, dh = calculate_default_transform(CRS, 'EPSG:3857', W, H, *bb, resolution=18.3)
 d3 = np.full((dh, dw), np.nan, 'float32')
