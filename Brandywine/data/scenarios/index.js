@@ -25,7 +25,7 @@ window.SCENARIO_INDEX=[
  },
  {
   "id": "10yr-6-hr",
-  "name": "10-year, 6-hr storm",
+  "name": "10-year, 6-hour storm",
   "rp": 10,
   "duration": "6-hr",
   "duration_hr": 6,
@@ -99,7 +99,7 @@ window.SCENARIO_INDEX=[
  },
  {
   "id": "10yr-24-hr",
-  "name": "10-year, 24-hr storm \u2014 upper watershed + Valley Creek",
+  "name": "10-year, 24-hour storm",
   "rp": 10,
   "duration": "24-hr",
   "duration_hr": 24,
@@ -137,7 +137,7 @@ window.SCENARIO_INDEX=[
  },
  {
   "id": "100yr-24-hr",
-  "name": "100-year, 24-hr storm \u2014 upper watershed + Valley Creek",
+  "name": "100-year, 24-hour storm",
   "rp": 100,
   "duration": "24-hr",
   "duration_hr": 24,

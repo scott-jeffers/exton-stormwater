@@ -109,6 +109,8 @@ function addLayers() {
   S('qpf', rast(exportTiles(QPF, 7), {tileSize: 512, attribution: 'NWS WPC'}));
   S('flood', {type: 'image', url: BLANK, coordinates: corners([[39.9, -75.8], [40.0, -75.7]])});
   S('fcat', {type: 'image', url: BLANK, coordinates: corners([[39.9, -75.8], [40.0, -75.7]])});
+  S('wshed', {type: 'image', url: BLANK, coordinates: corners([[39.9, -75.8], [40.0, -75.7]])});
+  S('wshed2', {type: 'image', url: BLANK, coordinates: corners([[39.9, -75.8], [40.0, -75.7]])});
   S('ws', pts(M.watershed)); S('streams', pts(M.streams)); S('munis', pts(M.municipalities)); S('models', pts(M.models)); S('allx', pts(M.crossings));
   S('alerts', pts()); S('roads', pts()); S('xings', pts()); S('bpts', pts()); S('bfp', pts()); S('gauges', pts()); S('hwm', pts()); S('usgsIda', pts()); S('reach', pts());
   RADAR.forEach((f, i) => S('radar' + i, rast(IEM + f + '/{z}/{x}/{y}.png', {attribution: 'NEXRAD via Iowa Environmental Mesonet'})));
@@ -118,6 +120,8 @@ function addLayers() {
   ['past1h', 'past24h', 'past72h'].forEach(k => L({id: k, type: 'raster', source: k, layout: hidden, paint: {'raster-opacity': .7}}));
   L({id: 'qpf', type: 'raster', source: 'qpf', layout: hidden, paint: {'raster-opacity': .62}});
   L({id: 'flood', type: 'raster', source: 'flood', paint: {'raster-opacity': .85, 'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
+  L({id: 'wshed2', type: 'raster', source: 'wshed2', maxzoom: 12.5, layout: hidden, paint: {'raster-opacity': .9, 'raster-fade-duration': 0, 'raster-resampling': 'nearest'}});
+  L({id: 'wshed', type: 'raster', source: 'wshed', minzoom: 12.5, layout: hidden, paint: {'raster-opacity': .85, 'raster-fade-duration': 0, 'raster-resampling': 'nearest'}});
   L({id: 'fcat', type: 'raster', source: 'fcat', layout: hidden, paint: {'raster-opacity': .82, 'raster-fade-duration': 0, 'raster-resampling': 'nearest'}});
   L({id: 'r-imgRoads', type: 'raster', source: 'imgRoads', paint: {'raster-opacity': .9}});
   L({id: 'r-imgLabels', type: 'raster', source: 'imgLabels'});
@@ -191,8 +195,8 @@ const LAYERS = [
   {group: 'Flood model'},
   {id: 'flood', name: 'Flood depth', sw: 'linear-gradient(90deg,#add8f0,#3182ce,#08308c,#3c0a6e)', on: true, opacity: 'flood', add: applyVis, rm: applyVis},
   {id: 'roads', name: 'Flooded roads', sw: '#e0352b', on: true, add: applyVis, rm: applyVis},
-  {id: 'xings', name: 'Culverts and bridges over-topped', sw: '#f08a24', on: true, add: applyVis, rm: applyVis},
-  {id: 'bldg', name: 'Buildings with water alongside', sw: '#f97316', on: true, add: applyVis, rm: applyVis},
+  {id: 'xings', name: 'Culverts and bridges over-topped', sw: '#f08a24', add: applyVis, rm: applyVis},
+  {id: 'bldg', name: 'Buildings with water alongside', sw: '#f97316', add: applyVis, rm: applyVis},
   {id: 'fcat', name: 'NWS flood-stage map (River gauges tab)', sw: 'linear-gradient(90deg,#f5c400,#f08a24,#e0352b,#a23cc8)', on: true, opacity: 'fcat', add: applyVis, rm: applyVis},
   {group: 'Hurricane Ida, 2021'},
   {id: 'hwm', name: 'USGS high-water marks and photos', sw: '#ff7043', add: () => { loadHwm(); vis('hwm', true); }, rm: () => vis('hwm', false)},
@@ -209,12 +213,12 @@ const LAYERS = [
 const state = {};
 // the scenario layers follow the tab: Conditions shows them only when NWS forecasts a real storm, River gauges shows the flood-stage map
 let liveStorm = false;
-function allowed(id) { if (id === 'fcat') return tab === 'gauges' && !!curGauge; if (tab === 'gauges') return false; if (tab === 'now') return liveStorm; return true; }
+function allowed(id) { if (id === 'fcat') return tab === 'gauges' && !!curGauge; if (id === 'wshed') return tab === 'gauges' && !curGauge; if (tab === 'gauges') return false; if (tab === 'now') return liveStorm; return true; }
 function applyVis() {
   if (!map.getLayer('flood')) return;
   vis('flood', !!state.flood && allowed('flood')); vis(['roads', 'roads-case'], !!state.roads && allowed('roads')); vis('xings', !!state.xings && allowed('xings'));
   const b = !!state.bldg && allowed('bldg'); vis(['bpts', 'bpts2'], b); vis('bfp', b && !is3d); vis('bfp3d', b && is3d);
-  vis(['fcat', 'reach'], !!state.fcat && allowed('fcat'));
+  vis(['fcat', 'reach'], !!state.fcat && allowed('fcat')); vis(['wshed', 'wshed2'], !!state.fcat && allowed('wshed'));
 }
 function toggle(id, on) {
   const d = LAYERS.find(x => x.id === id); if (!d || on === !!state[id]) return;
@@ -266,7 +270,7 @@ function setTab(t) {
   ['now', 'flood', 'gauges'].forEach(k => $('pane-' + k).hidden = k !== t);
   document.querySelectorAll('.maplibregl-popup').forEach(p => p.remove());
   applyVis(); renderLegend();
-  if (t === 'gauges' && !curGauge) pickGauge(GAUGE_ORDER[0], true);
+  if (t === 'gauges' && !curGauge) showWatershed(true);
   $('scroll').scrollTop = 0;
 }
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
@@ -282,7 +286,7 @@ let scen = null, vals = null, curScen = null;
 function loadScript(id) {
   return new Promise((res, rej) => {
     if (window.SCENARIO_DATA && window.SCENARIO_DATA[id]) return res(window.SCENARIO_DATA[id]);
-    const s = document.createElement('script'); s.src = 'data/scenarios/' + id + '.js?v=20261130a';
+    const s = document.createElement('script'); s.src = 'data/scenarios/' + id + '.js?v=20261130b';
     s.onload = () => res(window.SCENARIO_DATA[id]); s.onerror = () => rej(new Error('missing ' + id)); document.head.appendChild(s);
   });
 }
@@ -380,7 +384,7 @@ function updateKPIs() {
   $('kBT').textContent = `buildings with ${h(t.bldg)} ft+ alongside`; $('kAT').textContent = `acres under ${t.depth >= 1 ? '1' : '½'} ft+`;
 }
 let listTab = 'roads';
-document.querySelectorAll('[data-list]').forEach(b => b.onclick = () => { listTab = b.dataset.list; document.querySelectorAll('#listSeg button').forEach(x => x.classList.toggle('on', x.dataset.list === listTab)); renderList(); });
+document.querySelectorAll('[data-list]').forEach(b => b.onclick = () => { listTab = b.dataset.list; if (b.classList.contains('kpi')) toggle({crossings: 'xings', buildings: 'bldg', roads: 'roads'}[listTab], true); document.querySelectorAll('#listSeg button').forEach(x => x.classList.toggle('on', x.dataset.list === listTab)); renderList(); });
 const dcls = d => d >= 2 ? ['b-hi', 'Impassable'] : d >= 1 ? ['b-md', 'Hazardous'] : ['b-lo', 'Shallow'];
 function fly(geom) {
   const bb = bboxOf(geom);
@@ -454,13 +458,57 @@ function gaugeRow(lid, cls) {
 }
 function renderGaugePick() {
   if (!GM) return;
-  $('gpick').innerHTML = GAUGE_ORDER.filter(l => GM[l]).map(l => gaugeRow(l, l === curGauge ? 'on' : '')).join('');
+  $('gpick').innerHTML = `<button class="grow ws ${curGauge ? '' : 'on'}" id="gWs"><div><div class="nm">Whole watershed</div><div class="meta">Every area colored by its gauge's NWS flood levels</div></div></button>` + GAUGE_ORDER.filter(l => GM[l]).map(l => gaugeRow(l, l === curGauge ? 'on' : '')).join('');
   $('gpick').querySelectorAll('[data-g]').forEach(b => b.onclick = () => pickGauge(b.dataset.g, true));
+  $('gWs').onclick = () => showWatershed(true);
 }
 function renderNowGauges() {
   if (!GM) return;
   $('nowGauges').innerHTML = GAUGE_ORDER.filter(l => GM[l]).map(l => gaugeRow(l)).join('');
   $('nowGauges').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { setTab('gauges'); pickGauge(b.dataset.g, true); });
+}
+
+// ---- whole-watershed NWS flood-level map: every area colored by the NWS level (at its governing gauge) at which it first floods
+let WS = null, wsVals = null, wsMode = 'all';
+const wsMeta = fetch('data/gauges/watershed.json?v=20261130b').then(r => r.json()).then(j => (WS = j)).catch(() => null);
+const WS_RGB = [null, CATRGB.action, CATRGB.minor, CATRGB.moderate, CATRGB.major, CATRGB.record];
+const levelOf = (gi, stage) => stage == null || !isFinite(stage) ? 0 : WS.levels[gi].filter(v => stage >= v).length;
+function wsLimit(gi) {
+  const lid = WS.gauges[gi];
+  if (wsMode === 'all') return 5;
+  if (wsMode === 'now') return levelOf(gi, liveStage(lid));
+  if (wsMode === 'fc') { const f = nws[lid] && nws[lid].fcPeak; return levelOf(gi, f != null && isFinite(f) ? Math.max(f, liveStage(lid) || 0) : liveStage(lid)); }
+  return +wsMode;      // '1'..'4': every gauge at that NWS level
+}
+function drawWs() {
+  if (!WS || !wsVals) return;
+  const lim = WS.gauges.map((g, i) => wsLimit(i));
+  const c = document.createElement('canvas'); c.width = wsVals.w; c.height = wsVals.h;
+  const x = c.getContext('2d'), img = x.createImageData(wsVals.w, wsVals.h), d = wsVals.d, o = img.data;
+  const K = 4, W2 = Math.ceil(wsVals.w / K), H2 = Math.ceil(wsVals.h / K), low = new Uint8Array(W2 * H2);   // overview: lowest level in each 4x4 block
+  for (let i = 0, px = 0; i < d.length; i += 4, px++) { const L = d[i]; if (!L || L > 5) continue; const z = d[i + 1]; if (z > 4 || L > lim[z]) continue; const col = WS_RGB[L]; o[i] = col[0]; o[i + 1] = col[1]; o[i + 2] = col[2]; o[i + 3] = 215;
+    const b = ((px / wsVals.w | 0) / K | 0) * W2 + ((px % wsVals.w) / K | 0); if (!low[b] || L < low[b]) low[b] = L; }
+  x.putImageData(img, 0, 0);
+  map.getSource('wshed').updateImage({url: c.toDataURL(), coordinates: corners(WS.bounds)});
+  const c2 = document.createElement('canvas'); c2.width = W2; c2.height = H2; const x2 = c2.getContext('2d'), im2 = x2.createImageData(W2, H2), o2 = im2.data;
+  for (let b = 0; b < low.length; b++) { const L = low[b]; if (!L) continue; const col = WS_RGB[L]; o2[b * 4] = col[0]; o2[b * 4 + 1] = col[1]; o2[b * 4 + 2] = col[2]; o2[b * 4 + 3] = 235; }
+  x2.putImageData(im2, 0, 0); map.getSource('wshed2').updateImage({url: c2.toDataURL(), coordinates: corners(WS.bounds)});
+  const n = lim.filter(v => v > 0).length;
+  if ($('wsNote')) $('wsNote').innerHTML = wsMode === 'now' ? (n ? `Showing flooding up to each gauge's current level.` : 'Every gauge is below its NWS Action level right now, so nothing is shaded.') :
+    wsMode === 'fc' ? (n ? 'Showing flooding up to each gauge’s NWS forecast crest (or its current level where higher).' : 'No gauge is forecast to reach its NWS Action level.') : '';
+}
+async function showWatershed(fit) {
+  curGauge = null; await Promise.all([wsMeta, gaugesMeta]); if (!WS) return;
+  if (!wsVals) wsVals = await decodePNG(WS.img + '?v=20261130b');
+  renderGaugePick();
+  const modes = [['all', 'Every level'], ['now', 'Now'], ['fc', 'NWS forecast'], ['1', 'All at Action'], ['2', 'All at Minor'], ['3', 'All at Moderate'], ['4', 'All at Major']];
+  $('gdetail').innerHTML = `<div class="gd"><div class="gd-h"><div><h3>Whole watershed</h3><div class="meta">Each place takes the NWS levels of the gauge it drains past</div></div></div>
+    <div class="quick" id="wsModes">${modes.map(([k, t]) => `<button class="chip${k === wsMode ? ' on' : ''}" data-ws="${k}">${t}</button>`).join('')}</div>
+    <p class="note" id="wsNote"></p>
+    <div class="conf">Colors show the NWS level, at the governing gauge, at which each place first gets wet. Areas: Honey Brook and Coatesville for the upper West Branch, Modena for the lower West Branch, Downingtown for the East Branch and Valley Creek, Chadds Ford for Buck &amp; Doe Run and the main stem. Between our design-storm runs the water surface is interpolated, so the map treats a storm as even across each gauge's area. Real storms vary, and each gauge's NWS levels stand for a different size of flood, so compare colors within an area, not between areas.</div></div>`;
+  $('wsModes').querySelectorAll('[data-ws]').forEach(b => b.onclick = () => { wsMode = b.dataset.ws; $('wsModes').querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === b)); drawWs(); });
+  applyVis(); drawWs(); renderLegend();
+  if (fit) { const b = WS.bounds; map.fitBounds([[b[0][1], b[0][0]], [b[1][1], b[1][0]]], {padding: isPhone() ? 10 : 40, duration: 900, pitch: 0, bearing: 0}); }
 }
 const RUNNAME = {p03: '10-yr 6-hr', p14: '10-yr 24-hr', p17: '100-yr', p19w: 'Ida'};
 function confidence(m, s) {
@@ -528,7 +576,11 @@ function hwmHTML(h) {
 let legendOpen = !isPhone();
 function renderLegend() {
   const p = [];
-  if (tab === 'gauges' && curGauge && GM) {
+  if (tab === 'gauges' && !curGauge && WS) {
+    p.push(`<div class="lg"><div class="lg-t">First floods at<button id="lgT" aria-label="Collapse legend">${legendOpen ? '–' : '+'}</button></div>${legendOpen ? `
+      ${CATS.map(k => `<div class="lg-r"><i style="background:${CATC[k]}"></i>${CATNAME[k]}</div>`).join('')}<div class="lg-r"><i style="background:${CATC.record}"></i>Record crest</div>
+      <div class="lg-n">NWS level at the gauge that governs each area.</div>` : ''}</div>`);
+  } else if (tab === 'gauges' && curGauge && GM) {
     const m = GM[curGauge];
     p.push(`<div class="lg"><div class="lg-t">Flooding by NWS stage<button id="lgT" aria-label="Collapse legend">${legendOpen ? '–' : '+'}</button></div>${legendOpen ? `
       ${CATS.map(k => `<div class="lg-r"><i style="background:${CATC[k]}"></i>${CATNAME[k]} (${m.cats[k].stage} ft)</div>`).join('')}
@@ -626,7 +678,7 @@ async function loadGauges() {
   map.getSource('gauges').setData({type: 'FeatureCollection', features: Object.values(gauges).map(g => { const m = byUsgs[g.id];
     const c = m && g.stage != null ? catOf(g.stage, m.cats) : 'normal';
     return {type: 'Feature', geometry: {type: 'Point', coordinates: [g.lon, g.lat]}, properties: {id: g.id, nws: !!m, lid: m ? m.lid : '', color: m ? CATC[c] : '#7c8b97', label: m ? `${g.stage != null ? g.stage.toFixed(1) + ' ft' : ''}` : ''}}; })});
-  renderNowGauges(); renderGaugePick(); if (curGauge && tab === 'gauges') renderGaugeDetail();
+  renderNowGauges(); renderGaugePick(); if (curGauge && tab === 'gauges') renderGaugeDetail(); else if (tab === 'gauges') drawWs();
 }
 async function gaugePopup(id, lngLat) {
   const g = gauges[id]; if (!g) return;
@@ -663,6 +715,15 @@ function wire() {
       else if (L === 'allx') h = `<div class="pp-t">${esc(p.kind)} ${esc(p.cid)}</div>${esc(p.road || 'Road')} over ${esc(p.stream || 'stream')}<div class="pp-m">Drainage area ${Math.round(p.da_ac || 0).toLocaleString()} ac · ${esc(p.src)}</div>`;
       else if (L === 'alerts-f') h = `<div class="pp-t">${esc(p.event)}</div><div class="pp-m">${esc(p.headline || '')}</div>`;
       new maplibregl.Popup({maxWidth: '320px'}).setLngLat(e.lngLat).setHTML(h).addTo(map); return;
+    }
+    if (tab === 'gauges' && !curGauge && WS && wsVals) {
+      const b = WS.bounds, P = maplibregl.MercatorCoordinate, sw = P.fromLngLat([b[0][1], b[0][0]]), ne = P.fromLngLat([b[1][1], b[1][0]]), q = P.fromLngLat([e.lngLat.lng, e.lngLat.lat]);
+      const fx = (q.x - sw.x) / (ne.x - sw.x), fy = (q.y - ne.y) / (sw.y - ne.y); if (fx < 0 || fx >= 1 || fy < 0 || fy >= 1) return;
+      const i = (Math.floor(fy * wsVals.h) * wsVals.w + Math.floor(fx * wsVals.w)) * 4, L = wsVals.d[i], z = wsVals.d[i + 1]; if (!L || z > 4) return;
+      const lid = WS.gauges[z], m = GM[lid], lv = ['', 'Action', 'Minor', 'Moderate', 'Major', 'the record crest'][L], st = WS.levels[z][L - 1];
+      new maplibregl.Popup().setLngLat(e.lngLat).setHTML(`<div class="pp-t">Floods at ${lv}</div><div>when the ${esc(m.name.replace(/^.* (at|below|near) /, ''))} gauge reaches about ${st.toFixed(1)} ft</div><div class="pp-m">Screening estimate from the flood models, assuming an even storm. <a href="#" id="ppGg">Open this gauge</a></div>`).addTo(map);
+      const a2 = document.getElementById('ppGg'); if (a2) a2.onclick = ev => { ev.preventDefault(); document.querySelectorAll('.maplibregl-popup').forEach(p => p.remove()); pickGauge(lid, true); };
+      return;
     }
     if (tab === 'gauges' && curGauge) {
       const v = gVals[curGauge], m = GM[curGauge]; if (!v) return;

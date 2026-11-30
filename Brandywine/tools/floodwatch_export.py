@@ -45,12 +45,11 @@ if VC and os.path.exists(f'/home/claude/exton-stormwater/Dashboard/data/scenario
     (s_, w_), (n_, e_) = vcs['bounds']; from pyproj import Transformer
     tm = Transformer.from_crs(4326, 3857, always_xy=True); x0, y0 = tm.transform(w_, s_); x1, y1 = tm.transform(e_, n_)
     vtr = rasterio.transform.from_bounds(x0, y0, x1, y1, v.shape[1], v.shape[0])
-    t2 = np.full((H, W), np.nan, 'float32')
-    reproject(v, t2, src_transform=vtr, src_crs='EPSG:3857', dst_transform=tr, dst_crs=CRS, resampling=Resampling.average, src_nodata=np.nan, dst_nodata=np.nan)
-    t2[t2 < 0.5] = np.nan
-    from scipy import ndimage
-    lab, nl = ndimage.label(np.isfinite(t2)); sz = ndimage.sum(np.ones_like(lab), lab, range(1, nl + 1)); sm = np.zeros(nl + 1, bool); sm[1:] = sz < 18; t2[sm[lab]] = np.nan
-    D = np.fmax(D, t2); have = have + ['M01']
+# ---- drop isolated patches under 2 acres (rain ponding in fields and lots), same rule for every model
+from scipy import ndimage as _nd
+_lab, _n = _nd.label(np.isfinite(D) & (D >= 0.5), structure=np.ones((3, 3)))
+_sz = _nd.sum(np.ones_like(_lab), _lab, range(1, _n + 1)) * R * R / 43560
+_small = np.zeros(_n + 1, bool); _small[1:] = _sz < 2.0; D[_small[_lab] | (D < 0.5)] = np.nan
 # ---- display images (web mercator, ~60 ft)
 dt, dw, dh = calculate_default_transform(CRS, 'EPSG:3857', W, H, *bb, resolution=18.3)
 d3 = np.full((dh, dw), np.nan, 'float32')
@@ -111,7 +110,7 @@ for _, r in roads.iterrows():
         else: i += 1
 # ---- crossings: max WSE of low wet cells within 120 ft vs road crest
 out_x = []
-for m in have0:
+for m in [x for x in have0 if x in STRUCT]:
     z = np.load(f'cells/{m}_{plan}.npz'); xy, wse, zm = z['xy'], z['wse'], z['zmin']; t = cKDTree(xy)
     s = gpd.read_file(f'/home/claude/{STRUCT[m]}/structures_final.gpkg').to_crs(CRS)
     for _, r in s.iterrows():
@@ -136,11 +135,7 @@ for m in have0:
         fp = [[round(x, 6), round(y, 6)] for x, y in pg.exterior.coords]
         out_b.append({'type': 'Feature', 'geometry': {'type': 'Point', 'coordinates': [round(p.x, 6), round(p.y, 6)]}, 'properties': {'upi': str(mu), 'max_ft': round(float(d), 2), 'fp': fp}})
 if vcs:
-    for f in vcs['roads']['features']:
-        if f['properties']['max_ft'] >= 1.0: out_roads.append(f)
     for f in vcs['crossings']['features']: f['properties']['id'] = 'M01-' + str(f['properties']['id']); out_x.append(f)
-    for f in vcs['buildings']['features']:
-        if f['properties']['max_ft'] >= 1.5: out_b.append(f)
 # ---- vector extent for SARTopo
 cls = np.zeros(D.shape, 'uint8'); dd = np.nan_to_num(D, nan=0); cls[dd >= 1] = 1; cls[dd >= 3] = 2
 ext = []
