@@ -50,7 +50,7 @@ function hwmSmart(map) {
 $('draft').onclick = e => e.currentTarget.classList.toggle('open');
 
 // ---- Brandywine reference data
-const IMGV = '20261130c';
+const IMGV = '20261130d';
 const MODELNAME = {M01: 'Valley Creek (Exton)', M03: 'Upper East Branch', M12: 'Buck & Doe Run', M02: 'Downingtown', M04: 'Coatesville', M05: 'Main stem'};
 const MODELORDER = ['M03', 'M01', 'M12', 'M02', 'M04', 'M05'];
 const STORMS = [{id: 'p19w', name: 'Ida 2021, best match (radar rain, wet ground)'}, {id: 'p17', name: '100-year, 24-hour storm'}, {id: 'p14', name: '10-year, 24-hour storm'}, {id: 'p03', name: '10-year, 6-hour storm'}, {id: 'p19', name: 'Ida 2021, radar rain, normal ground'}];
@@ -788,7 +788,7 @@ function initChecks() {
       `<tr><td>East Branch below Downingtown (${usgsLink('01480870')})</td><td class="n">21,000 measured</td><td class="n">~18,000</td><td class="n">${pct(18000, 21000)}</td><td class="n"><b>~28,000</b></td><td class="n">${pct(28000, 21000)}</td></tr>` +
       `<tr><td>East Branch at the confluence</td><td class="n">25,000 Study estimate</td><td class="n">${fmt(q('M02', 'p19'))}</td><td class="n">${pct(q('M02', 'p19'), 25000)}</td><td class="n"><b>37,332</b></td><td class="n">${pct(37332, 25000)}</td></tr>` +
       `<tr><td>West Branch at Modena (${usgsLink('01480617')})</td><td class="n">12,300 measured</td><td class="n">~11,300</td><td class="n">${pct(11300, 12300)}</td><td class="n"><b>~17,700</b></td><td class="n">${pct(17700, 12300)}</td></tr>` +
-      `<tr><td>Brandywine at Chadds Ford (${usgsLink('01481000')})</td><td class="n">49,000 measured</td><td class="n fine">not run</td><td></td><td class="n fine">running</td><td></td></tr>`;
+      `<tr><td>Brandywine at Chadds Ford (${usgsLink('01481000')})</td><td class="n">49,000 measured</td><td class="n fine">not run</td><td></td><td class="n"><b>~68,000</b></td><td class="n">${pct(68000, 49000)}</td></tr>`;
   });
 }
 route();

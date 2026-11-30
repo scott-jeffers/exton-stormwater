@@ -156,7 +156,7 @@ window.SCENARIO_INDEX=[
   "sub": "Sept. 1, 2021 · measured radar rain",
   "kind": "combo",
   "available": true,
-  "coverage": "All but Valley Creek and the main stem",
+  "coverage": "All but Valley Creek",
   "rp": null,
   "duration": "replay"
  }

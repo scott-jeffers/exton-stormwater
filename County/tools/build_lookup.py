@@ -11,7 +11,7 @@ from rasterio.features import geometry_mask
 PER = json.load(open(perf))
 STORMS = {'p03': ('10-year, 6-hour storm', ['M03', 'M12', 'M02', 'M04', 'M05', 'M01']),
           'p17': ('100-year, 24-hour storm', ['M03', 'M12', 'M02', 'M04', 'M05', 'M01']),
-          'p19w': ('Hurricane Ida, Sept 1, 2021 (best-match run)', ['M03', 'M12', 'M02', 'M04'])}
+          'p19w': ('Hurricane Ida, Sept 1, 2021 (best-match run)', ['M03', 'M12', 'M02', 'M04', 'M05'])}
 W, S, E, N, RES = -75.98, 39.84, -75.55, 40.18, 0.00018   # ~55-65 ft cells
 w, h = int((E - W) / RES), int((N - S) / RES); T = from_origin(W, N, RES, RES)
 meta = {'bounds': [[S, W], [N, E]], 'size': [w, h], 'encoding': 'red = depth x10 ft (1-249), 0 = dry; alpha 0 = outside modeled area', 'storms': {}}
