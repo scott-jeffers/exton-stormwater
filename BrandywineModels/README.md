@@ -4,7 +4,7 @@
 
 This folder holds linked HEC-RAS 7.0.1 rain-on-grid models of the Brandywine Creek watershed above Chadds Ford. They are shared openly so anyone can download them, run them and review the work.
 
-- **Results and maps:** [Brandywine planning site](https://scott-jeffers.github.io/exton-stormwater/County/#brandywine) and the [Brandywine Flood Watch dashboard](https://scott-jeffers.github.io/exton-stormwater/Brandywine/).
+- **Results and maps:** [Brandywine planning site](https://flood-atlas.com/County/#brandywine) and the [Brandywine Flood Watch dashboard](https://flood-atlas.com/Brandywine/).
 - **Readable files (this folder):** the project, geometry, plan and flow text files for every model, plus the scripts used to build, link and run them. You can read these in the browser.
 - **Ready-to-run downloads:** each model packaged as one zip on the [release page](https://github.com/scott-jeffers/exton-stormwater/releases/tag/brandywine-models-v0.9). Each zip includes the terrain, land cover, soils, geometry HDF and all plans.
 

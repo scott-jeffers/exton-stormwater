@@ -18,7 +18,7 @@
    "phase": 0,
    "towns": "Exton, West Whiteland, Downingtown (west)",
    "notes": "HEC-RAS 2D with storm sewers; 9 design storms run; live EOC dashboard.",
-   "dashboard": "https://scott-jeffers.github.io/exton-stormwater/",
+   "dashboard": "https://flood-atlas.com/",
    "build_order": 2,
    "drains_to": "M02 East Branch Brandywine - Downingtown",
    "inflow_from": "None (top of its watershed)"

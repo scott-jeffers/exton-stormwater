@@ -1,6 +1,6 @@
 # West Whiteland Stormwater
 
-Independent, volunteer-built site about flooding and stormwater in West Whiteland Township: the Valley Creek flood model by storm, a stormwater project tracker, grants and funding, the Stormwater Task Force record, and homeowner guides. Live at https://scott-jeffers.github.io/exton-stormwater/WestWhiteland/
+Independent, volunteer-built site about flooding and stormwater in West Whiteland Township: the Valley Creek flood model by storm, a stormwater project tracker, grants and funding, the Stormwater Task Force record, and homeowner guides. Live at https://flood-atlas.com/WestWhiteland/
 
 Curated facts live in `tools/storm.py` (every entry cites a source). `data/flood.json` and `img/flood/` are exported from the Valley Creek Flood Watch scenarios. `tools/build.py` writes the pages.
 
@@ -9,7 +9,7 @@ Curated facts live in `tools/storm.py` (every entry cites a source). `data/flood
 An independent, resident-built guide to West Whiteland Township (Exton, Chester County, PA):
 services, meetings, budget, projects, maps, flood safety and live conditions — readable on any phone.
 
-**Live:** https://scott-jeffers.github.io/exton-stormwater/WestWhiteland/
+**Live:** https://flood-atlas.com/WestWhiteland/
 
 This is **not** the official township website. The official site is https://www.westwhiteland.org.
 
