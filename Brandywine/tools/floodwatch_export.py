@@ -45,8 +45,8 @@ if VC and os.path.exists(f'/home/claude/exton-stormwater/Dashboard/data/scenario
     (s_, w_), (n_, e_) = vcs['bounds']; from pyproj import Transformer
     tm = Transformer.from_crs(4326, 3857, always_xy=True); x0, y0 = tm.transform(w_, s_); x1, y1 = tm.transform(e_, n_)
     vtr = rasterio.transform.from_bounds(x0, y0, x1, y1, v.shape[1], v.shape[0])
-# ---- same rule as the Atlas: depth 0.5 ft+ (the per-model depth grids already drop specks under 40 cells in depth.py)
-D[D < 0.5] = np.nan
+# ---- display rule: depth 0.25 ft+ (depth2.py already removed isolated specks under 1/4 acre)
+D[D < 0.25] = np.nan
 # ---- display images (web mercator, ~60 ft)
 # Built straight from the full-detail model grids. A display pixel is wet when at least a fifth of it is wet (a 10-ft
 # stream crossing it qualifies) and shows the average depth of its wet part, so narrow streams stay one pixel wide
@@ -55,7 +55,7 @@ dt, dw, dh = calculate_default_transform(CRS, 'EPSG:3857', W, H, *bb, resolution
 d3 = np.full((dh, dw), np.nan, 'float32')
 for m in have:
     with rasterio.open(f'out/{m}_{plan}_depth_ft.tif') as r:
-        a = r.read(1); wet = np.isfinite(a) & (a >= 0.5)
+        a = r.read(1); wet = np.isfinite(a) & (a >= 0.25)
         fr = np.zeros((dh, dw), 'float32'); dm = np.full((dh, dw), np.nan, 'float32')
         reproject(wet.astype('float32'), fr, src_transform=r.transform, src_crs=r.crs, dst_transform=dt, dst_crs='EPSG:3857', resampling=Resampling.average, src_nodata=None, dst_nodata=0)
         reproject(np.where(wet, a, np.nan).astype('float32'), dm, src_transform=r.transform, src_crs=r.crs, dst_transform=dt, dst_crs='EPSG:3857', resampling=Resampling.average, src_nodata=np.nan, dst_nodata=np.nan)
@@ -69,9 +69,14 @@ def uri(img):
     bio = io.BytesIO(); img.save(bio, 'PNG', optimize=True); return 'data:image/png;base64,' + base64.b64encode(bio.getvalue()).decode()
 vis = uri(Image.fromarray(rgba, 'RGBA').quantize(colors=8, method=Image.Quantize.FASTOCTREE) if False else Image.fromarray(rgba, 'RGBA'))
 val = np.where(np.isfinite(d3), np.clip(np.round(d3 * 10), 0, 249), 255).astype('uint8'); vimg = uri(Image.fromarray(val, 'L'))
+# road/building depth: read the 10-ft model grids right at the point (deepest model wins). The 30-ft merged grid keeps
+# the deepest 10-ft cell in each box, so a single lidar pit beside a street (an inlet, a stairwell) read as street flooding.
+_R10 = [rasterio.open(f'out/{m}_{plan}_depth_ft.tif') for m in have]
 def dep(x, y):
-    c = ((np.asarray(x) - bb[0]) / R).astype(int); r = ((bb[3] - np.asarray(y)) / R).astype(int)
-    ok = (r >= 0) & (r < H) & (c >= 0) & (c < W); out = np.full(len(c), np.nan); out[ok] = D[r[ok], c[ok]]; return out
+    pts = list(zip(np.asarray(x, float), np.asarray(y, float))); out = np.full(len(pts), np.nan)
+    for r in _R10:
+        v = np.array([q[0] for q in r.sample(pts)], float); out = np.fmax(out, np.where(v >= 0.25, v, np.nan))
+    return out
 to4326 = lambda g: gpd.GeoSeries([g], crs=CRS).to_crs(4326).iloc[0]
 rnd = lambda c: [round(c[0], 6), round(c[1], 6)]
 area = box(*bb)
@@ -156,8 +161,8 @@ for geom, v in rshapes(cls, mask=cls > 0, transform=tr):
 out_roads = [f for f in out_roads if f['properties']['max_ft'] >= 1.0]   # the dashboard's lowest road threshold
 out_b = [f for f in out_b if f['properties']['max_ft'] >= 1.5]            # and lowest building threshold
 # acres from the full-detail model grids (the 30-ft display grid widens narrow streams to one display cell)
-def _acres(m):
-    with rasterio.open(f'out/{m}_{plan}_depth_ft.tif') as r: a = r.read(1); return float(np.nansum(a >= 0.5) * abs(r.res[0] * r.res[1]) / 43560)
+_MM = json.load(open('out/meta.json'))
+def _acres(m): return float(_MM.get(f'{m}_{plan}', {}).get('acres', 0))   # 0.25 ft+ on the ~1.8 m lidar grid (depth2.py)
 stats = {'flooded_acres_0p5ft': round(sum(_acres(m) for m in have0), 1), 'max_depth_ft': round(float(np.nanmax(D)), 1),
          'roads_flooded': len(out_roads), 'road_names': sorted({x['properties']['name'] for x in out_roads}),
          'crossings_overtopped': sum(1 for x in out_x if x['properties']['overtop_ft'] > 0), 'buildings_wet': len(out_b), 'run_complete': True}

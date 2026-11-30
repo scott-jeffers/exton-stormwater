@@ -10,7 +10,8 @@ window.SCENARIO_INDEX=[
   "kind": "rain",
   "available": true,
   "short": "2-year storm",
-  "sub": "6 hours \u00b7 2.32\" of rain"
+  "sub": "6 hours \u00b7 2.32\" of rain",
+  "tiles": "data/tiles/2yr-6-hr"
  },
  {
   "id": "5yr-6-hr",
@@ -23,7 +24,8 @@ window.SCENARIO_INDEX=[
   "kind": "rain",
   "available": true,
   "short": "5-year storm",
-  "sub": "6 hours \u00b7 2.88\" of rain"
+  "sub": "6 hours \u00b7 2.88\" of rain",
+  "tiles": "data/tiles/5yr-6-hr"
  },
  {
   "id": "10yr-6-hr",
@@ -36,7 +38,8 @@ window.SCENARIO_INDEX=[
   "kind": "rain",
   "available": true,
   "short": "10-year storm",
-  "sub": "6 hours \u00b7 3.33\" of rain"
+  "sub": "6 hours \u00b7 3.33\" of rain",
+  "tiles": "data/tiles/10yr-6-hr"
  },
  {
   "id": "25yr-6-hr",
@@ -49,7 +52,8 @@ window.SCENARIO_INDEX=[
   "kind": "rain",
   "available": true,
   "short": "25-year storm",
-  "sub": "6 hours \u00b7 3.96\" of rain"
+  "sub": "6 hours \u00b7 3.96\" of rain",
+  "tiles": "data/tiles/25yr-6-hr"
  },
  {
   "id": "50yr-6-hr",
@@ -75,7 +79,8 @@ window.SCENARIO_INDEX=[
   "kind": "rain",
   "available": true,
   "short": "100-year storm",
-  "sub": "6 hours \u00b7 4.99\" of rain"
+  "sub": "6 hours \u00b7 4.99\" of rain",
+  "tiles": "data/tiles/100yr-6-hr"
  },
  {
   "id": "2yr-24-hr",
@@ -88,7 +93,8 @@ window.SCENARIO_INDEX=[
   "kind": "rain",
   "available": true,
   "short": "2-year storm",
-  "sub": "24 hours \u00b7 3.25\" of rain"
+  "sub": "24 hours \u00b7 3.25\" of rain",
+  "tiles": "data/tiles/2yr-24-hr"
  },
  {
   "id": "5yr-24-hr",
@@ -101,7 +107,8 @@ window.SCENARIO_INDEX=[
   "kind": "rain",
   "available": true,
   "short": "5-year storm",
-  "sub": "24 hours \u00b7 4.08\" of rain"
+  "sub": "24 hours \u00b7 4.08\" of rain",
+  "tiles": "data/tiles/5yr-24-hr"
  },
  {
   "id": "10yr-24-hr",
@@ -114,7 +121,8 @@ window.SCENARIO_INDEX=[
   "kind": "rain",
   "available": true,
   "short": "10-year storm",
-  "sub": "24 hours \u00b7 4.76\" of rain"
+  "sub": "24 hours \u00b7 4.76\" of rain",
+  "tiles": "data/tiles/10yr-24-hr"
  },
  {
   "id": "25yr-24-hr",
@@ -153,7 +161,8 @@ window.SCENARIO_INDEX=[
   "kind": "rain",
   "available": true,
   "short": "100-year storm",
-  "sub": "24 hours \u00b7 7.47\" of rain"
+  "sub": "24 hours \u00b7 7.47\" of rain",
+  "tiles": "data/tiles/100yr-24-hr"
  },
  {
   "id": "test-1in-10min",
@@ -165,6 +174,7 @@ window.SCENARIO_INDEX=[
   "kind": "test",
   "available": true,
   "short": "Test burst",
-  "sub": "1\" in 10 minutes"
+  "sub": "1\" in 10 minutes",
+  "tiles": "data/tiles/test-1in-10min"
  }
 ];

@@ -35,7 +35,8 @@ window.SCENARIO_INDEX=[
   "available": true,
   "coverage": "All six models",
   "short": "10-year storm",
-  "sub": "6 hours \u00b7 3.33\" of rain"
+  "sub": "6 hours \u00b7 3.33\" of rain",
+  "tiles": "data/tiles/10yr-6-hr"
  },
  {
   "id": "25yr-6-hr",
@@ -109,7 +110,8 @@ window.SCENARIO_INDEX=[
   "available": true,
   "coverage": "All but the main stem",
   "short": "10-year storm",
-  "sub": "24 hours \u00b7 4.76\" of rain"
+  "sub": "24 hours \u00b7 4.76\" of rain",
+  "tiles": "data/tiles/10yr-24-hr"
  },
  {
   "id": "25yr-24-hr",
@@ -147,17 +149,19 @@ window.SCENARIO_INDEX=[
   "available": true,
   "coverage": "All six models",
   "short": "100-year storm",
-  "sub": "24 hours \u00b7 7.47\" of rain"
+  "sub": "24 hours \u00b7 7.47\" of rain",
+  "tiles": "data/tiles/100yr-24-hr"
  },
  {
   "id": "ida2021",
   "name": "Hurricane Ida, Sept 1 2021",
   "short": "Ida, 2021",
-  "sub": "Sept. 1, 2021 · measured radar rain",
+  "sub": "Sept. 1, 2021 \u00b7 measured radar rain",
   "kind": "combo",
   "available": true,
   "coverage": "All but Valley Creek",
   "rp": null,
-  "duration": "replay"
+  "duration": "replay",
+  "tiles": "data/tiles/ida2021"
  }
 ];

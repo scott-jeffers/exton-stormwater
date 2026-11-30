@@ -50,7 +50,26 @@ function hwmSmart(map) {
 $('draft').onclick = e => e.currentTarget.classList.toggle('open');
 
 // ---- Brandywine reference data
-const IMGV = '20261201a';
+const IMGV = '20261201b';
+
+// ---- flood depth: the four storms with lidar-detail map tiles (shared with Brandywine Flood Watch) draw from those
+// tiles (~1.8 m); other runs use the per-model images (~8 m). Tiles: R,G = depth x100 ft, A = wet.
+const TILED = {p03: '10yr-6-hr', p14: '10yr-24-hr', p17: '100yr-24-hr', p19w: 'ida2021'}, TBASE = '../Brandywine/data/tiles/', tHave = {};
+const DCOL = [[198, 219, 239], [158, 202, 225], [107, 174, 214], [49, 130, 189], [8, 81, 156], [8, 48, 107]], DBIN = [0.5, 1, 2, 4, 8];
+const DepthTiles = L.GridLayer.extend({
+  createTile(c, done) {
+    const t = document.createElement('canvas'); t.width = t.height = 256; const st = this.options.storm, key = `${c.z}/${c.x}/${c.y}`;
+    (tHave[st] = tHave[st] || fetch(TBASE + st + '/tiles.json?v=' + IMGV).then(r => r.json()).then(j => new Set(j.have)).catch(() => new Set()))
+      .then(h => { if (!h.has(key)) return null; return fetch(`${TBASE}${st}/${key}.png?v=${IMGV}`).then(r => r.ok ? r.blob() : null); })
+      .then(b => b ? createImageBitmap(b, {colorSpaceConversion: 'none', premultiplyAlpha: 'none'}) : null)
+      .then(bm => { if (bm) { const x = t.getContext('2d'); x.drawImage(bm, 0, 0); const im = x.getImageData(0, 0, 256, 256), d = im.data;
+          for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const ft = (d[i] * 256 + d[i + 1]) / 100; let k = 0; while (k < DBIN.length && ft >= DBIN[k]) k++;
+            const col = DCOL[k]; d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = 215; }
+          x.putImageData(im, 0, 0); } done(null, t); }).catch(() => done(null, t));
+    return t; }
+});
+const depthLayers = (plan, rs, opacity) => TILED[plan] ? [new DepthTiles({storm: TILED[plan], opacity, minNativeZoom: 10, maxNativeZoom: 16, maxZoom: 19, interactive: false, className: 'dtiles'})]
+  : rs.map(r => L.imageOverlay('results/img/' + r.model + '_' + plan + '.png?v=' + IMGV, r.bounds, {opacity, interactive: false}));
 const MODELNAME = {M01: 'Valley Creek (Exton)', M03: 'Upper East Branch', M12: 'Buck & Doe Run', M02: 'Downingtown', M04: 'Coatesville', M05: 'Main stem'};
 const MODELORDER = ['M03', 'M01', 'M12', 'M02', 'M04', 'M05'];
 const STORMS = [{id: 'p19w', name: 'Ida 2021, best match (radar rain, wet ground)'}, {id: 'p17', name: '100-year, 24-hour storm'}, {id: 'p14', name: '10-year, 24-hour storm'}, {id: 'p03', name: '10-year, 6-hour storm'}, {id: 'p19', name: 'Ida 2021, radar rain, normal ground'}];
@@ -194,7 +213,7 @@ function initStory() {
     const bridges = projLayer(p => p.status === 'Recommended' && p.type === 'Bridge / culvert' || p.id.startsWith('DAM') || p.id === 'FS-BARN');
     const recs = projLayer(p => ['Recommended', 'Further study', 'Applied'].includes(p.status));
     const since = projLayer(p => ['Complete', 'Underway', 'Funded', 'Applied'].includes(p.status));
-    const depthL = plan => { const g = L.layerGroup(); results.then(() => Object.values(R.runs).filter(r => r.plan === plan).forEach(r => L.imageOverlay('results/img/' + r.model + '_' + plan + '.png?v=' + IMGV, r.bounds, {opacity: .85, interactive: false}).addTo(g))); return g; };
+    const depthL = plan => { const g = L.layerGroup(); results.then(() => depthLayers(plan, Object.values(R.runs).filter(r => r.plan === plan), .85).forEach(l => l.addTo(g))); return g; };
     const ida = depthL('p19w'), q100 = depthL('p17');
     const dtag = (h, k) => { const d = h[7] - h[3], ok = Math.abs(d) <= 1, left = k === 1;
       return L.marker([h[1], h[2]], {icon: L.divIcon({className: 'dtagm', iconSize: [10, 10], iconAnchor: [5, 5], html: `<span class="dtag ${ok ? 'ok' : 'off'}${left ? ' l' : ''}"><i style="background:${ok ? '#2f6b4f' : '#b7862b'}"></i><b>${d > 0 ? '+' : d < 0 ? '−' : ''}${Math.abs(d).toFixed(1)}</b></span>`})})
@@ -378,7 +397,7 @@ function initFloodBand() {
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && box.classList.contains('fs')) setFS(false); });
   const draw = s => { cur = s; depth.clearLayers(); ov = [];
     const rs = Object.values(R.runs).filter(r => r.plan === s);
-    rs.forEach(r => ov.push(L.imageOverlay('results/img/' + r.model + '_' + s + '.png?v=' + IMGV, r.bounds, {opacity: .9, interactive: false}).addTo(depth)));
+    depthLayers(s, rs, .9).forEach(l => ov.push(l.addTo(depth)));
     $('fbCov').textContent = `${NAMES[s]}: ${rs.map(r => MODELNAME[r.model]).join(', ')}.` + ' Red dots are surveyed USGS Ida high-water marks; zoom in to see their photos, or tap one. Use ⤢ for full screen and the layers button to change the basemap.';
     document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === s)); };
   document.querySelectorAll('.seg button').forEach(b => b.onclick = () => draw(b.dataset.s));
@@ -474,8 +493,8 @@ function initPlaces() {
       if (t === 'claims') { claimsL.addTo(map); $('plLeg').innerHTML = nfipLegend(); }
       else { muniL.addTo(map); $('plLeg').innerHTML = ''; }
       if (t === 'flood') { const p = $('plStorm').value;
-        Object.values(R.runs).filter(r => r.plan === p).forEach(r => depthOv.push(L.imageOverlay('results/img/' + r.model + '_' + p + '.png?v=' + IMGV, r.bounds, {opacity: .9}).addTo(map)));
-        $('plLeg').innerHTML = '<span class="ramp"></span><span class="rl"><span>0.5 ft</span><span>2</span><span>4</span><span>8+ ft</span></span><div>Brandywine models only.</div>'; }
+        depthLayers(p, Object.values(R.runs).filter(r => r.plan === p), .9).forEach(l => depthOv.push(l.addTo(map)));
+        $('plLeg').innerHTML = '<span class="ramp"></span><span class="rl"><span>¼ ft</span><span>2</span><span>4</span><span>8+ ft</span></span><div>Brandywine models only.</div>'; }
       if (sel) sel.bringToFront(); };
     document.querySelectorAll('input[name=plTheme]').forEach(r => r.onchange = theme); $('plStorm').onchange = () => { document.querySelector('input[name=plTheme][value=flood]').checked = true; theme(); };
     $('plProj').onchange = e => e.target.checked ? projL.addTo(map) : map.removeLayer(projL); projL.addTo(map);
@@ -711,10 +730,11 @@ function initBrandywine() {
     ov.forEach(o => map.removeLayer(o)); ov = []; bl.clearLayers();
     const p = $('storm').value, rs = runs(p);
     $('cov').textContent = 'Covers: ' + (rs.map(x => MODELNAME[x.model]).join(', ') || 'none yet');
-    rs.forEach(x => { if ($('lDepth').checked) ov.push(L.imageOverlay('results/img/' + x.model + '_' + p + '.png?v=' + IMGV, x.bounds, {opacity: .85}).addTo(map));
+    if ($('lDepth').checked) depthLayers(p, rs, .85).forEach(l => ov.push(l.addTo(map)));
+    rs.forEach(x => {
       x.bpts.forEach(([a, b, d]) => L.circleMarker([a, b], {radius: d >= 2 ? 3 : 2, color: '#dc2626', weight: 0, fillOpacity: .75}).bindTooltip(`Building · ${d} ft`).addTo(bl)); });
     const dt = rs.reduce((s, x) => s + (x.by_muni.Downingtown || 0), 0), b = rs.reduce((s, x) => s + x.bldg, 0), a = rs.reduce((s, x) => s + x.acres, 0);
-    $('bKpis').innerHTML = `<div><b>${fmt(a)}</b><span>acres under 0.5 ft+</span></div><div><b>${fmt(b)}</b><span>buildings touched</span></div><div><b>${rs.some(x => x.model === 'M02') ? fmt(dt) : '–'}</b><span>in Downingtown</span></div>`;
+    $('bKpis').innerHTML = `<div><b>${fmt(a)}</b><span>acres under ¼ ft+</span></div><div><b>${fmt(b)}</b><span>buildings touched</span></div><div><b>${rs.some(x => x.model === 'M02') ? fmt(dt) : '–'}</b><span>in Downingtown</span></div>`;
     $('bKpiNote').textContent = `${$('storm').selectedOptions[0].text} · ${rs.length} of 6 models`;
     $('tModels').innerHTML = '<tr><th>Model</th><th class="n">Acres</th><th class="n">Buildings</th><th class="n">Outlet peak (cfs)</th></tr>' +
       MODELORDER.map(m => { const x = r(m, p), o = R.runs[m + '_p03'] || R.runs[m + '_p17'];
