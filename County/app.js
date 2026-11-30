@@ -50,7 +50,7 @@ function hwmSmart(map) {
 $('draft').onclick = e => e.currentTarget.classList.toggle('open');
 
 // ---- Brandywine reference data
-const IMGV = '20261130b';
+const IMGV = '20261130c';
 const MODELNAME = {M01: 'Valley Creek (Exton)', M03: 'Upper East Branch', M12: 'Buck & Doe Run', M02: 'Downingtown', M04: 'Coatesville', M05: 'Main stem'};
 const MODELORDER = ['M03', 'M01', 'M12', 'M02', 'M04', 'M05'];
 const STORMS = [{id: 'p19w', name: 'Ida 2021, best match (radar rain, wet ground)'}, {id: 'p17', name: '100-year, 24-hour storm'}, {id: 'p14', name: '10-year, 24-hour storm'}, {id: 'p03', name: '10-year, 6-hour storm'}, {id: 'p19', name: 'Ida 2021, radar rain, normal ground'}];
@@ -363,7 +363,7 @@ function initFloodBand() {
   let ov = [], cur = 'p19w'; const hw = hwmSmart(map); hw.addTo(map);
   const fema = femaLayer();
   const depth = L.layerGroup().addTo(map);
-  L.control.layers(BM, {'Modeled flood depth': depth, 'USGS Ida high-water marks (photos)': hw, 'FEMA flood zones <span class="fz"><i style="background:#b3f2fb"></i>100-yr <i style="background:#fdd8a8"></i>500-yr <i class="fw"></i>floodway</span>': fema}, {position: 'topright', collapsed: isPhone()}).addTo(map);
+  L.control.layers(BM, {'Modeled flood depth': depth, 'USGS Ida high-water marks (photos)': hw, 'FEMA flood zones <span class="fz"><i style="background:#00aad7"></i>100-yr <i style="background:#f09128"></i>500-yr <i class="fw"></i>floodway</span>': fema}, {position: 'topright', collapsed: isPhone()}).addTo(map);
   // full screen
   const FS = L.control({position: 'topleft'});
   FS.onAdd = () => { const b = L.DomUtil.create('button', 'fsbtn'); b.type = 'button'; b.title = 'Full screen'; b.setAttribute('aria-label', 'Full screen map'); b.innerHTML = '<svg viewBox="0 0 16 16" width="15" height="15"><path d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Full screen</span>';

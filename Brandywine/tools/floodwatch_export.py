@@ -15,7 +15,7 @@ MODELS = sys.argv[4].split(',') if len(sys.argv) > 4 else ['M03', 'M12', 'M02', 
 OUT = '/home/claude/exton-stormwater/Brandywine/data/scenarios'; os.makedirs(OUT, exist_ok=True)
 STRUCT = {'M03': 'ebb/m03', 'M02': 'ebb/m02v2' if os.path.exists('/home/claude/ebb/m02v2/structures_final.gpkg') else 'ebb/m02',
           'M12': 'wb/m12', 'M04': 'wb/m04', 'M05': 'bm/m05'}
-CRS = 'EPSG:2272'; R = 30.0
+CRS = 'EPSG:2272'; R = 30.0; DISP = 13.0   # display pixel, web-mercator metres (~33 ft on the ground)
 have = [m for m in MODELS if os.path.exists(f'out/{m}_{plan}_depth_ft.tif')]
 have0 = list(have)
 if not have: sys.exit('no models for ' + plan)
@@ -48,9 +48,18 @@ if VC and os.path.exists(f'/home/claude/exton-stormwater/Dashboard/data/scenario
 # ---- same rule as the Atlas: depth 0.5 ft+ (the per-model depth grids already drop specks under 40 cells in depth.py)
 D[D < 0.5] = np.nan
 # ---- display images (web mercator, ~60 ft)
-dt, dw, dh = calculate_default_transform(CRS, 'EPSG:3857', W, H, *bb, resolution=18.3)
+# Built straight from the full-detail model grids. A display pixel is wet when at least a fifth of it is wet (a 10-ft
+# stream crossing it qualifies) and shows the average depth of its wet part, so narrow streams stay one pixel wide
+# instead of being smeared wide by taking the deepest value.
+dt, dw, dh = calculate_default_transform(CRS, 'EPSG:3857', W, H, *bb, resolution=DISP)
 d3 = np.full((dh, dw), np.nan, 'float32')
-reproject(D, d3, src_transform=tr, src_crs=CRS, dst_transform=dt, dst_crs='EPSG:3857', resampling=Resampling.max, src_nodata=np.nan, dst_nodata=np.nan)
+for m in have:
+    with rasterio.open(f'out/{m}_{plan}_depth_ft.tif') as r:
+        a = r.read(1); wet = np.isfinite(a) & (a >= 0.5)
+        fr = np.zeros((dh, dw), 'float32'); dm = np.full((dh, dw), np.nan, 'float32')
+        reproject(wet.astype('float32'), fr, src_transform=r.transform, src_crs=r.crs, dst_transform=dt, dst_crs='EPSG:3857', resampling=Resampling.average, src_nodata=None, dst_nodata=0)
+        reproject(np.where(wet, a, np.nan).astype('float32'), dm, src_transform=r.transform, src_crs=r.crs, dst_transform=dt, dst_crs='EPSG:3857', resampling=Resampling.average, src_nodata=np.nan, dst_nodata=np.nan)
+        dm[fr < 0.2] = np.nan; d3 = np.fmax(d3, dm)
 west, south, east, north = transform_bounds('EPSG:3857', 'EPSG:4326', *rasterio.transform.array_bounds(dh, dw, dt))
 bins = [0.25, 0.5, 1, 2, 3, 5, 1e9]
 cols = [(173, 216, 240, 150), (116, 180, 230, 175), (49, 130, 206, 195), (20, 90, 180, 210), (8, 48, 140, 225), (60, 10, 110, 235)]
@@ -146,7 +155,10 @@ for geom, v in rshapes(cls, mask=cls > 0, transform=tr):
     ext.append({'type': 'Feature', 'geometry': {'type': m4['type'], 'coordinates': r6(m4['coordinates'])}, 'properties': {'depth_class': '1-3 ft' if v == 1 else '3+ ft'}})
 out_roads = [f for f in out_roads if f['properties']['max_ft'] >= 1.0]   # the dashboard's lowest road threshold
 out_b = [f for f in out_b if f['properties']['max_ft'] >= 1.5]            # and lowest building threshold
-stats = {'flooded_acres_0p5ft': round(float(np.nansum(D >= 0.5) * R * R / 43560), 1), 'max_depth_ft': round(float(np.nanmax(D)), 1),
+# acres from the full-detail model grids (the 30-ft display grid widens narrow streams to one display cell)
+def _acres(m):
+    with rasterio.open(f'out/{m}_{plan}_depth_ft.tif') as r: a = r.read(1); return float(np.nansum(a >= 0.5) * abs(r.res[0] * r.res[1]) / 43560)
+stats = {'flooded_acres_0p5ft': round(sum(_acres(m) for m in have0), 1), 'max_depth_ft': round(float(np.nanmax(D)), 1),
          'roads_flooded': len(out_roads), 'road_names': sorted({x['properties']['name'] for x in out_roads}),
          'crossings_overtopped': sum(1 for x in out_x if x['properties']['overtop_ft'] > 0), 'buildings_wet': len(out_b), 'run_complete': True}
 meta = {'id': sid, 'name': name, 'plan': plan, 'models': have}
