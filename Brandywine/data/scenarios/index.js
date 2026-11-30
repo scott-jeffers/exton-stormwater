@@ -153,7 +153,7 @@ window.SCENARIO_INDEX=[
   "id": "ida2021",
   "name": "Hurricane Ida, Sept 1 2021",
   "short": "Ida, 2021",
-  "sub": "Radar rain on wet ground",
+  "sub": "Sept. 1, 2021 · measured radar rain",
   "kind": "combo",
   "available": true,
   "coverage": "All but Valley Creek and the main stem",
