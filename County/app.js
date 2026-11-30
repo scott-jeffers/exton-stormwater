@@ -50,7 +50,7 @@ function hwmSmart(map) {
 $('draft').onclick = e => e.currentTarget.classList.toggle('open');
 
 // ---- Brandywine reference data
-const IMGV = '20261130d';
+const IMGV = '20261201a';
 const MODELNAME = {M01: 'Valley Creek (Exton)', M03: 'Upper East Branch', M12: 'Buck & Doe Run', M02: 'Downingtown', M04: 'Coatesville', M05: 'Main stem'};
 const MODELORDER = ['M03', 'M01', 'M12', 'M02', 'M04', 'M05'];
 const STORMS = [{id: 'p19w', name: 'Ida 2021, best match (radar rain, wet ground)'}, {id: 'p17', name: '100-year, 24-hour storm'}, {id: 'p14', name: '10-year, 24-hour storm'}, {id: 'p03', name: '10-year, 6-hour storm'}, {id: 'p19', name: 'Ida 2021, radar rain, normal ground'}];

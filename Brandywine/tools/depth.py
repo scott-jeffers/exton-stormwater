@@ -12,27 +12,15 @@ CFG={'M01':('/home/claude/ebb/dem10ft.tif','/home/claude/dash/M01_perimeter.gpkg
 BINS=[0.5,1,2,4,8]; COL=[(198,219,239),(158,202,225),(107,174,214),(49,130,189),(8,81,156),(8,48,107)]
 _SFHA=None
 def keep_flood(D,T,res,inside=None):
-    """Keep water that is part of the flood system and drop model noise.
-    A wet patch (0.5 ft+, 8-connected) stays if it touches a stream corridor (FEMA 1% zone, widened 100 ft, so small
-    streams inside approximate Zone A count) or holds at least 5 acres of water (real ponding behind roads and dams). Water piled against the model's outer
-    edge (a boundary artifact) is dropped unless it is in a stream corridor.
-    Isolated puddles of rain on fields and lots are dropped. Same rule for every model and storm."""
-    global _SFHA
+    """Drop only model speckle: isolated wet specks (0.5 ft+, 8-connected) smaller than a quarter acre.
+    Rain falling on every cell leaves thousands of tiny dots; everything else the model floods is shown."""
     from scipy import ndimage
-    from rasterio.features import rasterize
-    if _SFHA is None: _SFHA=gpd.read_file('/home/claude/dash/fema_sfha_bw.geojson').to_crs(2272).buffer(100).union_all()
-    cor=rasterize([(_SFHA,1)],out_shape=D.shape,transform=T,dtype='uint8')==1
     wet=np.isfinite(D)
-    if inside is not None:
-        edge=inside&~ndimage.binary_erosion(inside,iterations=max(1,int(round(80/res))))
-        wet&=~(edge&~cor)
     lab,n=ndimage.label(wet,structure=np.ones((3,3)))
     if not n: return D
-    idx=np.arange(1,n+1)
-    sz=ndimage.sum(wet,lab,idx)*res*res/43560
-    hit=ndimage.maximum(cor,lab,idx)>0
-    ok=np.zeros(n+1,bool); ok[1:]=hit|(sz>=5.0)
-    D=D.copy(); D[~(ok[lab]&wet)]=np.nan; return D
+    sz=ndimage.sum(wet,lab,np.arange(1,n+1))*res*res/43560
+    ok=np.zeros(n+1,bool); ok[1:]=sz>=0.25
+    D=D.copy(); D[~ok[lab]]=np.nan; return D
 def run(m,p,res=10):
     dem,per=CFG[m]; d=rasterio.open(dem); poly=gpd.read_file(per).to_crs(2272).geometry.union_all()
     b=poly.bounds; w=rasterio.windows.from_bounds(*b,d.transform).round_offsets().round_lengths()
