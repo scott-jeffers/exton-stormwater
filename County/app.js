@@ -17,8 +17,19 @@ const base = () => [
 const FEMA_DL = encodeURIComponent(JSON.stringify([{id: 28, source: {type: 'mapLayer', mapLayerId: 28}, drawingInfo: {showLabels: false}}]));
 const FemaTiles = L.TileLayer.extend({ getTileUrl(c) { const s = this.getTileSize(), nw = c.scaleBy(s), se = nw.add(s), m = this._map, z = c.z;
   const a = L.CRS.EPSG3857.project(m.unproject(nw, z)), b = L.CRS.EPSG3857.project(m.unproject(se, z));
-  return `https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/export?bbox=${a.x},${b.y},${b.x},${a.y}&bboxSR=3857&imageSR=3857&size=${s.x},${s.y}&dynamicLayers=${FEMA_DL}&transparent=true&format=png32&dpi=96&f=image`; } });
-const femaLayer = () => new FemaTiles('', {opacity: .55, attribution: 'FEMA NFHL', minZoom: 11, maxZoom: 19});
+  return `https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/export?bbox=${a.x},${b.y},${b.x},${a.y}&bboxSR=3857&imageSR=3857&size=${s.x},${s.y}&dynamicLayers=${FEMA_DL}&transparent=true&format=png32&dpi=${Math.max(4, Math.min(96, Math.floor(96 * 30000 / ((b.x - a.x) / s.x * 96 / 0.0254))))}&f=image`; },
+  // FEMA's zone layer only draws at scales larger than 1:36,112; the lower dpi above keeps it drawing at watershed zooms.
+  // Its own pane sits above the flood-depth images (overlayPane, 400) and below markers.
+  onAdd(map) { if (!map.getPane('femaPane')) { const p = map.createPane('femaPane'); p.style.zIndex = 450; p.style.pointerEvents = 'none'; } L.TileLayer.prototype.onAdd.call(this, map); } });
+// below zoom 13 a pre-rendered image of the zones (tools/fema_overlay.py) stands in for the live tiles, which FEMA leaves blank there
+const FEMA_WIDE = ['../Brandywine/data/fema_wide.png', [[39.86, -75.99], [40.15, -75.55]]];
+const femaLayer = () => { const t = new FemaTiles('', {opacity: .6, attribution: 'FEMA NFHL', minZoom: 13, maxZoom: 19, pane: 'femaPane'});
+  const g = L.layerGroup([t]), img = L.imageOverlay(FEMA_WIDE[0], FEMA_WIDE[1], {opacity: .6, pane: 'femaPane'});
+  const sync = () => { const m = g._map; if (!m) return; const lo = m.getZoom() < 13; if (lo && !g.hasLayer(img)) g.addLayer(img); else if (!lo && g.hasLayer(img)) g.removeLayer(img); };
+  let mm = null;
+  g.on('add', () => { mm = g._map; if (!mm.getPane('femaPane')) { const p = mm.createPane('femaPane'); p.style.zIndex = 450; p.style.pointerEvents = 'none'; } sync(); mm.on('zoomend', sync); });
+  g.on('remove', () => { if (mm) mm.off('zoomend', sync); if (g.hasLayer(img)) g.removeLayer(img); });
+  return g; };
 const esri = (s, o) => L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/${s}/MapServer/tile/{z}/{y}/{x}`, Object.assign({maxZoom: 19}, o));
 const basemaps = () => ({
   'Light gray': L.layerGroup(base()),
