@@ -31,7 +31,7 @@
   .lede{font-size:clamp(17px,2.2vw,20px);line-height:1.5;color:#d7e4ee;max-width:56ch;margin:0}
   /* the one bold element: the NWS flood-level ladder, drawn as rising water lines */
   .ladder{position:absolute;right:-40px;bottom:0;width:min(520px,60vw);height:100%;pointer-events:none;opacity:.9}
-  .ladder line{stroke-width:3;stroke-linecap:round}
+  .ladder line{stroke-width:3;stroke-linecap:round}.l-action{stroke:#f5c400}.l-minor{stroke:#f08a24}.l-moderate{stroke:#e0352b}.l-major{stroke:#a23cc8}
   .ladder text{font:500 12px "IBM Plex Sans",sans-serif;fill:#9fb6c8}
   @media (max-width:760px){.ladder{opacity:.28;right:-120px;width:420px}}
 
@@ -54,17 +54,15 @@
   section.how p{margin:0 0 12px;color:var(--ink2);max-width:60ch}
   footer{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 40px;color:var(--muted);font-size:13.5px}
   footer p{margin:0 0 8px;max-width:80ch}
-  @media (prefers-reduced-motion:no-preference){.ladder line{stroke-dasharray:600;stroke-dashoffset:600;animation:rise 1.4s ease-out forwards}.ladder line:nth-of-type(2){animation-delay:.15s}.ladder line:nth-of-type(3){animation-delay:.3s}.ladder line:nth-of-type(4){animation-delay:.45s}}
-  @keyframes rise{to{stroke-dashoffset:0}}
 </style>
 </head>
 <body>
 <header class="hero">
   <svg class="ladder" viewBox="0 0 520 400" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
-    <line x1="60" y1="330" x2="500" y2="330" stroke="var(--action)"/><text x="60" y="318">Action</text>
-    <line x1="110" y1="262" x2="500" y2="262" stroke="var(--minor)"/><text x="110" y="250">Minor</text>
-    <line x1="160" y1="194" x2="500" y2="194" stroke="var(--moderate)"/><text x="160" y="182">Moderate</text>
-    <line x1="210" y1="126" x2="500" y2="126" stroke="var(--major)"/><text x="210" y="114">Major</text>
+    <line x1="60" y1="330" x2="500" y2="330" class="l-action"/><text x="60" y="318">Action</text>
+    <line x1="110" y1="262" x2="500" y2="262" class="l-minor"/><text x="110" y="250">Minor</text>
+    <line x1="160" y1="194" x2="500" y2="194" class="l-moderate"/><text x="160" y="182">Moderate</text>
+    <line x1="210" y1="126" x2="500" y2="126" class="l-major"/><text x="210" y="114">Major</text>
   </svg>
   <div class="wrap">
     <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4v10M11 9h10" stroke="#8fc6e0" stroke-width="2.4" stroke-linecap="round"/><path d="M4 20c3-2.4 5-2.4 8 0s5 2.4 8 0 5-2.4 8 0M4 26c3-2.4 5-2.4 8 0s5 2.4 8 0 5-2.4 8 0" fill="none" stroke="#8fc6e0" stroke-width="2.4" stroke-linecap="round"/></svg>Flood Atlas</div>
