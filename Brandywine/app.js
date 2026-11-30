@@ -282,7 +282,7 @@ let scen = null, vals = null, curScen = null;
 function loadScript(id) {
   return new Promise((res, rej) => {
     if (window.SCENARIO_DATA && window.SCENARIO_DATA[id]) return res(window.SCENARIO_DATA[id]);
-    const s = document.createElement('script'); s.src = 'data/scenarios/' + id + '.js?v=20261129a';
+    const s = document.createElement('script'); s.src = 'data/scenarios/' + id + '.js?v=20261130a';
     s.onload = () => res(window.SCENARIO_DATA[id]); s.onerror = () => rej(new Error('missing ' + id)); document.head.appendChild(s);
   });
 }
@@ -414,7 +414,7 @@ function renderList() {
 // ------------------------------------------------------------------ NWS flood-stage maps (River gauges tab)
 let GM = null, curGauge = null, gStage = null, gVals = {};
 const GAUGE_ORDER = ['DWNP1', 'CDFP1', 'MODP1', 'COTP1', 'HNBP1'];
-const gaugesMeta = fetch('data/gauges/gauges.json?v=20261129a').then(r => r.json()).then(j => (GM = j)).catch(() => null);
+const gaugesMeta = fetch('data/gauges/gauges.json?v=20261130a').then(r => r.json()).then(j => (GM = j)).catch(() => null);
 function catOf(stage, cats) { let c = 'normal'; CATS.forEach(k => { if (cats[k] && stage >= cats[k].stage) c = k; }); return c; }
 function liveStage(lid) { const g = GM && GM[lid] && gauges['USGS-' + GM[lid].usgs]; return g && g.stage != null ? g.stage : (nws[lid] && nws[lid].obs != null ? nws[lid].obs : null); }
 function fcatURL(lid, stage) {
@@ -439,7 +439,7 @@ function drawFcat() {
 async function pickGauge(lid, fit) {
   await gaugesMeta; if (!GM || !GM[lid]) return;
   curGauge = lid; const m = GM[lid];
-  if (!gVals[lid]) gVals[lid] = await decodePNG(m.img + '?v=20261129a');
+  if (!gVals[lid]) gVals[lid] = await decodePNG(m.img + '?v=20261130a');
   const now = liveStage(lid);
   gStage = Math.min(m.stage_max, Math.max(m.stage_min, now != null && now >= m.cats.action.stage ? now : m.cats.minor.stage));
   map.getSource('reach').setData({type: 'Feature', geometry: {type: 'LineString', coordinates: m.reach.map(p => [p[0], p[1]])}, properties: {}});

@@ -31,7 +31,7 @@ G = {
  'COTP1': ('West Branch Brandywine Creek', 'M04', {'p03': None, 'p14': 5180, 'p17': None, 'p19w': None}, 306.05 - 1.0, 3.0, 1.0),
  'MODP1': ('West Branch Brandywine Creek', 'M04', {'p03': None, 'p14': 6200, 'p17': 16550, 'p19w': None}, 262.52, 1.0, 3.0),
  'DWNP1': ('East Branch Brandywine Creek', 'M02', {'p03': 7050, 'p14': None, 'p17': 17400, 'p19w': None}, 195.0 - 1.0, 3.0, 3.0),
- 'CDFP1': ('Brandywine Creek', 'M05', {'p03': 12895}, 149.7, 3.0, 2.0),
+ 'CDFP1': ('Brandywine Creek', 'M05', {'p03': 12895, 'p17': None}, 149.7, 3.0, 2.0),
 }
 streams = gpd.read_file('/home/claude/bm/gis/streams.gpkg')
 DEMS = [rasterio.open(f'/home/claude/{g}/dem10ft.tif') for g in ('wb', 'ebb', 'bm')]

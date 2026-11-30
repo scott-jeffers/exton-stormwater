@@ -145,7 +145,7 @@ window.SCENARIO_INDEX=[
   "dist": "SCS Type II",
   "kind": "rain",
   "available": true,
-  "coverage": "All but the main stem",
+  "coverage": "All six models",
   "short": "100-year storm",
   "sub": "24 hours \u00b7 7.47\" of rain"
  },
