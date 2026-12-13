@@ -56,9 +56,10 @@
   bar.innerHTML = h;
   var strip = null;
   if (opt.strip != null) { strip = document.createElement('div'); strip.className = 'fa-strip'; strip.setAttribute('aria-hidden', 'true'); }
+  // the bar goes where the script tag is (right after <body>, or after a skip link)
   var body = document.body;
-  if (strip) body.insertBefore(strip, body.firstChild);
-  body.insertBefore(bar, body.firstChild);
+  me.parentNode.insertBefore(bar, me);
+  if (strip) me.parentNode.insertBefore(strip, me);
   // full-height map apps (#app) shrink by the bar's height; #app is parsed after this script runs
   function markApp() { if (document.getElementById('app')) body.classList.add('fa-app'); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', markApp); else markApp();

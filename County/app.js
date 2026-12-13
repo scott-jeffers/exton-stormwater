@@ -203,7 +203,7 @@ function initStory() {
     const countyL = L.geoJSON(county, {style: {color: '#111', weight: 2.5, fill: false}, interactive: false});
     const bwB = outlines.getBounds();
     const gauges = L.layerGroup();
-    GAUGES.filter(g => g[7]).forEach(g => L.circleMarker([g[2], g[3]], {radius: 7 + g[7] / 8000, color: '#fff', weight: 2, fillColor: '#16232e', fillOpacity: .95})
+    GAUGES.filter(g => g[7]).forEach(g => L.circleMarker([g[2], g[3]], {radius: 7 + g[7] / 8000, color: '#fff', weight: 2, fillColor: '#13263a', fillOpacity: .95})
       .bindTooltip(`${g[1]}<br><b>Ida peak ${g[7].toLocaleString()} cfs</b>`, {direction: 'right', permanent: !isPhone()}).addTo(gauges));
     const town = (ll, t) => L.marker(ll, {interactive: false, icon: L.divIcon({className: '', html: `<div style="font:700 13px system-ui;color:#13243b;text-shadow:0 0 3px #fff,0 0 3px #fff;white-space:nowrap">${t}</div>`})});
     const towns = L.layerGroup([town([40.0086, -75.703], 'Downingtown'), town([39.9832, -75.8238], 'Coatesville'), town([39.8705, -75.5935], 'Chadds Ford'), town([39.9606, -75.6055], 'West Chester')]);
@@ -283,7 +283,7 @@ function drawSince(P) {
   const xs = v => L0 + (W - L0 - R0) * v / mx;
   let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Dollars for flood work since Ida by project">`;
   rows.forEach((r, i) => { const y = i * rh + 4, nm = SHORT[r.id] || r.name.split(/[,(]/)[0].trim();
-    g += `<g><title>${esc(r.name)} · ${esc(r.status)} · ${money(r.cost)}</title><text x="${L0 - 8}" y="${y + 15}" text-anchor="end" font-size="11.5" fill="#16232e">${esc(nm.length > 30 ? nm.slice(0, 29) + '…' : nm)}</text>` +
+    g += `<g><title>${esc(r.name)} · ${esc(r.status)} · ${money(r.cost)}</title><text x="${L0 - 8}" y="${y + 15}" text-anchor="end" font-size="11.5" fill="#13263a">${esc(nm.length > 30 ? nm.slice(0, 29) + '…' : nm)}</text>` +
       `<rect x="${L0}" y="${y + 3}" width="${Math.max(2, xs(r.cost) - L0)}" height="${rh - 8}" rx="2" fill="${PSTAT[r.status]}"/>` +
       `<text x="${xs(r.cost) + 6}" y="${y + 15}" font-size="11.5" fill="#5d6c78">${money(r.cost)}</text></g>`; });
   const lg = ['Underway', 'Funded', 'Applied'].map((s, i) => `<rect x="${L0 + i * 92}" y="${H - 12}" width="10" height="10" rx="2" fill="${PSTAT[s]}"/><text x="${L0 + i * 92 + 14}" y="${H - 3}" font-size="11" fill="#5d6c78">${s}</text>`).join('');
@@ -426,21 +426,21 @@ function drawStaff() {
     g += `<rect x="${X}" y="${y(b)}" width="${W}" height="${y(a) - y(b)}" fill="${c}" opacity=".9"/><text x="${X - 8}" y="${(y(a) + y(b)) / 2 + 4}" text-anchor="end" font-size="11" fill="#5d6c78">${t}</text>`);
   g += `<rect x="${X}" y="${y(9)}" width="${W}" height="${y(0) - y(9)}" fill="#eef1f4"/>`;
   for (let v = 0; v <= 22; v++) { const yy = y(v), long = v % 5 === 0;
-    g += `<line x1="${X + W}" x2="${X + W + (long ? 10 : 5)}" y1="${yy}" y2="${yy}" stroke="#16232e" stroke-width="${long ? 1.3 : .8}"/>`;
-    if (long) g += `<text x="${X + W + 13}" y="${yy + 4}" font-size="11" fill="#16232e">${v} ft</text>`; }
-  g += `<rect x="${X}" y="${top}" width="${W}" height="${bot - top}" fill="none" stroke="#16232e" stroke-width="1.4"/>`;
+    g += `<line x1="${X + W}" x2="${X + W + (long ? 10 : 5)}" y1="${yy}" y2="${yy}" stroke="#13263a" stroke-width="${long ? 1.3 : .8}"/>`;
+    if (long) g += `<text x="${X + W + 13}" y="${yy + 4}" font-size="11" fill="#13263a">${v} ft</text>`; }
+  g += `<rect x="${X}" y="${top}" width="${W}" height="${bot - top}" fill="none" stroke="#13263a" stroke-width="1.4"/>`;
   // water up to Ida
   g += `<rect x="${X + 1}" y="${y(21.04)}" width="${W - 2}" height="${y(0) - y(21.04)}" fill="#1f6fa8" opacity=".22"/>`;
   const lab = [[0, 0], [1, 0], [2, -6]];  // record, Floyd, 1978 (nudged up to clear the cluster below)
   lab.forEach(([i, dy]) => { const [t, v] = C[i], yy = y(v), ida = i === 0;
-    g += `<line x1="${X - 2}" x2="${X + W + 2}" y1="${yy}" y2="${yy}" stroke="${ida ? '#a3361f' : '#16232e'}" stroke-width="${ida ? 3 : 1.6}"/>` +
+    g += `<line x1="${X - 2}" x2="${X + W + 2}" y1="${yy}" y2="${yy}" stroke="${ida ? '#a3361f' : '#13263a'}" stroke-width="${ida ? 3 : 1.6}"/>` +
       `<line x1="${X + W + 2}" x2="172" y1="${yy}" y2="${yy + dy}" stroke="${ida ? '#a3361f' : '#8b97a3'}" stroke-width="1" stroke-dasharray="${ida ? '' : '2 3'}"/>` +
-      `<text x="176" y="${yy + dy + 4}" font-size="${ida ? 15 : 12.5}" font-weight="${ida ? 700 : 600}" fill="${ida ? '#a3361f' : '#16232e'}" font-family="Source Serif 4, Georgia, serif">${v.toFixed(1)} ft</text>` +
+      `<text x="176" y="${yy + dy + 4}" font-size="${ida ? 15 : 12.5}" font-weight="${ida ? 700 : 600}" fill="${ida ? '#a3361f' : '#13263a'}" font-family="IBM Plex Serif, Georgia, serif">${v.toFixed(1)} ft</text>` +
       `<text x="176" y="${yy + dy + 18}" font-size="11" fill="#5d6c78">${t}</text>`; });
-  C.slice(3).forEach(([t, v]) => g += `<line x1="${X - 2}" x2="${X + W + 2}" y1="${y(v)}" y2="${y(v)}" stroke="#16232e" stroke-width="1"/>`);
+  C.slice(3).forEach(([t, v]) => g += `<line x1="${X - 2}" x2="${X + W + 2}" y1="${y(v)}" y2="${y(v)}" stroke="#13263a" stroke-width="1"/>`);
   const yc = y(13.2);
   g += `<path d="M${X + W + 4} ${y(13.74)} h6 v${y(12.84) - y(13.74)} h-6 M${X + W + 10} ${yc} H172" fill="none" stroke="#8b97a3" stroke-width="1"/>` +
-    `<text x="176" y="${yc + 14}" font-size="11.5" font-weight="600" fill="#16232e">Six more floods, 12.8–13.7 ft</text><text x="176" y="${yc + 28}" font-size="11" fill="#5d6c78">1996, 2003, 2004, 2006,</text><text x="176" y="${yc + 42}" font-size="11" fill="#5d6c78">2010 and 2024</text>`;
+    `<text x="176" y="${yc + 14}" font-size="11.5" font-weight="600" fill="#13263a">Six more floods, 12.8–13.7 ft</text><text x="176" y="${yc + 28}" font-size="11" fill="#5d6c78">1996, 2003, 2004, 2006,</text><text x="176" y="${yc + 42}" font-size="11" fill="#5d6c78">2010 and 2024</text>`;
   svg.innerHTML = g;
 }
 
@@ -469,7 +469,7 @@ function loadLookup() {
       LOOK.img[k] = x.getImageData(0, 0, bm.width, bm.height).data; }))); });
 }
 const depthChip = d => d == null ? '<span class="fine">not modeled here</span>' : d < 0.5 ? '<span class="depthchip" style="background:#eef1f4;color:#2a3a47">dry</span>' :
-  `<span class="depthchip" style="background:${d >= 8 ? '#0b3f6b' : d >= 4 ? '#1f6fa8' : d >= 2 ? '#4f9fd0' : d >= 1 ? '#9ccbe8' : '#d6eaf6'};color:${d >= 2 ? '#fff' : '#16232e'}">${d >= 24.9 ? '25+' : d.toFixed(1)} ft</span>`;
+  `<span class="depthchip" style="background:${d >= 8 ? '#0b3f6b' : d >= 4 ? '#1f6fa8' : d >= 2 ? '#4f9fd0' : d >= 1 ? '#9ccbe8' : '#d6eaf6'};color:${d >= 2 ? '#fff' : '#13263a'}">${d >= 24.9 ? '25+' : d.toFixed(1)} ft</span>`;
 function initPlaces() {
   const map = window._mapPl = L.map('mapPl').setView([39.98, -75.72], 10);
   base().forEach(l => l.addTo(map));
@@ -512,7 +512,7 @@ function initPlaces() {
     function muniAt(lat, lon) { let hit = null; muniL.eachLayer(l => { if (!hit && l.getBounds().contains([lat, lon]) && inPoly([lon, lat], l.feature.geometry)) hit = l.feature.properties.name; }); return hit; }
     function checkPoint(lat, lon, label) {
       if (pin) map.removeLayer(pin);
-      pin = L.circleMarker([lat, lon], {radius: 8, color: '#fff', weight: 3, fillColor: '#16232e', fillOpacity: 1}).addTo(map);
+      pin = L.circleMarker([lat, lon], {radius: 8, color: '#fff', weight: 3, fillColor: '#13263a', fillOpacity: 1}).addTo(map);
       if (label) map.setView([lat, lon], Math.max(map.getZoom(), 15));
       if (isPhone()) setTimeout(() => $('locOut').scrollIntoView({behavior: 'smooth', block: 'start'}), 300);
       const mu = muniAt(lat, lon);
@@ -535,7 +535,7 @@ function initPlaces() {
     function profile(name) {
       const f = byName[name]; if (!f) return; const p = f.properties;
       if (sel) map.removeLayer(sel);
-      sel = L.geoJSON(f, {style: {color: '#16232e', weight: 3, fill: false}, interactive: false}).addTo(map);
+      sel = L.geoJSON(f, {style: {color: '#13263a', weight: 3, fill: false}, interactive: false}).addTo(map);
       map.fitBounds(sel.getBounds(), {padding: [24, 24]});
       $('muniSel').value = name;
       const bl = {}; Object.values(R.runs).forEach(r => { if (r.by_muni && r.by_muni[name]) bl[r.plan] = (bl[r.plan] || 0) + r.by_muni[name]; });
@@ -712,7 +712,7 @@ function initBrandywine() {
   const icon = (c, round) => L.divIcon({className: '', html: `<div class="mk" style="background:${c};${round ? 'border-radius:50%' : ''}"></div>`, iconSize: [14, 14]});
   const projL = L.layerGroup(PROJ.map(p => L.marker([p[5], p[6]], {icon: icon(p[3] === 'High' ? '#8a5a12' : p[3] === 'Medium' ? '#b7862b' : '#d9b46a')}).bindPopup(`<b>${p[1]}</b><br>${p[0]} · ${p[2]}<br>Flood Study priority: ${p[3]}<br>Model: ${MODELNAME[p[4]]}${p[7] ? '<br><i>Location approximate</i>' : ''}`)));
   const damL = L.layerGroup(DAMS.map(d => L.marker([d[5], d[6]], {icon: icon('#4f5d6b')}).bindPopup(`<b>${d[0]} Dam</b><br>${d[1]} · ${d[2]}<br>${d[4]}`)));
-  const gaugeL = L.layerGroup(GAUGES.map(g => L.marker([g[2], g[3]], {icon: icon('#16232e', 1)}).bindPopup(`<b>${usgsLink(g[0])}</b><br>${g[1]}<br>Gauge record: 10-yr ~${fmt(g[5])} cfs, 100-yr ~${fmt(g[6])} cfs${g[7] ? `<br>Ida 2021 peak: ${fmt(g[7])} cfs` : ''}${g[4] ? `<br>Flood Study: ${g[4]}` : ''}`)));
+  const gaugeL = L.layerGroup(GAUGES.map(g => L.marker([g[2], g[3]], {icon: icon('#13263a', 1)}).bindPopup(`<b>${usgsLink(g[0])}</b><br>${g[1]}<br>Gauge record: 10-yr ~${fmt(g[5])} cfs, 100-yr ~${fmt(g[6])} cfs${g[7] ? `<br>Ida 2021 peak: ${fmt(g[7])} cfs` : ''}${g[4] ? `<br>Flood Study: ${g[4]}` : ''}`)));
   const hwmL = hwmLayer();
   const maryL = L.layerGroup(), bl = L.layerGroup(); let ov = [];
   get('results/mary_footprint.geojson').then(g => maryL.addLayer(L.geoJSON(g, {style: {color: '#4b3f8f', weight: 2, fillColor: '#7a68b8', fillOpacity: .35, dashArray: '4 3'}}).bindPopup('<b>Mary Street floodplain cut (tested)</b><br>About 42 acres lowered 1.5 ft on average. 100-year result: about 1 ft lower near the site, no measurable change downstream.')));
