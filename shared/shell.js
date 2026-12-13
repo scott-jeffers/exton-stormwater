@@ -42,7 +42,8 @@
     if (lw) h += '<a class="fa-live" href="' + url(lw.href) + '">Live: <b>' + esc(lw.name) + '</b></a>';
   } else {
     if (cur) h += '<span class="fa-crumb">/<button type="button" class="fa-sw" aria-expanded="false" aria-controls="faMenu"><span>' + esc(cur.name) + '</span>' + CARET + '</button></span>';
-    h += '<nav class="fa-nav" aria-label="Flood Atlas">' + GROUPS.map(function (g) {
+    // section links only on the home page; elsewhere the page menu does that job
+    if (!cur) h += '<nav class="fa-nav" aria-label="Flood Atlas">' + GROUPS.map(function (g) {
       var on = cur && cur.g === g[0];
       return '<a href="' + url(g[2]) + '"' + (on ? ' aria-current="true"' : '') + '>' + g[1] + '</a>';
     }).join('') + '<a href="' + ROOT + '#about">About</a></nav>';
