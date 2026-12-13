@@ -107,7 +107,7 @@ def page(fn, title, desc, body, active=None, extra_head='', scripts=''):
 <p>A volunteer-built guide to flooding and stormwater in West Whiteland Township, Chester County, Pennsylvania: flood model results, what the township and its Stormwater Task Force are working on, how projects could be funded, and what residents can do at home.</p>
 <p><b>This is not the official township website.</b> For official business use <a href="https://www.westwhiteland.org">westwhiteland.org</a> or call 610-363-9525. To report a clogged storm inlet on a township road, call Public Works at <a href="tel:4848756020">484-875-6020</a>. Township documents are linked, not copied.</p>
 <p>Flood model results here are screening-level flood information: not engineering work, not sealed by a licensed Professional Engineer, not a regulatory flood map, and not reviewed or endorsed by any agency. For official flood zones see FEMA; in an emergency follow local officials and the National Weather Service.</p></div>
-<div><p class="foot-h">See</p><a href="flood-map.html">Flood map</a><a href="numbers.html">Flood model data</a><a href="../Dashboard/">Valley Creek Flood Watch</a><a href="../County/">Brandywine Flood Atlas</a><a href="../">All of Flood Atlas</a></div>
+<div><p class="foot-h">See</p><a href="flood-map.html">Flood map</a><a href="numbers.html">Flood model data</a><a href="../ValleyCreek/">Valley Creek Flood Watch</a><a href="../Atlas/">Brandywine Flood Atlas</a><a href="../">All of Flood Atlas</a></div>
 <div><p class="foot-h">Follow</p><a href="learn.html">Learn</a><a href="projects.html">Projects</a><a href="funding.html">Funding &amp; grants</a><a href="task-force.html">Stormwater Task Force</a><a href="at-home.html">At home</a><a href="about.html">About &amp; sources</a></div>
 <p class="foot-meta">Task Force agendas last checked: <span>{E(sync or "first sync pending")}</span> · <a href="https://github.com/scott-jeffers/exton-stormwater/tree/main/WestWhiteland">Source code</a></p>
 </div></footer>
@@ -162,7 +162,7 @@ def build_home():
    <div><dt>Forecast rain, next 24 hours</dt><dd id="rain24">—</dd><small id="rainCmp"></small></div>
    <div><dt>East Branch Brandywine below Downingtown (USGS)</dt><dd id="river">—</dd></div>
   </dl>
-  <a class="now-link" href="../Dashboard/">Radar, gauges and storm-matched flood maps: Valley Creek Flood Watch {icon("arrow")}</a>
+  <a class="now-link" href="../ValleyCreek/">Radar, gauges and storm-matched flood maps: Valley Creek Flood Watch {icon("arrow")}</a>
  </div>
 </div></section>
 
@@ -256,7 +256,7 @@ def build_numbers():
 <ul class="dls"><li><a href="data/downloads/storms.csv" download>storms.csv</a><span>The nine storms and their rainfall</span></li><li><a href="data/downloads/crossings.csv" download>crossings.csv</a><span>Every creek crossing with water over the road, by storm, with coordinates</span></li><li><a href="data/downloads/streets.csv" download>streets.csv</a><span>Deepest water on each street, by storm</span></li><li><a href="data/downloads/projects.csv" download>projects.csv</a><span>Project tracker with sources</span></li><li><a href="data/downloads/funding.csv" download>funding.csv</a><span>Grant and funding programs</span></li></ul></section>
 <section class="block split">
  <div class="panel"><h2 class="h3">How the model works</h2><ul class="plain"><li><b>Rain on a grid.</b> NOAA Atlas 14 rainfall for each storm falls on every cell of a 1-meter USGS lidar surface, and HEC-RAS 2D routes it downhill.</li><li><b>Pipes included.</b> 2,383 storm pipes and 199 road crossings, from county and township mapping; some pipe sizes and depths are estimated.</li><li><b>Checked where it can be.</b> The same method, run county-wide, lands within a few percent of USGS flood-frequency flows at the Coatesville and Modena gauges. Valley Creek itself has no active stream gauge, so local results rest on the method and on field reports.</li></ul></div>
- <div class="panel warn"><h2 class="h3">What it can’t tell you</h2><ul class="plain"><li>Whether water gets <i>inside</i> a building — floor heights aren’t in the model.</li><li>Sinkholes, clogged inlets or a blocked culvert on the day.</li><li>Your flood insurance zone. FEMA’s maps are the official ones; see the FEMA layer on the <a href="flood-map.html">map</a>.</li></ul><p><a href="../Dashboard/">Valley Creek Flood Watch</a> runs the same model against the live rain forecast.</p></div>
+ <div class="panel warn"><h2 class="h3">What it can’t tell you</h2><ul class="plain"><li>Whether water gets <i>inside</i> a building — floor heights aren’t in the model.</li><li>Sinkholes, clogged inlets or a blocked culvert on the day.</li><li>Your flood insurance zone. FEMA’s maps are the official ones; see the FEMA layer on the <a href="flood-map.html">map</a>.</li></ul><p><a href="../ValleyCreek/">Valley Creek Flood Watch</a> runs the same model against the live rain forecast.</p></div>
 </section></div>'''
     page('numbers.html', 'Flood model data — West Whiteland Stormwater', 'Storms modeled for West Whiteland, creek crossings with water over the road, and downloadable model tables.', body, 'numbers.html')
 
@@ -370,7 +370,7 @@ def build_about():
 <div class="panel"><h2 class="h3">Corrections</h2><p>If something here is wrong or out of date, the official document always wins. Please <a href="https://github.com/scott-jeffers/exton-stormwater/issues">tell us</a> with a link and we’ll fix it.</p></div>
 </section>
 <section class="block" id="credits"><h2 class="h3">Sources &amp; credits</h2>
-<ul class="plain fine"><li>Flood model: volunteer HEC-RAS 2D rain-on-grid model of the Valley Creek watershed, NOAA Atlas 14 rainfall, USGS 3DEP lidar; see <a href="../Dashboard/">Valley Creek Flood Watch</a> and the <a href="../County/">Brandywine Flood Atlas</a><a href="../">All of Flood Atlas</a>.</li><li>Live data: National Weather Service, Open-Meteo, USGS Water Data, FEMA National Flood Hazard Layer, PennDOT cameras via Windy.</li>{crs}</ul>
+<ul class="plain fine"><li>Flood model: volunteer HEC-RAS 2D rain-on-grid model of the Valley Creek watershed, NOAA Atlas 14 rainfall, USGS 3DEP lidar; see <a href="../ValleyCreek/">Valley Creek Flood Watch</a> and the <a href="../Atlas/">Brandywine Flood Atlas</a><a href="../">All of Flood Atlas</a>.</li><li>Live data: National Weather Service, Open-Meteo, USGS Water Data, FEMA National Flood Hazard Layer, PennDOT cameras via Windy.</li>{crs}</ul>
 <h3 class="h4">Documents cited</h3><ul class="plain fine srclist">{allsrc}</ul></section>
 </div>'''
     page('about.html', 'About — West Whiteland Stormwater', 'Who built this site, how it stays current, and every source it uses.', body, 'about.html')
