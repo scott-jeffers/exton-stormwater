@@ -1,0 +1,77 @@
+/* Flood Atlas shared layout: tokens, top bar, page switcher, stage strip.
+   Loaded by every page on flood-atlas.com and upper-providence.flood-atlas.com.
+   Everything here is prefixed fa- so it cannot collide with a page's own CSS. */
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap");
+
+:root{
+  --fa-ink:#13263a; --fa-ink2:#2c4257; --fa-muted:#5f7182; --fa-line:#dfe5ea; --fa-paper:#f4f6f8; --fa-card:#fff;
+  --fa-river:#17698f; --fa-river-d:#0f4f6e; --fa-river-l:#e5f1f7; --fa-wave:#8fc6e0;
+  --fa-ok:#2e9e6b; --fa-action:#f5c400; --fa-minor:#f08a24; --fa-moderate:#e0352b; --fa-major:#a23cc8;
+  --fa-sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --fa-serif:"IBM Plex Serif",Georgia,serif;
+  --fa-bar:46px;
+}
+.fa-slim{--fa-bar:34px}
+
+/* ---------- top bar */
+.fa-bar{position:relative;z-index:1000;display:flex;align-items:center;gap:14px;height:var(--fa-bar);padding:0 max(14px,env(safe-area-inset-left)) 0 max(14px,env(safe-area-inset-left));
+  background:var(--fa-ink);color:#fff;font:400 14px/1.2 var(--fa-sans);white-space:nowrap;box-sizing:border-box;-webkit-font-smoothing:antialiased}
+.fa-bar *{box-sizing:border-box}
+.fa-bar a{color:inherit;text-decoration:none}
+.fa-home{display:flex;align-items:center;gap:8px;font-weight:600;color:#fff;flex:none;padding:6px 0}
+.fa-home svg{width:22px;height:22px;flex:none}
+.fa-slim .fa-home svg{width:17px;height:17px}
+.fa-slim.fa-bar{font-size:13px;gap:10px}
+.fa-crumb{display:flex;align-items:center;gap:6px;min-width:0;color:#9fb6c8}
+.fa-sw{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;height:32px;padding:0 8px;margin-left:-2px;border:0;border-radius:6px;background:transparent;color:#fff;font:500 14px/1 var(--fa-sans);cursor:pointer}
+.fa-sw:hover,.fa-sw[aria-expanded=true]{background:rgba(255,255,255,.1)}
+.fa-sw span{overflow:hidden;text-overflow:ellipsis}
+.fa-sw svg{width:10px;height:10px;flex:none;color:#9fb6c8}
+.fa-nav{margin-left:auto;display:flex;align-items:center;gap:4px}
+.fa-nav a{padding:8px 9px;border-radius:6px;color:#cfe0ec}
+.fa-nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
+.fa-nav a[aria-current]{color:#fff;box-shadow:inset 0 -2px 0 var(--fa-wave);border-radius:0}
+.fa-live{margin-left:auto;color:#cfe0ec;overflow:hidden;text-overflow:ellipsis}
+.fa-live b{color:#fff;font-weight:500}
+.fa-live:hover b{text-decoration:underline}
+.fa-bar a:focus-visible,.fa-bar button:focus-visible,.fa-menu a:focus-visible{outline:2px solid var(--fa-wave);outline-offset:2px}
+@media (max-width:760px){.fa-nav{display:none}.fa-home span{display:none}.fa-home{padding-right:2px}}
+
+/* stage strip: colored by the watch's current status */
+.fa-strip{height:4px;background:var(--fa-line);transition:background .4s}
+.fa-strip[data-s=normal]{background:var(--fa-ok)}
+.fa-strip[data-s=action]{background:var(--fa-action)}
+.fa-strip[data-s=minor]{background:var(--fa-minor)}
+.fa-strip[data-s=moderate]{background:var(--fa-moderate)}
+.fa-strip[data-s=major]{background:var(--fa-major)}
+@media (prefers-reduced-motion:reduce){.fa-strip{transition:none}}
+
+/* ---------- page switcher */
+.fa-menu{position:absolute;left:0;right:0;top:100%;z-index:1001;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px 28px;
+  padding:18px max(18px,env(safe-area-inset-left)) 20px;background:#fff;color:var(--fa-ink);border-bottom:1px solid var(--fa-line);box-shadow:0 18px 40px rgba(19,38,58,.18);
+  font:400 14.5px/1.35 var(--fa-sans);white-space:normal;max-height:calc(100dvh - var(--fa-bar));overflow:auto}
+.fa-menu[hidden]{display:none}
+.fa-grp{display:flex;flex-direction:column;gap:2px;min-width:0}
+.fa-grp h2{margin:0 0 4px;font:600 13px/1.3 var(--fa-sans);color:var(--fa-river)}
+.fa-menu a{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;padding:6px 8px;margin:0 -8px;border-radius:8px;color:var(--fa-ink);text-decoration:none}
+.fa-menu a:hover{background:var(--fa-paper)}
+.fa-menu a[aria-current]{font-weight:600;background:var(--fa-river-l)}
+.fa-menu small{display:block;color:var(--fa-muted);font-size:12.5px;font-weight:400}
+
+/* ---------- live stage pill (menu, home page) */
+.fa-pill{display:inline-flex;align-items:center;gap:6px;flex:none;padding:3px 10px 3px 8px;border-radius:999px;font:600 12px/1.3 var(--fa-sans);background:var(--fa-paper);color:var(--fa-muted);white-space:nowrap}
+.fa-pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.fa-pill:empty{display:none}
+.fa-pill[data-s=normal]{background:#e3f4ec;color:#1d6b47}
+.fa-pill[data-s=action]{background:#fff6cc;color:#7a6200}
+.fa-pill[data-s=minor]{background:#fde8d4;color:#9a4f0b}
+.fa-pill[data-s=moderate]{background:#fde3e1;color:#a3221a}
+.fa-pill[data-s=major]{background:#f3e3fa;color:#6e1f8c}
+
+/* ---------- full-height map apps: leave room for the bar */
+@media (min-width:761px){
+  body.fa-app #app{height:calc(100vh - var(--fa-bar) - 4px);height:calc(100dvh - var(--fa-bar) - 4px)}
+}
+
+/* ---------- shared notice bar and footer note */
+.fa-note{font:400 13.5px/1.5 var(--fa-sans);color:var(--fa-muted)}
