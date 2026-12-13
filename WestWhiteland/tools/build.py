@@ -91,9 +91,11 @@ def page(fn, title, desc, body, active=None, extra_head='', scripts=''):
 <meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:image" content="img/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/atlas.css?v=20261213">
 {extra_head}<link rel="stylesheet" href="assets/style.css?v={V}">
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
+<script src="../shared/shell.js?v=20261213" data-page="west-whiteland" data-slim data-live="valley-creek"></script>
 <div class="unofficial" role="note">Independent, volunteer-built. <b>Not the official township website</b> — that’s <a href="https://www.westwhiteland.org">westwhiteland.org</a>.</div>
 <header class="top"><div class="top-in">
 <a class="brand" href="index.html" aria-label="West Whiteland Stormwater, home"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3s9 9.6 9 16a9 9 0 0 1-18 0C7 12.6 16 3 16 3z"/><path class="dot" d="M10.5 19.5c1.6 1.4 3.4 2 5.5 2s3.9-.6 5.5-2" fill="none" stroke-width="2.4" stroke-linecap="round"/></svg><span>West Whiteland<b>Stormwater</b></span></a>
@@ -103,8 +105,9 @@ def page(fn, title, desc, body, active=None, extra_head='', scripts=''):
 <footer class="foot"><div class="wrap foot-in">
 <div><p class="foot-brand">West Whiteland Stormwater</p>
 <p>A volunteer-built guide to flooding and stormwater in West Whiteland Township, Chester County, Pennsylvania: flood model results, what the township and its Stormwater Task Force are working on, how projects could be funded, and what residents can do at home.</p>
-<p><b>This is not the official township website.</b> For official business use <a href="https://www.westwhiteland.org">westwhiteland.org</a> or call 610-363-9525. To report a clogged storm inlet on a township road, call Public Works at <a href="tel:4848756020">484-875-6020</a>. Township documents are linked, not copied.</p></div>
-<div><p class="foot-h">See</p><a href="flood-map.html">Flood map</a><a href="numbers.html">Flood model data</a><a href="../Dashboard/">Valley Creek Flood Watch</a><a href="../County/">Chester County Flood Atlas</a></div>
+<p><b>This is not the official township website.</b> For official business use <a href="https://www.westwhiteland.org">westwhiteland.org</a> or call 610-363-9525. To report a clogged storm inlet on a township road, call Public Works at <a href="tel:4848756020">484-875-6020</a>. Township documents are linked, not copied.</p>
+<p>Flood model results here are screening-level flood information: not engineering work, not sealed by a licensed Professional Engineer, not a regulatory flood map, and not reviewed or endorsed by any agency. For official flood zones see FEMA; in an emergency follow local officials and the National Weather Service.</p></div>
+<div><p class="foot-h">See</p><a href="flood-map.html">Flood map</a><a href="numbers.html">Flood model data</a><a href="../Dashboard/">Valley Creek Flood Watch</a><a href="../County/">Brandywine Flood Atlas</a><a href="../">All of Flood Atlas</a></div>
 <div><p class="foot-h">Follow</p><a href="learn.html">Learn</a><a href="projects.html">Projects</a><a href="funding.html">Funding &amp; grants</a><a href="task-force.html">Stormwater Task Force</a><a href="at-home.html">At home</a><a href="about.html">About &amp; sources</a></div>
 <p class="foot-meta">Task Force agendas last checked: <span>{E(sync or "first sync pending")}</span> · <a href="https://github.com/scott-jeffers/exton-stormwater/tree/main/WestWhiteland">Source code</a></p>
 </div></footer>
@@ -367,7 +370,7 @@ def build_about():
 <div class="panel"><h2 class="h3">Corrections</h2><p>If something here is wrong or out of date, the official document always wins. Please <a href="https://github.com/scott-jeffers/exton-stormwater/issues">tell us</a> with a link and we’ll fix it.</p></div>
 </section>
 <section class="block" id="credits"><h2 class="h3">Sources &amp; credits</h2>
-<ul class="plain fine"><li>Flood model: volunteer HEC-RAS 2D rain-on-grid model of the Valley Creek watershed, NOAA Atlas 14 rainfall, USGS 3DEP lidar; see <a href="../Dashboard/">Valley Creek Flood Watch</a> and the <a href="../County/">Chester County Flood Atlas</a>.</li><li>Live data: National Weather Service, Open-Meteo, USGS Water Data, FEMA National Flood Hazard Layer, PennDOT cameras via Windy.</li>{crs}</ul>
+<ul class="plain fine"><li>Flood model: volunteer HEC-RAS 2D rain-on-grid model of the Valley Creek watershed, NOAA Atlas 14 rainfall, USGS 3DEP lidar; see <a href="../Dashboard/">Valley Creek Flood Watch</a> and the <a href="../County/">Brandywine Flood Atlas</a><a href="../">All of Flood Atlas</a>.</li><li>Live data: National Weather Service, Open-Meteo, USGS Water Data, FEMA National Flood Hazard Layer, PennDOT cameras via Windy.</li>{crs}</ul>
 <h3 class="h4">Documents cited</h3><ul class="plain fine srclist">{allsrc}</ul></section>
 </div>'''
     page('about.html', 'About — West Whiteland Stormwater', 'Who built this site, how it stays current, and every source it uses.', body, 'about.html')

@@ -5,20 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Brandywine Flood Atlas · Chester County</title>
 <meta name="description" content="Flood history, studies, projects and open 2D flood models for the Brandywine and Chester County: for planners, officials and residents.">
-<link rel="icon" href="../Dashboard/favicon.svg?v=1" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../shared/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Serif:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="style.css?v=20261201b">
+<link rel="stylesheet" href="../shared/atlas.css?v=20261213">
+<link rel="stylesheet" href="style.css?v=20261213">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<script src="../shared/shell.js?v=20261213" data-page="atlas"></script>
 <header class="site">
   <div class="in">
     <a class="mark" href="#story" aria-label="Brandywine Flood Atlas, home">
-      <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><rect x="12" y="2" width="4" height="24" rx="1" fill="#16232e"/><g fill="#16232e"><rect x="16" y="6" width="5" height="1.6"/><rect x="16" y="11" width="3.5" height="1.6"/><rect x="16" y="16" width="5" height="1.6"/><rect x="16" y="21" width="3.5" height="1.6"/></g><path d="M2 18c3-2 5-2 8 0s5 2 8 0 5-2 8 0v8H2z" fill="#4f9fd0" opacity=".85"/></svg>
       <span><b>Brandywine Flood Atlas</b><small>Chester County, Pennsylvania</small></span>
     </a>
     <nav class="main" id="nav" aria-label="Main">
@@ -366,7 +368,7 @@
         <label><input type="checkbox" id="lBld"> <span class="mk" style="display:inline-block;vertical-align:-2px;margin:0 4px 0 2px;background:#dc2626;border-radius:50%"></span>Buildings touched</label>
         <label><input type="checkbox" id="lProj" checked> <span class="mk" style="display:inline-block;vertical-align:-2px;margin:0 4px 0 2px;background:#8a5a12;border-radius:3px"></span>Flood Study projects</label>
         <label><input type="checkbox" id="lDam" checked> <span class="mk" style="display:inline-block;vertical-align:-2px;margin:0 4px 0 2px;background:#4f5d6b;border-radius:3px"></span>Dams</label>
-        <label><input type="checkbox" id="lGauge" checked> <span class="mk" style="display:inline-block;vertical-align:-2px;margin:0 4px 0 2px;background:#16232e;border-radius:50%"></span>USGS gauges</label>
+        <label><input type="checkbox" id="lGauge" checked> <span class="mk" style="display:inline-block;vertical-align:-2px;margin:0 4px 0 2px;background:#13263a;border-radius:50%"></span>USGS gauges</label>
         <label><input type="checkbox" id="lHwm"> <span class="mk" style="display:inline-block;vertical-align:-2px;margin:0 4px 0 2px;background:#a3361f;border-radius:50%"></span>Ida high-water marks (USGS, with photos)</label>
         <label><input type="checkbox" id="lUsgs"> <span class="mk" style="display:inline-block;vertical-align:-2px;margin:0 4px 0 2px;border:2px dashed #a3361f;width:10px;height:10px"></span>USGS mapped Ida flooding</label>
         <label><input type="checkbox" id="lMary" checked> Mary Street floodplain cut</label>
@@ -523,7 +525,7 @@
 </main>
 <footer class="site">
   <div class="in">
-    <div><b>Brandywine Flood Atlas</b><p>An independent, open project by Scott Jeffers. Screening results for planning and discussion; not engineering work, not regulatory flood maps, and not endorsed by any agency.</p></div>
+    <div><b>Brandywine Flood Atlas</b><p>An independent, open project by Scott Jeffers. Screening-level flood information. Not engineering work, not sealed by a licensed Professional Engineer, not a regulatory flood map, and not reviewed or endorsed by any agency. For official flood zones see FEMA; in an emergency follow local officials and the National Weather Service.</p></div>
     <div><b>Explore</b><a href="#story">Story</a><a href="#places">Places</a><a href="#projects">Projects</a><a href="#library">Library</a><a href="#technical">Technical</a></div>
     <div><b>Live dashboards</b><a href="../Brandywine/" target="_blank" rel="noopener">Brandywine Flood Watch</a><a href="../Dashboard/" target="_blank" rel="noopener">Valley Creek Flood Watch</a><a href="https://upper-providence.flood-atlas.com/Dashboard/" target="_blank" rel="noopener">Upper Providence Flood Watch</a></div>
     <div><b>About</b><a href="#about">Disclaimer and license</a><a href="#news">What's new</a><a href="https://github.com/scott-jeffers/exton-stormwater" target="_blank" rel="noopener">Source on GitHub</a><span class="upd">Updated Nov 28, 2026 · content CC BY 4.0</span></div>
