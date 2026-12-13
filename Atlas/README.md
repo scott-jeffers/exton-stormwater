@@ -1,6 +1,6 @@
 # Chester County Flood Program dashboard
 
-Live page: https://flood-atlas.com/County/
+Live page: https://flood-atlas.com/Atlas/
 
 Plain HTML + Leaflet, no build step. Open `index.html` through any web server (or GitHub Pages) to view.
 

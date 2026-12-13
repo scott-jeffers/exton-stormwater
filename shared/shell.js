@@ -15,13 +15,13 @@
   var opt = me.dataset;
   var PAGES = [
     {g: 'watch', id: 'brandywine', name: 'Brandywine Flood Watch', short: 'Brandywine', sub: 'Five NWS gauges, Chester County', href: 'Brandywine/', lids: ['DWNP1', 'CDFP1', 'MODP1', 'COTP1', 'HNBP1']},
-    {g: 'watch', id: 'valley-creek', name: 'Valley Creek Flood Watch', short: 'Valley Creek', sub: 'Exton and West Whiteland', href: 'Dashboard/', lids: ['DWNP1']},
+    {g: 'watch', id: 'valley-creek', name: 'Valley Creek Flood Watch', short: 'Valley Creek', sub: 'Exton and West Whiteland', href: 'ValleyCreek/', lids: ['DWNP1']},
     {g: 'watch', id: 'upper-providence', name: 'Upper Providence Flood Watch', short: 'Upper Providence', sub: 'Schuylkill and Perkiomen, Montgomery County', href: 'https://upper-providence.flood-atlas.com/Dashboard/', lids: ['PTNP1', 'GRAP1']},
-    {g: 'atlas', id: 'atlas', name: 'Brandywine Flood Atlas', sub: 'Ida, five years on: models, claims and projects', href: 'County/'},
+    {g: 'atlas', id: 'atlas', name: 'Brandywine Flood Atlas', sub: 'Ida, five years on: models, claims and projects', href: 'Atlas/'},
     {g: 'guide', id: 'west-whiteland', name: 'West Whiteland', sub: 'Township flooding and stormwater guide', href: 'WestWhiteland/'},
     {g: 'guide', id: 'morrisville', name: 'Rain Ready Morrisville', sub: 'Borough guide, Bucks County', href: 'Morrisville/'}
   ];
-  var GROUPS = [['watch', 'Flood watches', '#watches'], ['atlas', 'Atlas', 'County/'], ['guide', 'Community guides', '#guides']];
+  var GROUPS = [['watch', 'Flood watches', '#watches'], ['atlas', 'Atlas', 'Atlas/'], ['guide', 'Community guides', '#guides']];
   var CATNAME = {normal: 'Normal', action: 'Action stage', minor: 'Minor flooding', moderate: 'Moderate flooding', major: 'Major flooding'};
   var RANK = {normal: 0, action: 1, minor: 2, moderate: 3, major: 4};
 

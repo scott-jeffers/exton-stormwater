@@ -38,8 +38,8 @@ for m in have:
 # ---- Valley Creek (Exton/West Whiteland) model from the West Whiteland dashboard, same design storms
 VC = {'p03': '10yr-6-hr', 'p14': '10yr-24-hr', 'p17': '100yr-24-hr'}.get(plan)
 vcs = None
-if VC and os.path.exists(f'/home/claude/exton-stormwater/Dashboard/data/scenarios/{VC}.js'):
-    t = open(f'/home/claude/exton-stormwater/Dashboard/data/scenarios/{VC}.js').read(); vcs = json.loads(t[t.index('=', t.index(']')) + 1:].rstrip().rstrip(';'))
+if VC and os.path.exists(f'/home/claude/exton-stormwater/ValleyCreek/data/scenarios/{VC}.js'):
+    t = open(f'/home/claude/exton-stormwater/ValleyCreek/data/scenarios/{VC}.js').read(); vcs = json.loads(t[t.index('=', t.index(']')) + 1:].rstrip().rstrip(';'))
     v = np.array(Image.open(io.BytesIO(base64.b64decode(vcs['value_png'].split(',')[1]))).convert('L')).astype('float32')
     v = np.where(v == 255, np.nan, v * vcs['value_scale'])
     (s_, w_), (n_, e_) = vcs['bounds']; from pyproj import Transformer
