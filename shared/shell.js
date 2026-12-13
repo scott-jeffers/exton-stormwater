@@ -59,7 +59,9 @@
   var body = document.body;
   if (strip) body.insertBefore(strip, body.firstChild);
   body.insertBefore(bar, body.firstChild);
-  if (document.getElementById('app')) body.classList.add('fa-app');
+  // full-height map apps (#app) shrink by the bar's height; #app is parsed after this script runs
+  function markApp() { if (document.getElementById('app')) body.classList.add('fa-app'); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', markApp); else markApp();
 
   var sw = bar.querySelector('.fa-sw'), menu = bar.querySelector('.fa-menu');
   function setMenu(open) {
