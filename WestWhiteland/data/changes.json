@@ -2,18 +2,6 @@
  {
   "when": "2026-11-30T22:41Z",
   "kind": "agenda posted",
-  "title": "PC Packet 2/20/24 — 2024-02-20",
-  "url": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_02202024-1273"
- },
- {
-  "when": "2026-11-30T22:41Z",
-  "kind": "agenda posted",
-  "title": "2024-02-14 Meeting Packet — 2024-02-14",
-  "url": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_02142024-1272"
- },
- {
-  "when": "2026-11-30T22:41Z",
-  "kind": "agenda posted",
   "title": "HC Packet 2/12/2024 — 2024-02-12",
   "url": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_02122024-1271"
  },
@@ -3005,5 +2993,19 @@
   "kind": "agenda posted",
   "title": "Historical Commission — 2026-12-14",
   "url": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_12142026-1687"
+ },
+ {
+  "when": "2026-12-15T06:47Z",
+  "kind": "page updated",
+  "title": "Home",
+  "url": "https://www.westwhiteland.org/1/Home",
+  "id": 1
+ },
+ {
+  "when": "2026-12-15T06:47Z",
+  "kind": "page updated",
+  "title": "Finance",
+  "url": "https://www.westwhiteland.org/220/Finance",
+  "id": 220
  }
 ]
