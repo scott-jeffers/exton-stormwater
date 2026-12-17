@@ -46,7 +46,7 @@
     if (!cur) h += '<nav class="fa-nav" aria-label="Flood Atlas">' + GROUPS.map(function (g) {
       var on = cur && cur.g === g[0];
       return '<a href="' + url(g[2]) + '"' + (on ? ' aria-current="true"' : '') + '>' + g[1] + '</a>';
-    }).join('') + '<a href="' + ROOT + '#about">About</a></nav>';
+    }).join('') + '<a href="' + ROOT + '#join">Your area</a></nav>';
     h += '<div class="fa-menu" id="faMenu" hidden>' + GROUPS.map(function (g) {
       return '<div class="fa-grp"><h2>' + g[1] + '</h2>' + PAGES.filter(function (p) { return p.g === g[0]; }).map(function (p) {
         return '<a href="' + url(p.href) + '"' + (cur === p ? ' aria-current="page"' : '') + '><span>' + esc(p.name) + '<small>' + esc(p.sub) + '</small></span>' +

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Flood Atlas · Flood maps and live flood watch for southeastern Pennsylvania</title>
+<title>Flood Atlas · Flood maps and live flood watches for southeastern Pennsylvania</title>
 <meta name="description" content="Independent flood models, flood maps and live flood dashboards for the Brandywine, Valley Creek, Schuylkill and Perkiomen watersheds in southeastern Pennsylvania. Free for public use.">
 <link rel="icon" type="image/svg+xml" href="shared/favicon.svg?v=2">
 <link rel="apple-touch-icon" href="shared/apple-touch-icon.png">
@@ -12,140 +12,242 @@
 <meta property="og:description" content="Flood models, flood maps and live flood watch for southeastern Pennsylvania watersheds.">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Public+Sans:wght@400;600;700&family=Archivo:wdth,wght@62..125,850&family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="shared/atlas.css?v=20261213">
-<style>
-  :root{--ink:#13263a;--ink2:#2c4257;--muted:#5f7182;--line:#dfe5ea;--paper:#f4f6f8;--card:#fff;--river:#17698f;--river-d:#0f4f6e;--river-l:#e5f1f7;
-    --action:#f5c400;--minor:#f08a24;--moderate:#e0352b;--major:#a23cc8}
-  *{box-sizing:border-box}
-  html,body{margin:0}
-  body{font:400 16px/1.55 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);background:var(--paper);-webkit-text-size-adjust:100%}
-  a{color:var(--river)}
-  a:focus-visible,button:focus-visible{outline:2px solid var(--river);outline-offset:3px;border-radius:4px}
-  .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
-
-  header.hero{background:var(--ink);color:#fff;position:relative;overflow:hidden}
-  .hero .wrap{position:relative;padding-top:56px;padding-bottom:64px}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.01em;color:#cfe3ee;font-size:15px}
-  .brand svg{width:26px;height:26px}
-  h1{font:600 clamp(40px,7vw,72px)/1.02 "IBM Plex Serif",Georgia,serif;margin:0 0 18px;letter-spacing:-.01em;max-width:12ch}
-  .lede{font-size:clamp(17px,2.2vw,20px);line-height:1.5;color:#d7e4ee;max-width:56ch;margin:0}
-  /* the one bold element: the NWS flood-level ladder, drawn as rising water lines */
-  .ladder{position:absolute;right:-40px;bottom:0;width:min(520px,60vw);height:100%;pointer-events:none;opacity:.9}
-  .ladder line{stroke-width:3;stroke-linecap:round}.l-action{stroke:#f5c400}.l-minor{stroke:#f08a24}.l-moderate{stroke:#e0352b}.l-major{stroke:#a23cc8}
-  .ladder text{font:500 12px "IBM Plex Sans",sans-serif;fill:#9fb6c8}
-  @media (max-width:760px){.ladder{opacity:.28;right:-120px;width:420px}}
-
-  main{padding:44px 0 24px}
-  section.grp h2{margin-bottom:6px}
-  h2{font:600 22px/1.25 "IBM Plex Serif",Georgia,serif;margin:0 0 6px}
-  .sub{color:var(--muted);margin:0 0 20px;max-width:62ch}
-  section.grp{margin-bottom:40px}
-  .rows{display:flex;flex-direction:column;gap:10px}
-  .row{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;text-decoration:none;color:inherit}
-  .row:hover{border-color:#b9c7d2}
-  .row h3{margin:0 0 2px;font-size:19px;line-height:1.3}
-  .row p{margin:0;color:var(--ink2);font-size:15px;max-width:68ch}
-  .row .rt{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none}
-  .row .go{font-size:14px;font-weight:600;color:var(--river)}
-  .row.lead{background:var(--river-l);border-color:#c6dfeb;padding:22px 24px}
-  .row.lead h3{font:600 24px/1.2 "IBM Plex Serif",Georgia,serif}
-  @media (max-width:640px){.row{flex-direction:column;align-items:flex-start}.row .rt{flex-direction:row-reverse;align-items:center;justify-content:space-between;width:100%}}
-  .guides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-  @media (max-width:640px){.guides{grid-template-columns:1fr}}
-  .guide{display:flex;flex-direction:column;gap:6px;border-radius:12px;padding:20px 22px;text-decoration:none;color:#fff;min-height:150px}
-  .guide h3{margin:0;font-size:20px;line-height:1.25}
-  .guide p{margin:0;font-size:15px;opacity:.88}
-  .guide .go{margin-top:auto;padding-top:8px;font-size:14px;font-weight:600}
-  .guide.ww{background:#12464c}.guide.ww .go{color:#e3a72f}
-  .guide.mv{background:#123446}.guide.mv .go{color:#f2c14e}
-  .guide:hover{filter:brightness(1.08)}
-
-  section.how{border-top:1px solid var(--line);margin-top:48px;padding-top:36px;display:grid;grid-template-columns:1fr 1fr;gap:32px}
-  @media (max-width:760px){section.how{grid-template-columns:1fr;gap:20px}}
-  section.how p{margin:0 0 12px;color:var(--ink2);max-width:60ch}
-  footer{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 40px;color:var(--muted);font-size:13.5px}
-  footer p{margin:0 0 8px;max-width:80ch}
-</style>
+<link rel="stylesheet" href="home/home.css?v=20261217">
 </head>
 <body>
-<script src="shared/shell.js?v=20261213" data-page="home"></script>
-<header class="hero">
-  <svg class="ladder" viewBox="0 0 520 400" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
-    <line x1="60" y1="330" x2="500" y2="330" class="l-action"/><text x="60" y="318">Action</text>
-    <line x1="110" y1="262" x2="500" y2="262" class="l-minor"/><text x="110" y="250">Minor</text>
-    <line x1="160" y1="194" x2="500" y2="194" class="l-moderate"/><text x="160" y="182">Moderate</text>
-    <line x1="210" y1="126" x2="500" y2="126" class="l-major"/><text x="210" y="114">Major</text>
-  </svg>
-  <div class="wrap">
-    <h1>Where the water goes, before it gets there.</h1>
-    <p class="lede">Flood models, flood maps and live flood watch for southeastern Pennsylvania watersheds. Built in the open, checked against real floods, and free for anyone to use.</p>
+<script src="shared/shell.js?v=20261217" data-page="home"></script>
+
+<!-- HERO: the river itself. Water rises in three gauge columns past the NWS flood levels. -->
+<header class="hero" id="top">
+  <div class="hero-grid">
+    <div class="hero-text">
+      <h1>Where the water goes, before it gets there.</h1>
+      <p class="lede">Free flood maps and live flood watches for the Brandywine, Valley Creek, Schuylkill and Perkiomen, built on public models anyone can check.</p>
+      <div class="ctas">
+        <a class="btn btn-wave" href="#watches">Show flood maps</a>
+        <a class="btn btn-ghost" href="#join">Bring Flood Atlas to your area</a>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="replay">
+        <button type="button" class="play" id="idaPlay" aria-pressed="false">
+          <svg class="i-play" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13l11-6.5z" fill="currentColor"/></svg>
+          <svg class="i-pause" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z" fill="currentColor"/></svg>
+          <span class="lbl">Replay Ida</span>
+        </button>
+        <div class="scrub">
+          <div class="scrub-top"><label for="idaT" id="idaLabel">Replay Ida, 2021</label><span id="idaClock">Loading gauges…</span><button type="button" class="back" id="back" hidden>Back to live</button></div>
+          <input id="idaT" type="range" min="0" max="100" step="0.5" value="0">
+        </div>
+      </div>
+      <div class="gauges" role="group" aria-label="River stage at three NWS gauges, shown against the NWS flood levels">
+        <div class="lvl major"><span>Major</span></div>
+        <div class="lvl moderate"><span>Moderate</span></div>
+        <div class="lvl minor"><span>Minor</span></div>
+        <div class="lvl action"><span>Action</span></div>
+        <div class="cols" id="rivers">
+          <a class="col" data-lid="CDFP1" href="Brandywine/">
+            <div class="water"></div>
+            <div class="read"><div class="ft">–<small> ft</small></div></div>
+            <div class="gname"><b>Chadds Ford</b><span class="sub">Brandywine Creek</span><span class="fa-pill"></span></div>
+          </a>
+          <a class="col" data-lid="DWNP1" href="ValleyCreek/">
+            <div class="water"></div>
+            <div class="read"><div class="ft">–<small> ft</small></div></div>
+            <div class="gname"><b>Downingtown</b><span class="sub">East Branch Brandywine</span><span class="fa-pill"></span></div>
+          </a>
+          <a class="col" data-lid="PTNP1" href="https://upper-providence.flood-atlas.com/">
+            <div class="water"></div>
+            <div class="read"><div class="ft">–<small> ft</small></div></div>
+            <div class="gname"><b>Pottstown</b><span class="sub">Schuylkill River</span><span class="fa-pill"></span></div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ripple" aria-hidden="true">
+    <svg viewBox="0 0 2880 72" preserveAspectRatio="none"><path d="M0 22 C 120 6 240 6 360 22 S 600 38 720 22 S 960 6 1080 22 S 1320 38 1440 22 S 1680 6 1800 22 S 2040 38 2160 22 S 2400 6 2520 22 S 2760 38 2880 22 V72 H0Z" fill="#0f4f6e"/><path d="M0 22 C 120 6 240 6 360 22 S 600 38 720 22 S 960 6 1080 22 S 1320 38 1440 22 S 1680 6 1800 22 S 2040 38 2160 22 S 2400 6 2520 22 S 2760 38 2880 22" fill="none" stroke="#8fc6e0" stroke-width="3"/></svg>
   </div>
 </header>
+<div class="strip" id="stageStrip" aria-hidden="true"></div>
 
-<main class="wrap">
-  <section class="grp" id="watches">
-    <h2>Live flood watches</h2>
-    <p class="sub">Each dashboard reads live NWS forecasts and USGS gauges, matches them to modeled floods, and lets you check an address.</p>
-    <div class="rows">
-      <a class="row" href="Brandywine/">
-        <div><h3>Brandywine Flood Watch</h3>
-        <p>Five NWS river gauges, rain forecasts and modeled flood maps for the whole Brandywine, with maps of where water reaches at each NWS flood level.</p></div>
-        <div class="rt"><span class="fa-pill" data-fa-status="brandywine"></span><span class="go">Open Flood Watch</span></div>
-      </a>
-      <a class="row" href="ValleyCreek/">
-        <div><h3>Valley Creek Flood Watch</h3>
-        <p>Exton and West Whiteland, with 2,383 storm sewer pipes in the model. Flooded roads, overtopped culverts and road-closure exports for crews.</p></div>
-        <div class="rt"><span class="fa-pill" data-fa-status="valley-creek"></span><span class="go">Open Flood Watch</span></div>
-      </a>
-      <a class="row" href="https://upper-providence.flood-atlas.com/">
-        <div><h3>Upper Providence Flood Watch</h3>
-        <p>The Schuylkill and Perkiomen in Montgomery County, with the township's own bridge gauges alongside the NWS gauges at Pottstown and Graterford.</p></div>
-        <div class="rt"><span class="fa-pill" data-fa-status="upper-providence"></span><span class="go">Open Flood Watch</span></div>
-      </a>
-    </div>
-  </section>
-
-  <section class="grp" id="atlas">
-    <h2>Atlas</h2>
-    <p class="sub">The long read: what is known about the Brandywine's floods and what is being done about them.</p>
-    <a class="row lead" href="Atlas/#story">
-      <div><h3>Brandywine Flood Atlas</h3>
-      <p>Six HEC-RAS models covering the Brandywine watershed in Chester County, a look back at Ida in 2021 checked against USGS high-water marks, flood-insurance claims, studies and funded projects in one place.</p></div>
-      <div class="rt"><span class="go">Open the atlas</span></div>
+<main>
+<section class="wrap sec" id="watches">
+  <h2 class="h2-big">Live flood watches</h2>
+  <p class="intro">Each one reads NWS forecasts and USGS gauges, matches them to modeled floods, and shows which streets and buildings would be wet.</p>
+  <div class="grid3">
+    <a class="watch" href="Brandywine/" data-lid="CDFP1">
+      <div class="hydro">
+        <svg viewBox="0 0 360 200" preserveAspectRatio="none" aria-hidden="true">
+          <line class="l-action" x1="0" y1="116.8" x2="360" y2="116.8"/><line class="l-minor" x1="0" y1="99.2" x2="360" y2="99.2"/>
+          <path class="obs-fill" d=""/><path class="obs" d=""/><path class="fct" d=""/>
+          <line class="now" x1="180" y1="20" x2="180" y2="200"/>
+        </svg>
+        <div class="where"><div class="ft">–<small> ft</small></div><span>Chadds Ford, now</span></div>
+        <span class="fa-pill"></span>
+        <span class="past">Past 24 h</span>
+        <span class="crest">Loading the NWS gauge…</span>
+      </div>
+      <div class="watch-body">
+        <h3>Brandywine Flood Watch</h3>
+        <p>The whole Brandywine in Chester County, with maps of where water reaches at each NWS flood level and a replay of Ida.</p>
+        <p class="stat"><b>5</b> NWS gauges, <b>6</b> flood models</p>
+        <span class="go">Open Brandywine watch</span>
+      </div>
     </a>
-  </section>
+    <a class="watch" href="ValleyCreek/" data-lid="DWNP1">
+      <div class="hydro">
+        <svg viewBox="0 0 360 200" preserveAspectRatio="none" aria-hidden="true">
+          <line class="l-action" x1="0" y1="116.8" x2="360" y2="116.8"/><line class="l-minor" x1="0" y1="99.2" x2="360" y2="99.2"/>
+          <path class="obs-fill" d=""/><path class="obs" d=""/><path class="fct" d=""/>
+          <line class="now" x1="180" y1="20" x2="180" y2="200"/>
+        </svg>
+        <div class="where"><div class="ft">–<small> ft</small></div><span>Downingtown, now</span></div>
+        <span class="fa-pill"></span>
+        <span class="past">Past 24 h</span>
+        <span class="crest">Loading the NWS gauge…</span>
+      </div>
+      <div class="watch-body">
+        <h3>Valley Creek Flood Watch</h3>
+        <p>Exton and West Whiteland: flooded roads, overtopped culverts and road-closure exports for crews.</p>
+        <p class="stat"><b>2,383</b> storm sewer pipes in the model</p>
+        <span class="go">Open Valley Creek watch</span>
+      </div>
+    </a>
+    <a class="watch" href="https://upper-providence.flood-atlas.com/" data-lid="PTNP1">
+      <div class="hydro">
+        <svg viewBox="0 0 360 200" preserveAspectRatio="none" aria-hidden="true">
+          <line class="l-action" x1="0" y1="116.8" x2="360" y2="116.8"/><line class="l-minor" x1="0" y1="99.2" x2="360" y2="99.2"/>
+          <path class="obs-fill" d=""/><path class="obs" d=""/><path class="fct" d=""/>
+          <line class="now" x1="180" y1="20" x2="180" y2="200"/>
+        </svg>
+        <div class="where"><div class="ft">–<small> ft</small></div><span>Pottstown, now</span></div>
+        <span class="fa-pill"></span>
+        <span class="past">Past 24 h</span>
+        <span class="crest">Loading the NWS gauge…</span>
+      </div>
+      <div class="watch-body">
+        <h3>Upper Providence Flood Watch</h3>
+        <p>The Schuylkill and Perkiomen in Montgomery County, with the township's own bridge gauges beside the NWS gauges.</p>
+        <p class="stat">Township gauges every <b>15 min</b></p>
+        <span class="go">Open Upper Providence watch</span>
+      </div>
+    </a>
+  </div>
+  <p class="legend">Solid line: observed stage over the past 24 hours. Dashed: NWS forecast. Yellow and orange lines: action and minor flood levels.</p>
+</section>
 
-  <section class="grp" id="guides">
-    <h2>Community guides</h2>
-    <p class="sub">Written for the residents of one place, each in its own look.</p>
-    <div class="guides">
-      <a class="guide ww" href="WestWhiteland/">
-        <h3>West Whiteland flooding and stormwater</h3>
-        <p>Facts and links on flooding, stormwater and the Valley Creek model for West Whiteland Township residents.</p>
-        <span class="go">Open the guide</span>
-      </a>
-      <a class="guide mv" href="Morrisville/">
-        <h3>Rain Ready Morrisville</h3>
-        <p>Tap your home in Morrisville Borough, Bucks County, to trace where the rain on your roof flows, with five simple, safe ways to keep water out of basements and off the street.</p>
-        <span class="go">Open the guide</span>
-      </a>
+<!-- ATLAS: the valley cross-section, carrying the record -->
+<section class="atlas" id="atlas">
+  <div class="wrap atlas-head">
+    <div>
+      <p class="kicker">The Brandywine Flood Atlas</p>
+      <h2>Ida, five years on</h2>
     </div>
-  </section>
+    <div>
+      <p>What happened, what it cost, what has been built since, and the open flood models anyone can use to test what comes next.</p>
+      <a class="btn btn-white" href="Atlas/#story">Read the Atlas</a>
+    </div>
+  </div>
+  <div class="valley">
+    <svg viewBox="0 0 1440 440" preserveAspectRatio="none" role="img" aria-label="Cross-section of the Brandywine valley at Chadds Ford: the creek, the NWS flood levels, the 1999 record crest of 17.15 feet and Ida's far higher crest of 21.04 feet in 2021, with houses on the bank below Ida's line">
+      <path d="M0 120 H1440 V440 H0Z" fill="#8fc6e0" opacity=".16"/>
+      <path d="M0 90 C 260 110 420 290 600 368 C 680 394 760 394 840 368 C 1020 290 1180 120 1440 104 V440 H0Z" fill="#0c3d55"/>
+      <path d="M0 90 C 260 110 420 290 600 368 C 680 394 760 394 840 368 C 1020 290 1180 120 1440 104" fill="none" stroke="#5c8fa8" stroke-width="2"/>
+      <g class="houses" fill="#cfe0ec"><path d="M1150 168 l18 -15 l18 15 v22 h-36z"/><path d="M1236 138 l22 -18 l22 18 v26 h-44z"/><path d="M1330 128 l18 -15 l18 15 v22 h-36z"/></g>
+      <path d="M548 350 C 640 400 800 400 892 350 Z" fill="#8fc6e0"/>
+      <line x1="420" y1="312" x2="1020" y2="312" stroke="#f5c400" stroke-width="3"/>
+      <line x1="380" y1="290" x2="1060" y2="290" stroke="#f08a24" stroke-width="3"/>
+      <line x1="340" y1="268" x2="1100" y2="268" stroke="#e0352b" stroke-width="3"/>
+      <line x1="300" y1="246" x2="1140" y2="246" stroke="#a23cc8" stroke-width="3"/>
+      <line x1="0" y1="196" x2="1440" y2="196" stroke="#cfe0ec" stroke-width="2" stroke-dasharray="4 6"/>
+      <line x1="0" y1="120" x2="1440" y2="120" stroke="#fff" stroke-width="3.5" stroke-dasharray="14 9"/>
+    </svg>
+    <div class="v-lbl v-ida" aria-hidden="true"><span class="n">21.04 ft</span><span>Ida crest, 2021</span></div>
+    <div class="v-lbl v-99" aria-hidden="true"><span class="n">17.15 ft</span><span>the record before, 1999</span></div>
+    <span class="v-nws" aria-hidden="true">NWS flood levels:<br>major, moderate, minor, action</span>
+    <span class="v-cap">Brandywine Creek at Chadds Ford</span>
+  </div>
+  <div class="wrap atlas-stats grid4">
+    <div><div class="big">49,000<small> cfs</small></div><p>Ida's peak flow at Chadds Ford, roughly an 800-year flood</p></div>
+    <div><div class="big">$12.9M</div><p>flood-insurance payouts in Chester County from Ida alone</p></div>
+    <div><div class="big">116</div><p>high-water marks surveyed by USGS along the Brandywine</p></div>
+    <div><div class="models" role="img" aria-label="16 planned flood models: 1 modeled, 5 built and calibrating, 10 planned"><i class="done"></i><i class="built"></i><i class="built"></i><i class="built"></i><i class="built"></i><i class="built"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p>16 planned models: 1 modeled, 5 built and calibrating, 10 to come</p></div>
+  </div>
+</section>
 
-  <section class="how" id="about">
-    <div>
-      <h2>How it's built</h2>
-      <p>Every map comes from 2D HEC-RAS models on 1-meter USGS lidar, run for design storms, real storms and river floods. Results are checked against FEMA flood elevations, USGS gauges and the high-water marks surveyors collected after Ida.</p>
-      <p>The models, data and code are public, so anyone can check the work or build on it.</p>
-      <p><a href="https://github.com/scott-jeffers/exton-stormwater">Models, data and code on GitHub</a></p>
+<!-- COMMUNITY GUIDES: each tile is a preview of the site it opens -->
+<section class="wrap guides-sec" id="guides">
+  <h2 class="h2">Community guides</h2>
+  <p class="intro">Written for the residents of one place, each in its own look.</p>
+  <div class="grid2">
+    <a class="g-tile g-ww" href="WestWhiteland/">
+      <svg viewBox="0 0 600 400" preserveAspectRatio="none" aria-hidden="true"><path d="M640 -10 C 590 60 520 120 560 200 S 500 330 560 420" fill="none" stroke="#1f6b73" stroke-width="18" stroke-linecap="round" opacity=".18"/><path d="M640 -10 C 590 60 520 120 560 200 S 500 330 560 420" fill="none" stroke="#1f6b73" stroke-width="3" stroke-linecap="round" opacity=".55"/></svg>
+      <p class="eb">West Whiteland Township, Chester County, Pennsylvania</p>
+      <h3>Where the water goes.</h3>
+      <p class="d">Flood model results, stormwater projects, funding options and the Stormwater Task Force record, in one place.</p>
+      <span class="open">Open the guide</span>
+    </a>
+    <a class="g-tile g-mv" href="Morrisville/">
+      <img src="Morrisville/img/levee-view.jpg" alt="" loading="lazy">
+      <div class="shade"></div>
+      <p class="eb">Morrisville Borough, Bucks County</p>
+      <h3>Where does the rain on your roof go?</h3>
+      <p class="d">Tap your home to trace your raindrop, then pick from five safe ways to keep water out of the basement.</p>
+      <span class="open">Open the guide</span>
+    </a>
+  </div>
+</section>
+
+<!-- WHAT YOU CAN COUNT ON: promises, not a method -->
+<section class="promises light" id="about">
+  <div class="wrap">
+    <h2 class="h2">What you can count on</h2>
+    <ul class="grid4">
+      <li><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7 3 12l5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></span>
+        <h3>Open to check</h3><p>Models, data and code are <a href="https://github.com/scott-jeffers/exton-stormwater">public on GitHub</a>, so anyone can check the work or build on it.</p></li>
+      <li><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 20V9M12 20V4M18 20v-7"/><path d="M4 9h4M10 4h4M16 13h4"/></svg></span>
+        <h3>Tested on real floods</h3><p>Where gauges or high-water marks exist, results are compared with what the water actually did.</p></li>
+      <li><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/></svg></span>
+        <h3>Free for everyone</h3><p>No sign-up and no paywall. Content is CC BY 4.0, code is Apache 2.0.</p></li>
+      <li><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></span>
+        <h3>Clear about limits</h3><p>Screening-level information, labeled as such. It points you to FEMA and the NWS for official answers.</p></li>
+    </ul>
+  </div>
+</section>
+
+<!-- YOUR AREA: the invitation -->
+<section class="join" id="join">
+  <svg viewBox="0 0 1440 520" preserveAspectRatio="none" aria-hidden="true">
+    <line x1="0" y1="300" x2="1440" y2="300" stroke="#f5c400" stroke-width="2" opacity=".18"/><line x1="0" y1="240" x2="1440" y2="240" stroke="#f08a24" stroke-width="2" opacity=".18"/><line x1="0" y1="180" x2="1440" y2="180" stroke="#e0352b" stroke-width="2" opacity=".18"/><line x1="0" y1="120" x2="1440" y2="120" stroke="#a23cc8" stroke-width="2" opacity=".18"/>
+    <path d="M0 430 C 120 414 240 414 360 430 S 600 446 720 430 S 960 414 1080 430 S 1320 446 1440 430 V520 H0Z" fill="#0f4f6e"/><path d="M0 430 C 120 414 240 414 360 430 S 600 446 720 430 S 960 414 1080 430 S 1320 446 1440 430" fill="none" stroke="#8fc6e0" stroke-width="3"/>
+  </svg>
+  <div class="wrap">
+    <div class="join-grid">
+      <div>
+        <h2>Want your area on Flood Atlas?</h2>
+        <p class="pitch">Townships, boroughs, watershed groups and emergency managers: tell me what keeps flooding and what you already have. We'll talk through whether a model, a live flood watch or a resident guide would help, and how it could fit a grant.</p>
+      </div>
+      <div>
+        <ul class="offers">
+          <li>A flood model for your streams and storm sewers</li>
+          <li>A live flood watch tied to your gauges</li>
+          <li>A guide written for your residents, in your own look</li>
+          <li>Maps and numbers for a grant application</li>
+        </ul>
+        <div class="reach">
+          <a class="btn btn-wave" href="mailto:contact@flood-atlas.com?subject=Flood%20Atlas%20for%20our%20area">Start a conversation</a>
+          <span>or email <a href="mailto:contact@flood-atlas.com">contact@flood-atlas.com</a></span>
+        </div>
+      </div>
     </div>
-    <div>
-      <h2>Who's behind it</h2>
-      <p>Flood Atlas is an independent project by Scott Jeffers, who grew up along the Brandywine. It shows how far modern tools let one person take watershed modeling, and how that can help townships, authorities and emergency managers test more ideas for less.</p>
-      <p>Interested in a model, a dashboard for your community, or help with a grant application? <a href="https://github.com/scott-jeffers">Get in touch</a>.</p>
-    </div>
-  </section>
+    <p class="credit">Flood Atlas is an independent project by Scott Jeffers, who grew up along the Brandywine. Models, data and code are <a href="https://github.com/scott-jeffers/exton-stormwater">on GitHub</a>.</p>
+  </div>
+</section>
 </main>
 
 <footer>
@@ -154,5 +256,6 @@
     <p>© 2026 Scott Jeffers · content CC BY 4.0, code Apache 2.0 · <a href="https://github.com/scott-jeffers/exton-stormwater/blob/main/NOTICE.md">Notice</a></p>
   </div>
 </footer>
+<script src="home/home.js?v=20261217"></script>
 </body>
 </html>
