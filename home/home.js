@@ -106,15 +106,29 @@
       (function step(now) {
         var x = Math.min(100, from + (now - start) / dur * (100 - from));
         setT(x);
-        if (x < 100) raf = requestAnimationFrame(step); else { raf = null; setBtn(false); }
+        if (x < 100) raf = requestAnimationFrame(step); else { raf = null; setBtn(false); if (autoRun) settleBack(); }
       })(start);
     });
   }
   var idaP = null;
   function loadIda() { return idaP || (idaP = getJSON('home/ida2021.json').then(function (j) { ida = j; })); }
-  btn.addEventListener('click', play);
-  slider.addEventListener('input', function () { if (raf) stop(); loadIda().then(function () { setT(+slider.value); setBtn(false); }); });
-  $('#back').addEventListener('click', backToLive);
+  // first visit: play Ida once, then settle back to live levels.
+  // Skipped when any gauge is at action stage or higher (live comes first), for reduced motion, and after the first time this session.
+  var autoRun = false, touched = false;
+  function touch() { touched = true; autoRun = false; }
+  function settleBack() { autoRun = false; setTimeout(function () { if (!touched && mode === 'ida' && !raf) backToLive(); }, 1500); }
+  function maybeAuto() {
+    if (reduce.matches || touched || mode !== 'live') return;
+    var seen = false, flooding = false;
+    ORDER.forEach(function (l) { if (live[l]) { seen = true; if (live[l].stage >= GAUGES[l].cats.action) flooding = true; } });
+    if (!seen || flooding) return;
+    try { if (sessionStorage.getItem('faIdaAuto')) return; sessionStorage.setItem('faIdaAuto', '1'); } catch (e) {}
+    setTimeout(function () { if (touched || mode !== 'live') return; autoRun = true; play(); }, 1200);
+  }
+
+  btn.addEventListener('click', function () { touch(); play(); });
+  slider.addEventListener('input', function () { touch(); if (raf) stop(); loadIda().then(function () { setT(+slider.value); setBtn(false); }); });
+  $('#back').addEventListener('click', function () { touch(); backToLive(); });
 
   // ---------- live data
   var lastTime = null;
@@ -147,6 +161,7 @@
     } else $('.crest', el).textContent = fc.length ? 'Forecast: steady or falling' : 'No NWS forecast at this gauge';
   }
 
+  var settled = 0;
   ORDER.forEach(function (lid) {
     getJSON(NWPS + lid).then(function (g) {
       var fc = ((g.flood || {}).categories) || {};
@@ -165,7 +180,7 @@
     }).catch(function () {
       if (mode === 'live' && !lastTime) clock.textContent = 'Live gauges unavailable';
       var el = $('.watch[data-lid="' + lid + '"] .crest'); if (el) el.textContent = 'Live gauge unavailable';
-    });
+    }).then(function () { if (++settled === ORDER.length) maybeAuto(); });
   });
 
   // fill from empty on load: start the columns at zero, then let the live values rise in
