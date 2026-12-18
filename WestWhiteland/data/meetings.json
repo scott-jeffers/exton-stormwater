@@ -3882,6 +3882,15 @@
   "body": "Historical Commission",
   "date": "2023-11-13",
   "title": "Historical Commission",
+  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_11132023-1223",
+  "minutes": null,
+  "packet": null,
+  "posted": "2023-11-09"
+ },
+ {
+  "body": "Historical Commission",
+  "date": "2023-11-13",
+  "title": "Historical Commission",
   "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_11132023-1224",
   "minutes": null,
   "packet": null,
@@ -3893,15 +3902,6 @@
   "title": "Historical Commission",
   "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_11132023-1225",
   "minutes": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Minutes/_11132023-1225",
-  "packet": null,
-  "posted": "2023-11-09"
- },
- {
-  "body": "Historical Commission",
-  "date": "2023-11-13",
-  "title": "Historical Commission",
-  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_11132023-1223",
-  "minutes": null,
   "packet": null,
   "posted": "2023-11-09"
  },
@@ -3927,8 +3927,8 @@
   "body": "Planning Commission",
   "date": "2023-10-31",
   "title": "Planning Commission",
-  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_10312023-1216",
-  "minutes": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Minutes/_10312023-1216",
+  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_10312023-1217",
+  "minutes": null,
   "packet": null,
   "posted": "2023-10-27"
  },
@@ -3936,8 +3936,8 @@
   "body": "Planning Commission",
   "date": "2023-10-31",
   "title": "Planning Commission",
-  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_10312023-1217",
-  "minutes": null,
+  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_10312023-1216",
+  "minutes": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Minutes/_10312023-1216",
   "packet": null,
   "posted": "2023-10-27"
  },
@@ -4080,8 +4080,8 @@
   "body": "Board of Supervisors",
   "date": "2023-09-27",
   "title": "Board of Supervisors",
-  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_09272023-1196",
-  "minutes": null,
+  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_09272023-1197",
+  "minutes": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Minutes/_09272023-1197",
   "packet": null,
   "posted": "2023-09-22"
  },
@@ -4089,8 +4089,8 @@
   "body": "Board of Supervisors",
   "date": "2023-09-27",
   "title": "Board of Supervisors",
-  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_09272023-1197",
-  "minutes": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Minutes/_09272023-1197",
+  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_09272023-1196",
+  "minutes": null,
   "packet": null,
   "posted": "2023-09-22"
  },
@@ -4251,8 +4251,8 @@
   "body": "Planning Commission",
   "date": "2023-08-01",
   "title": "Planning Commission",
-  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_08012023-1175",
-  "minutes": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Minutes/_08012023-1175",
+  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_08012023-1176",
+  "minutes": null,
   "packet": null,
   "posted": "2023-07-28"
  },
@@ -4260,8 +4260,8 @@
   "body": "Planning Commission",
   "date": "2023-08-01",
   "title": "Planning Commission",
-  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_08012023-1176",
-  "minutes": null,
+  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_08012023-1175",
+  "minutes": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Minutes/_08012023-1175",
   "packet": null,
   "posted": "2023-07-28"
  },
@@ -4314,8 +4314,8 @@
   "body": "Board of Supervisors",
   "date": "2023-07-12",
   "title": "Board of Supervisors",
-  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_07122023-1167",
-  "minutes": null,
+  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_07122023-1168",
+  "minutes": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Minutes/_07122023-1168",
   "packet": null,
   "posted": "2023-07-07"
  },
@@ -4323,8 +4323,8 @@
   "body": "Board of Supervisors",
   "date": "2023-07-12",
   "title": "Board of Supervisors",
-  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_07122023-1168",
-  "minutes": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Minutes/_07122023-1168",
+  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_07122023-1167",
+  "minutes": null,
   "packet": null,
   "posted": "2023-07-07"
  },
@@ -4422,8 +4422,8 @@
   "body": "Planning Commission",
   "date": "2023-06-06",
   "title": "Planning Commission",
-  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_06062023-1155",
-  "minutes": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Minutes/_06062023-1155",
+  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_06062023-1154",
+  "minutes": null,
   "packet": null,
   "posted": "2023-06-02"
  },
@@ -4431,8 +4431,8 @@
   "body": "Planning Commission",
   "date": "2023-06-06",
   "title": "Planning Commission",
-  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_06062023-1154",
-  "minutes": null,
+  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_06062023-1155",
+  "minutes": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Minutes/_06062023-1155",
   "packet": null,
   "posted": "2023-06-02"
  },
@@ -4602,19 +4602,19 @@
   "body": "Board of Supervisors",
   "date": "2023-03-22",
   "title": "Board of Supervisors",
-  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_03222023-1133",
-  "minutes": null,
+  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_03222023-1134",
+  "minutes": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Minutes/_03222023-1134",
   "packet": null,
-  "posted": "2023-03-17"
+  "posted": null
  },
  {
   "body": "Board of Supervisors",
   "date": "2023-03-22",
   "title": "Board of Supervisors",
-  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_03222023-1134",
-  "minutes": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Minutes/_03222023-1134",
+  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_03222023-1133",
+  "minutes": null,
   "packet": null,
-  "posted": null
+  "posted": "2023-03-17"
  },
  {
   "body": "Planning Commission",
@@ -4674,19 +4674,19 @@
   "body": "Board of Supervisors",
   "date": "2023-02-22",
   "title": "Board of Supervisors",
-  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_02222023-1124",
-  "minutes": null,
+  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_02222023-1125",
+  "minutes": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Minutes/_02222023-1125",
   "packet": null,
-  "posted": "2023-02-17"
+  "posted": null
  },
  {
   "body": "Board of Supervisors",
   "date": "2023-02-22",
   "title": "Board of Supervisors",
-  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_02222023-1125",
-  "minutes": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Minutes/_02222023-1125",
+  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_02222023-1124",
+  "minutes": null,
   "packet": null,
-  "posted": null
+  "posted": "2023-02-17"
  },
  {
   "body": "Planning Commission",
@@ -4755,6 +4755,15 @@
   "body": "Board of Supervisors",
   "date": "2023-01-25",
   "title": "Board of Supervisors",
+  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_01252023-1118",
+  "minutes": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Minutes/_01252023-1118",
+  "packet": null,
+  "posted": null
+ },
+ {
+  "body": "Board of Supervisors",
+  "date": "2023-01-25",
+  "title": "Board of Supervisors",
   "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_01252023-1117",
   "minutes": null,
   "packet": null,
@@ -4768,15 +4777,6 @@
   "minutes": null,
   "packet": null,
   "posted": "2023-01-20"
- },
- {
-  "body": "Board of Supervisors",
-  "date": "2023-01-25",
-  "title": "Board of Supervisors",
-  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_01252023-1118",
-  "minutes": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Minutes/_01252023-1118",
-  "packet": null,
-  "posted": null
  },
  {
   "body": "Planning Commission",
@@ -5025,19 +5025,19 @@
   "body": "Board of Supervisors",
   "date": "2022-10-12",
   "title": "Board of Supervisors",
-  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_10122022-1084",
-  "minutes": null,
+  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_10122022-1085",
+  "minutes": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Minutes/_10122022-1085",
   "packet": null,
-  "posted": "2022-10-07"
+  "posted": null
  },
  {
   "body": "Board of Supervisors",
   "date": "2022-10-12",
   "title": "Board of Supervisors",
-  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_10122022-1085",
-  "minutes": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Minutes/_10122022-1085",
+  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_10122022-1084",
+  "minutes": null,
   "packet": null,
-  "posted": null
+  "posted": "2022-10-07"
  },
  {
   "body": "Historical Commission",
@@ -5196,8 +5196,8 @@
   "body": "Board of Supervisors",
   "date": "2022-08-10",
   "title": "Board of Supervisors",
-  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_08102022-1064",
-  "minutes": null,
+  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_08102022-1065",
+  "minutes": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Minutes/_08102022-1065",
   "packet": null,
   "posted": "2022-08-05"
  },
@@ -5205,8 +5205,8 @@
   "body": "Board of Supervisors",
   "date": "2022-08-10",
   "title": "Board of Supervisors",
-  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_08102022-1065",
-  "minutes": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Minutes/_08102022-1065",
+  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_08102022-1064",
+  "minutes": null,
   "packet": null,
   "posted": "2022-08-05"
  },
@@ -5250,19 +5250,19 @@
   "body": "Board of Supervisors",
   "date": "2022-07-27",
   "title": "Board of Supervisors",
-  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_07272022-1058",
-  "minutes": null,
+  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_07272022-1059",
+  "minutes": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Minutes/_07272022-1059",
   "packet": null,
-  "posted": "2022-07-22"
+  "posted": null
  },
  {
   "body": "Board of Supervisors",
   "date": "2022-07-27",
   "title": "Board of Supervisors",
-  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_07272022-1059",
-  "minutes": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Minutes/_07272022-1059",
+  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_07272022-1058",
+  "minutes": null,
   "packet": null,
-  "posted": null
+  "posted": "2022-07-22"
  },
  {
   "body": "Planning Commission",
@@ -5421,8 +5421,8 @@
   "body": "Board of Supervisors",
   "date": "2022-05-25",
   "title": "Board of Supervisors",
-  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_05252022-1040",
-  "minutes": null,
+  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_05252022-1041",
+  "minutes": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Minutes/_05252022-1041",
   "packet": null,
   "posted": "2022-05-20"
  },
@@ -5430,8 +5430,8 @@
   "body": "Board of Supervisors",
   "date": "2022-05-25",
   "title": "Board of Supervisors",
-  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_05252022-1041",
-  "minutes": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Minutes/_05252022-1041",
+  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_05252022-1040",
+  "minutes": null,
   "packet": null,
   "posted": "2022-05-20"
  },
@@ -5511,19 +5511,19 @@
   "body": "Board of Supervisors",
   "date": "2022-04-27",
   "title": "Board of Supervisors",
-  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_04272022-1031",
-  "minutes": null,
+  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_04272022-1032",
+  "minutes": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Minutes/_04272022-1032",
   "packet": null,
-  "posted": "2022-04-22"
+  "posted": null
  },
  {
   "body": "Board of Supervisors",
   "date": "2022-04-27",
   "title": "Board of Supervisors",
-  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_04272022-1032",
-  "minutes": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Minutes/_04272022-1032",
+  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_04272022-1031",
+  "minutes": null,
   "packet": null,
-  "posted": null
+  "posted": "2022-04-22"
  },
  {
   "body": "Planning Commission",
@@ -5655,6 +5655,15 @@
   "body": "Board of Supervisors",
   "date": "2022-02-23",
   "title": "Board of Supervisors",
+  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_02232022-1013",
+  "minutes": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Minutes/_02232022-1013",
+  "packet": null,
+  "posted": null
+ },
+ {
+  "body": "Board of Supervisors",
+  "date": "2022-02-23",
+  "title": "Board of Supervisors",
   "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_02232022-1012",
   "minutes": null,
   "packet": null,
@@ -5668,15 +5677,6 @@
   "minutes": null,
   "packet": null,
   "posted": "2022-02-18"
- },
- {
-  "body": "Board of Supervisors",
-  "date": "2022-02-23",
-  "title": "Board of Supervisors",
-  "agenda": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_02232022-1013",
-  "minutes": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Minutes/_02232022-1013",
-  "packet": null,
-  "posted": null
  },
  {
   "body": "Planning Commission",
