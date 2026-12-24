@@ -5,6 +5,7 @@
      data-page   id from PAGES below ("home" on the home page)
      data-strip  draw the 4px stage strip under the bar (flood watches); set it with FloodAtlas.stage('minor')
      data-slim   34px bar for the community guides, with a link to the nearest live watch
+     data-no-terms  don't ask for agreement here (the license page)
      data-live   id of the watch to link from a slim bar
    Elements anywhere on the page with data-fa-status="<watch id>" get a live NWS stage pill.
    To add a page to the site, add it to PAGES. */
@@ -61,6 +62,8 @@
   var body = document.body;
   me.parentNode.insertBefore(bar, me);
   if (strip) me.parentNode.insertBefore(strip, me);
+  // the notice a first-time visitor agrees to: one answer covers every page here and on the subdomain
+  if (opt.noTerms == null) { var terms = document.createElement('script'); terms.src = ROOT + 'shared/terms.js'; document.head.appendChild(terms); }
   // full-height map apps (#app) shrink by the bar's height; #app is parsed after this script runs
   function markApp() { if (document.getElementById('app')) body.classList.add('fa-app'); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', markApp); else markApp();
