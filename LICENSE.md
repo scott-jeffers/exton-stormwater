@@ -1,12 +1,82 @@
-# License
+# License and legal notice
 
-This repository is dual-licensed. The details and the full disclaimer are in [NOTICE.md](NOTICE.md).
+Required Notice: Copyright 2026 Scott Jeffers (https://github.com/scott-jeffers/exton-stormwater)
 
-- **Models, results, maps, data products, web pages and text:** [CC BY 4.0](LICENSES/CC-BY-4.0.txt)
-- **Code:** [Apache License 2.0](LICENSES/Apache-2.0.txt)
+**In short:** use this freely, share it and build on it. Give credit. Don't make money from it without written permission.
 
-Copyright © 2026 Scott Jeffers.
+This page says which license covers what. The licenses themselves are in [LICENSES/](LICENSES/), word for word, and they are what counts legally. This page adds one extra permission and takes nothing away from them.
 
-**These are screening and planning tools, not engineering work.** They are not sealed by a licensed Professional Engineer, not regulatory flood maps, and not reviewed or endorsed by any agency. They are provided as is, without warranty, and you use them at your own risk.
+## What each license covers
 
-Third-party data keep their own terms; see NOTICE.md.
+| Part | License |
+|---|---|
+| **Content:** the website's words, layout, drawings and maps, the reports and notes, the question list, the lessons, the model setups and results, the design packages, and the tables and map layers we made | [Creative Commons Attribution-NonCommercial 4.0 International](LICENSES/CC-BY-NC-4.0.txt) (CC BY-NC 4.0) |
+| **Code:** the programs, meaning files ending in .py, .js, .ts, .sh or .css, and the files in `.github/` | [PolyForm Noncommercial 1.0.0](LICENSES/PolyForm-Noncommercial-1.0.0.md) |
+| **Other people's work**, listed below | Its own terms, not these |
+
+This covers all of flood-atlas.com that is built here: the Atlas, Brandywine, Valley Creek, West Whiteland and Morrisville pages, and the model files in `BrandywineModels/`.
+
+Only work that belongs to the copyright holder named above is licensed here.
+
+## Credit
+
+Keep the credit with every copy, and say so if you changed anything:
+
+> Flood Atlas, with the Brandywine and Valley Creek flood models, by Scott Jeffers. https://github.com/scott-jeffers/exton-stormwater. Content under CC BY-NC 4.0, code under PolyForm Noncommercial 1.0.0.
+
+Copies of the code must also carry the "Required Notice" line at the top of this page and the PolyForm license or its address.
+
+## Extra permission for the communities it covers
+
+These may use, copy, change and share the content and the code for stormwater, flood and water quality work in Chester County and Morrisville, Pennsylvania:
+
+- Chester County and the cities, boroughs and townships in it
+- Morrisville Borough
+- Bucks County, for work in the borough
+- anyone working for them on that work, such as consultants and contractors, even when they are paid
+
+Two conditions apply:
+
+1. Keep the credit.
+2. Do not charge anyone for the material itself. A consultant may charge for their own time and their own work, but may not sell this material, or bill for it as if they had made it.
+
+They may also keep and release copies as public records law requires. This permission is separate from the two licenses and covers no other place or project.
+
+## Any other paid use
+
+Selling this material, or using it in paid work for someone else, needs written permission from the copyright holder first. Ask through the [project on GitHub](https://github.com/scott-jeffers/exton-stormwater).
+
+## What is not ours
+
+These keep their own terms, and nothing here limits the rights those terms give you.
+
+- **Public data and records.** [NOTICE.md](NOTICE.md) names each source and its terms. We claim no rights in them, or in facts.
+- **Reports, plans and press stories** linked or summarized on the site.
+- **Photographs.** Each keeps the license listed in `WestWhiteland/img/credits.json` and `Morrisville/img/credits.json` and shown with it. ShareAlike photos stay ShareAlike.
+- **Live feeds and base maps.** These come from the agencies and companies named beside them.
+
+### Software and fonts
+
+| Part | Made by | License |
+|---|---|---|
+| Leaflet, loaded from the web | Volodymyr Agafonkin and CloudMade | BSD 2-Clause |
+| MapLibre, loaded from the web | MapLibre contributors | BSD 3-Clause |
+| Chart.js and proj4js, loaded from the web | Their contributors | MIT |
+
+## Earlier versions
+
+From November 28 to December 23, 2026, this repository was published under [CC BY 4.0](LICENSES/CC-BY-4.0.txt) for content and [Apache 2.0](LICENSES/Apache-2.0.txt) for code. The model downloads in release `brandywine-models-v0.9` came out then and still carry those licenses. Copies made from those versions keep those terms, and this change can't take them back. The licenses above cover this version and later ones.
+
+## What a license does not cover
+
+A license covers the work itself: the files, words, drawings and code. It does not cover facts, ideas or methods. Anyone may study how this was done and write their own version.
+
+## Not a substitute for engineering advice
+
+This is planning information made from public data and computer models. It is a working draft and independent work, not any government's. It is not engineering advice, and nothing in it is signed or sealed by a professional engineer unless it says so. Using it does not make anyone here your engineer.
+
+Do not rely on it for design, construction, permits, insurance, buying or selling property, or decisions in an emergency. Have a professional engineer licensed in Pennsylvania review anything here before you act on it. For official flood zones, use FEMA's maps. During a flood, follow your local emergency officials.
+
+## No warranty
+
+Everything here is provided as it is, without warranties of any kind. It may be incomplete, out of date or wrong. As far as the law allows, the copyright holder is not liable for losses that come from using it.

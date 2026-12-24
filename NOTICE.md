@@ -15,18 +15,20 @@ These models, maps, dashboards, results and documents are **screening and planni
   - For those, consult a licensed professional and the official studies.
   - In an emergency, follow National Weather Service warnings and instructions from emergency management.
 
-The material is provided **"as is", without warranty of any kind**. The author accepts no liability for any use of it. See Section 5 of the CC BY 4.0 license and Sections 7–8 of the Apache 2.0 license.
+The material is provided **"as is", without warranty of any kind**. The author accepts no liability for any use of it. See [LICENSE.md](LICENSE.md) and the licenses it names.
 
 ## Licenses
 
 | What | License |
 |---|---|
-| Models (HEC-RAS project, geometry, plan and flow files; model packages), results, maps, data products, web pages, text and figures | [Creative Commons Attribution 4.0 International (CC BY 4.0)](LICENSES/CC-BY-4.0.txt) |
-| Code (Python scripts, JavaScript, build and export tools) | [Apache License 2.0](LICENSES/Apache-2.0.txt) |
+| Models (HEC-RAS project, geometry, plan and flow files), results, maps, data products, web pages, text and figures | [Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](LICENSES/CC-BY-NC-4.0.txt) |
+| Code (Python scripts, JavaScript, build and export tools) | [PolyForm Noncommercial 1.0.0](LICENSES/PolyForm-Noncommercial-1.0.0.md) |
+
+Commercial use needs written permission. [LICENSE.md](LICENSE.md) has the full terms, an extra permission for the communities covered here, and what applies to versions published before December 24, 2026, including the model packages in release `brandywine-models-v0.9`.
 
 **How to credit this work**, as required by both licenses:
 
-> Brandywine and Valley Creek HEC-RAS flood models by Scott Jeffers (2026), https://github.com/scott-jeffers/exton-stormwater, licensed CC BY 4.0. Not engineering work; not reviewed or endorsed by any agency.
+> Brandywine and Valley Creek HEC-RAS flood models by Scott Jeffers (2026), https://github.com/scott-jeffers/exton-stormwater, licensed CC BY-NC 4.0. Not engineering work; not reviewed or endorsed by any agency.
 
 If you change the models or results, say so. Your work must not suggest that the author endorses it. Keep this notice, including the disclaimer, with any copy or adapted version.
 

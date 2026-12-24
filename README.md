@@ -24,6 +24,6 @@ These are planning and screening results.
 - These are not regulatory flood maps. Follow official National Weather Service warnings and emergency management instructions.
 
 ## License and disclaimer
-Models, results, maps and text are licensed under [CC BY 4.0](LICENSES/CC-BY-4.0.txt), and code under [Apache 2.0](LICENSES/Apache-2.0.txt). Credit as shown in [NOTICE.md](NOTICE.md).
+Free to use and share with credit to Scott Jeffers, not for commercial use. Our content is under CC BY-NC 4.0 and our code under PolyForm Noncommercial 1.0.0, with an extra permission for Chester County, Morrisville, the towns here and those working for them. Public data, photos and other people's software keep their own terms. See [LICENSE.md](LICENSE.md). Versions published before December 24, 2026 keep their earlier licenses. Sources and their terms are in [NOTICE.md](NOTICE.md).
 
 **Not engineering work.** These models are not sealed by a licensed Professional Engineer, not regulatory flood maps, and not reviewed or endorsed by any agency. Use them at your own risk.

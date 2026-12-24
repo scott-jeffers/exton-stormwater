@@ -109,7 +109,7 @@ def page(fn, title, desc, body, active=None, extra_head='', scripts=''):
 <p>Flood model results here are screening-level flood information: not engineering work, not sealed by a licensed Professional Engineer, not a regulatory flood map, and not reviewed or endorsed by any agency. For official flood zones see FEMA; in an emergency follow local officials and the National Weather Service.</p></div>
 <div><p class="foot-h">See</p><a href="flood-map.html">Flood map</a><a href="numbers.html">Flood model data</a><a href="../ValleyCreek/">Valley Creek Flood Watch</a><a href="../Atlas/">Brandywine Flood Atlas</a><a href="../">All of Flood Atlas</a></div>
 <div><p class="foot-h">Follow</p><a href="learn.html">Learn</a><a href="projects.html">Projects</a><a href="funding.html">Funding &amp; grants</a><a href="task-force.html">Stormwater Task Force</a><a href="at-home.html">At home</a><a href="about.html">About &amp; sources</a></div>
-<p class="foot-meta">Task Force agendas last checked: <span>{E(sync or "first sync pending")}</span> · <a href="https://github.com/scott-jeffers/exton-stormwater/tree/main/WestWhiteland">Source code</a></p>
+<p class="foot-meta">Task Force agendas last checked: <span>{E(sync or "first sync pending")}</span> · <a href="https://github.com/scott-jeffers/exton-stormwater/tree/main/WestWhiteland">Source code</a> · © 2026 Scott Jeffers, free to use with credit, not for commercial use: <a href="https://github.com/scott-jeffers/exton-stormwater/blob/main/LICENSE.md">license</a></p>
 </div></footer>
 <nav class="tabs" aria-label="Quick">{tabs}</nav>
 <div class="sheet" id="moreSheet" hidden><div class="sheet-in"><p class="sheet-h">More</p>{more}</div></div>
