@@ -1,7 +1,7 @@
 # Notice and disclaimer
 
 **Chester County flood models, maps and dashboards**
-Copyright © 2026 Scott Jeffers. https://github.com/scott-jeffers/exton-stormwater
+© 2026 Anthropocene Engineering, LLC. Created by Scott Jeffers. https://github.com/scott-jeffers/exton-stormwater
 
 ## Not engineering work — use at your own risk
 
@@ -28,7 +28,7 @@ Commercial use needs written permission. [LICENSE.md](LICENSE.md) has the full t
 
 **How to credit this work**, as required by both licenses:
 
-> Brandywine and Valley Creek HEC-RAS flood models by Scott Jeffers (2026), https://github.com/scott-jeffers/exton-stormwater, licensed CC BY-NC 4.0. Not engineering work; not reviewed or endorsed by any agency.
+> Brandywine and Valley Creek HEC-RAS flood models. © 2026 Anthropocene Engineering, LLC. Created by Scott Jeffers. https://github.com/scott-jeffers/exton-stormwater. Licensed CC BY-NC 4.0. Not engineering work; not reviewed or endorsed by any agency.
 
 If you change the models or results, say so. Your work must not suggest that the author endorses it. Keep this notice, including the disclaimer, with any copy or adapted version.
 

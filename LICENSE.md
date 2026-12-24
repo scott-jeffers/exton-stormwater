@@ -1,6 +1,6 @@
 # License and legal notice
 
-Required Notice: Copyright 2026 Scott Jeffers (https://github.com/scott-jeffers/exton-stormwater)
+Required Notice: © 2026 Anthropocene Engineering, LLC. Created by Scott Jeffers. (https://github.com/scott-jeffers/exton-stormwater)
 
 **In short:** use this freely, share it and build on it. Give credit. Don't make money from it without written permission.
 
@@ -22,7 +22,7 @@ Only work that belongs to the copyright holder named above is licensed here.
 
 Keep the credit with every copy, and say so if you changed anything:
 
-> Flood Atlas, with the Brandywine and Valley Creek flood models, by Scott Jeffers. https://github.com/scott-jeffers/exton-stormwater. Content under CC BY-NC 4.0, code under PolyForm Noncommercial 1.0.0.
+> Flood Atlas, with the Brandywine and Valley Creek flood models. © 2026 Anthropocene Engineering, LLC. Created by Scott Jeffers. https://github.com/scott-jeffers/exton-stormwater. Content under CC BY-NC 4.0, code under PolyForm Noncommercial 1.0.0.
 
 Copies of the code must also carry the "Required Notice" line at the top of this page and the PolyForm license or its address.
 
@@ -44,7 +44,7 @@ They may also keep and release copies as public records law requires. This permi
 
 ## Any other paid use
 
-Selling this material, or using it in paid work for someone else, needs written permission from the copyright holder first. Ask through the [project on GitHub](https://github.com/scott-jeffers/exton-stormwater).
+Selling this material, or using it in paid work for someone else, needs written permission from Anthropocene Engineering, LLC first. Ask through the [project on GitHub](https://github.com/scott-jeffers/exton-stormwater).
 
 ## What is not ours
 
@@ -79,4 +79,4 @@ Do not rely on it for design, construction, permits, insurance, buying or sellin
 
 ## No warranty
 
-Everything here is provided as it is, without warranties of any kind. It may be incomplete, out of date or wrong. As far as the law allows, the copyright holder is not liable for losses that come from using it.
+Everything here is provided as it is, without warranties of any kind. It may be incomplete, out of date or wrong. As far as the law allows, Anthropocene Engineering, LLC and Scott Jeffers are not liable for losses that come from using it.
