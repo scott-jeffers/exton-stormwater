@@ -97,5 +97,5 @@ Questions and corrections are welcome. Please open an [issue](https://github.com
 ## License, credit and disclaimer
 - **Model files, packages and results:** [CC BY-NC 4.0](../LICENSES/CC-BY-NC-4.0.txt). **Scripts:** [PolyForm Noncommercial 1.0.0](../LICENSES/PolyForm-Noncommercial-1.0.0.md). Free to use with credit; commercial use needs written permission. See [LICENSE.md](../LICENSE.md).
 - **Downloads in release v0.9** came out earlier and still carry CC BY 4.0 and Apache 2.0.
-- **Credit line:** *Brandywine HEC-RAS flood models by Scott Jeffers (2026), https://github.com/scott-jeffers/exton-stormwater, licensed CC BY-NC 4.0. Not engineering work; not reviewed or endorsed by any agency.*
+- **Credit line:** *Brandywine HEC-RAS flood models. © 2026 Anthropocene Engineering, LLC. Created by Scott Jeffers. https://github.com/scott-jeffers/exton-stormwater. Licensed CC BY-NC 4.0. Not engineering work; not reviewed or endorsed by any agency.*
 - **Not engineering work.** These models are not prepared or sealed by a licensed Professional Engineer and are not regulatory flood maps. They are provided as is, without warranty; you use them at your own risk. See [NOTICE.md](../NOTICE.md) for the full disclaimer and third-party data terms.
