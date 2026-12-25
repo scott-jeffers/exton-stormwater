@@ -19,7 +19,7 @@
 .gindex a.rec{border-color:var(--sun)}
 .gindex img{aspect-ratio:4/3;object-fit:cover;width:100%}
 .gi-t{display:block;font:750 1.05rem/1.2 var(--hd);font-stretch:88%;padding:.7rem .8rem .2rem}
-.gi-m{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;padding:0 .8rem .8rem;font-size:.85rem;color:var(--ink2)}
+.gi-m{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;padding:0 .8rem .8rem;font-size:max(.85rem,var(--t,0px));color:var(--ink2)}
 @media (min-width:60rem){.gindex{grid-auto-flow:row;grid-template-columns:repeat(5,1fr);overflow:visible;margin:0;padding:0}}
 .lv{display:inline-flex;gap:3px;vertical-align:middle}
 .lv i{width:9px;height:9px;border-radius:50%;background:var(--line)}
@@ -27,18 +27,18 @@
 .guide{margin:3rem auto 0;max-width:72rem;background:var(--paper);border-radius:0}
 @media (min-width:60rem){.guide{border-radius:.7rem;overflow:hidden;margin-inline:1.15rem}}
 @media (min-width:75rem){.guide{margin-inline:auto}}
-.g-head{position:relative;height:min(58vw,22rem);overflow:hidden;background:var(--deep)}
+.g-head{position:relative;height:min(58vw/var(--k,1),22rem);overflow:hidden;background:var(--deep)}
 .g-head img{width:100%;height:100%;object-fit:cover}
 .g-head::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(13,30,40,.85))}
 .g-ti{position:absolute;z-index:1;left:0;right:0;bottom:0;padding:1rem 1.2rem 1.1rem;color:#fff}
-.g-ti h3{font-size:clamp(1.6rem,5.5vw,2.4rem);font-stretch:75%;font-weight:850;margin:0;max-width:22ch;text-wrap:balance}
-.g-no{margin:0 0 .3rem;color:var(--sun);font-weight:700;font-size:.9rem}
+.g-ti h3{font-size:clamp(1.6rem,5.5vw/var(--k,1),2.4rem);font-stretch:75%;font-weight:850;margin:0;max-width:22ch;text-wrap:balance}
+.g-no{margin:0 0 .3rem;color:var(--sun);font-weight:700;font-size:max(.9rem,var(--t,0px))}
 .guide.rec .g-no::after{content:" · Suggested for you";color:#fff}
 .wrap-n{max-width:50rem;margin:0 auto;padding:1.3rem 1.15rem 1.6rem}
 .g-why{font-size:1.12rem;line-height:1.5}
 .g-facts{display:grid;grid-template-columns:1fr 1fr;gap:.1rem 1rem;margin:0 0 1rem;border-top:2px solid var(--ink)}
 .g-facts div{padding:.6rem 0;border-bottom:1px solid var(--line)}
-.g-facts dt{font-size:.8rem;color:var(--ink2)}
+.g-facts dt{font-size:max(.8rem,var(--t,0px));color:var(--ink2)}
 .g-facts dd{margin:0;font-weight:700}
 @media (min-width:44rem){.g-facts{grid-template-columns:repeat(4,1fr)}}
 .need{background:var(--mist);border-radius:.45rem;margin-bottom:1.4rem}
@@ -75,3 +75,10 @@
 .g-done label{display:flex;gap:.6rem;align-items:center;font-weight:700;cursor:pointer}
 .g-done input{width:1.4rem;height:1.4rem;accent-color:var(--levee)}
 .g-top{font-weight:600}
+
+/* laptops (shared/atlas.css shrinks the page): the step drawings keep their size, so their labels can be read */
+@media (min-width:48rem){
+  .shrunk .wrap-n{max-width:calc(28rem + 22rem/var(--k))}
+  .shrunk .step{grid-template-columns:minmax(0,calc(22rem/var(--k))) 1fr}
+}
+.shrunk .ill text[font-size^="10"]{font-size:11px}

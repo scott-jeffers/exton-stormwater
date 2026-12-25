@@ -91,7 +91,8 @@ def page(fn, title, desc, body, active=None, extra_head='', scripts=''):
 <meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:image" content="img/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/atlas.css?v=20261213">
+<script src="../shared/scale.js?v=20261225"></script>
+<link rel="stylesheet" href="../shared/atlas.css?v=20261225">
 {extra_head}<link rel="stylesheet" href="assets/style.css?v={V}">
 </head><body>
 <a class="skip" href="#main">Skip to content</a>

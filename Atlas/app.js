@@ -6,6 +6,10 @@ const pct = (a, b) => { if (a == null || !b) return '–'; const d = (a - b) / b
 const st = (c, t) => `<span class="st ${c}">${t}</span>`;
 const esc = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const get = u => fetch(u + (u.includes('?') ? '&' : '?') + 'v=' + Date.now()).then(r => r.json());
+// on laptops the page shrinks to --k (shared/scale.js): text in charts is set larger there, so it stays 12 pixels on the glass
+const K = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k')) || 1;
+const textPx = n => K() < 1 ? Math.max(n, 12) : n;  // Chart.js charts are scaled back to 100% in style.css
+const plotW = () => K() < 1 ? Math.floor(440 * K()) : 520;  // the story's small charts: a narrower drawing, so its labels come out larger
 const isPhone = () => window.innerWidth <= 900;
 const popW = () => isPhone() ? Math.min(270, window.innerWidth - 70) : 330;
 L.Map.mergeOptions({zoomControl: !isPhone(), tap: true});
@@ -279,21 +283,21 @@ const SHORT = {MUSEUM: 'Brandywine Museum flood-proofing', 'DTN-BUY1': 'Downingt
 function drawSince(P) {
   const el = $('sinceChart'); if (!el) return;
   const rows = P.filter(p => p.cost && ['Complete', 'Underway', 'Funded', 'Applied'].includes(p.status) && /202[1-9]/.test(p.year || '') && !/20(0|1)\d/.test(p.year || '')).sort((a, b) => b.cost - a.cost);
-  const W = 520, rh = 24, L0 = 190, R0 = 60, H = rows.length * rh + 22, mx = Math.max(...rows.map(r => r.cost));
+  const W = plotW(), rh = 24, L0 = 190, R0 = 60, LX = Math.min(L0, W - 270), H = rows.length * rh + 22, mx = Math.max(...rows.map(r => r.cost));
   const xs = v => L0 + (W - L0 - R0) * v / mx;
   let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Dollars for flood work since Ida by project">`;
   rows.forEach((r, i) => { const y = i * rh + 4, nm = SHORT[r.id] || r.name.split(/[,(]/)[0].trim();
     g += `<g><title>${esc(r.name)} · ${esc(r.status)} · ${money(r.cost)}</title><text x="${L0 - 8}" y="${y + 15}" text-anchor="end" font-size="11.5" fill="#13263a">${esc(nm.length > 30 ? nm.slice(0, 29) + '…' : nm)}</text>` +
       `<rect x="${L0}" y="${y + 3}" width="${Math.max(2, xs(r.cost) - L0)}" height="${rh - 8}" rx="2" fill="${PSTAT[r.status]}"/>` +
       `<text x="${xs(r.cost) + 6}" y="${y + 15}" font-size="11.5" fill="#5d6c78">${money(r.cost)}</text></g>`; });
-  const lg = ['Underway', 'Funded', 'Applied'].map((s, i) => `<rect x="${L0 + i * 92}" y="${H - 12}" width="10" height="10" rx="2" fill="${PSTAT[s]}"/><text x="${L0 + i * 92 + 14}" y="${H - 3}" font-size="11" fill="#5d6c78">${s}</text>`).join('');
+  const lg = ['Underway', 'Funded', 'Applied'].map((s, i) => `<rect x="${LX + i * 92}" y="${H - 12}" width="10" height="10" rx="2" fill="${PSTAT[s]}"/><text x="${LX + i * 92 + 14}" y="${H - 3}" font-size="11" fill="#5d6c78">${s}</text>`).join('');
   el.innerHTML = g + lg + '</svg>';
 }
 
 // model-minus-mark strip for the story
 function drawHwmPlot() {
   const el = $('hwmPlot'); if (!el) return;
-  const H = HWM.slice(0, 12), W = 520, Ht = 150, L0 = 34, R0 = 10, T = 10, B = 26;
+  const H = HWM.slice(0, 12), W = plotW(), Ht = 150, L0 = 34, R0 = 10, T = 10, B = 26;
   const x = i => L0 + i * (W - L0 - R0) / (H.length - 1), y = v => T + (2.5 - v) * (Ht - T - B) / 5;
   let g = `<svg viewBox="0 0 ${W} ${Ht}" role="img" aria-label="Model minus surveyed high-water mark at 12 USGS marks">`;
   g += `<rect x="${L0}" y="${y(1)}" width="${W - L0 - R0}" height="${y(-1) - y(1)}" fill="#2f6b4f" opacity=".09"/>`;
@@ -559,7 +563,7 @@ function initPlaces() {
       $('plBody').querySelectorAll('a[data-pid]').forEach(a => a.onclick = () => { sessionStorage.setItem('openProject', a.dataset.pid); });
       if (ylist.length) { const all = []; for (let y = 1978; y <= 2026; y++) all.push(y);
         new Chart($('plChart'), {type: 'bar', data: {labels: all, datasets: [{data: all.map(y => yrs[y] || 0), backgroundColor: all.map(y => y === 2021 ? '#a3361f' : '#b9c2ca'), borderWidth: 0}]},
-          options: {animation: false, maintainAspectRatio: false, plugins: {legend: {display: false}, tooltip: {callbacks: {label: c => `${c.parsed.y} claims`}}}, scales: {x: {grid: {display: false}, ticks: {maxTicksLimit: 9, font: {size: 11}}}, y: {beginAtZero: true, ticks: {precision: 0, font: {size: 11}}, grid: {color: '#eef1f4'}}}}}); }
+          options: {animation: false, maintainAspectRatio: false, plugins: {legend: {display: false}, tooltip: {callbacks: {label: c => `${c.parsed.y} claims`}}}, scales: {x: {grid: {display: false}, ticks: {maxTicksLimit: 9, font: {size: textPx(11)}}}, y: {beginAtZero: true, ticks: {precision: 0, font: {size: textPx(11)}}, grid: {color: '#eef1f4'}}}}}); }
     }
     window._openPlace = n => { if (byName[n]) profile(n); };
     window._checkPoint = (a, b, lab) => { if (isFinite(a) && isFinite(b)) { document.querySelector('input[name=plTheme][value=flood]').checked = true; theme(); map.setView([a, b], 15); checkPoint(a, b, lab); window.scrollTo(0, 0); } };
@@ -778,8 +782,8 @@ function drawRun() {
   Object.entries(x.dams).forEach(([k, d]) => ds.push({label: k.replace(/Dam$/, '').replace(/([a-z])([A-Z])/g, '$1 $2') + ' Dam outflow', data: d.q_t, borderColor: '#16a34a', borderDash: [4, 3], borderWidth: 1.3, pointRadius: 0}));
   chart = new Chart($('hyd'), {type: 'line', data: {labels: x.t.map(v => v.toFixed(1)), datasets: ds},
     options: {animation: false, maintainAspectRatio: false, interaction: {mode: 'index', intersect: false},
-      plugins: {legend: {labels: {boxWidth: 10, font: {size: 10}}}, tooltip: {callbacks: {label: c => `${c.dataset.label}: ${fmt(c.parsed.y)} cfs`}}},
-      scales: {x: {title: {display: true, text: 'hours', font: {size: 10}}, ticks: {maxTicksLimit: 8, font: {size: 10}}}, y: {title: {display: true, text: 'cfs', font: {size: 10}}, ticks: {font: {size: 10}}}}}});
+      plugins: {legend: {labels: {boxWidth: 10, font: {size: textPx(10)}}}, tooltip: {callbacks: {label: c => `${c.dataset.label}: ${fmt(c.parsed.y)} cfs`}}},
+      scales: {x: {title: {display: true, text: 'hours', font: {size: textPx(10)}}, ticks: {maxTicksLimit: 8, font: {size: textPx(10)}}}, y: {title: {display: true, text: 'cfs', font: {size: textPx(10)}}, ticks: {font: {size: textPx(10)}}}}}});
   $('tRun').innerHTML = `<tr><th>Boundary</th><th class="n">Peak (cfs)</th></tr>` + Object.entries(x.peak).map(([k, v]) => `<tr><td>${k.replace('_', ' ')}</td><td class="n">${fmt(v)}</td></tr>`).join('') +
     `<tr><td class="fine" colspan="2">Run time ${x.runtime} · volume error ${x.vol_err.toFixed(3)}%</td></tr>`;
 }

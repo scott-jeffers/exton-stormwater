@@ -29,7 +29,7 @@ else {
   style.textContent = `
 .terms-box { --color-ink: var(--fa-ink); --color-ink-2: var(--fa-river-d); --color-muted: var(--fa-ink2); --color-paper: var(--fa-card); --color-focus: var(--fa-river); --radius-pill: 10px; }
 .terms-box::backdrop { --color-ink: #13263a; }
-.terms-box { box-sizing: border-box; width: min(36rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); margin: auto; padding: clamp(1.25rem, 4vw, 2rem); padding-bottom: 0; overflow-y: auto; border: 1px solid var(--color-ink, CanvasText); background: var(--color-paper, Canvas); color: var(--color-ink, CanvasText); font: 400 16px/1.5 var(--fa-sans); }
+.terms-box { box-sizing: border-box; width: min(36rem, calc(100% - 2rem)); max-height: calc(100dvh / var(--k, 1) - 2rem); margin: auto; padding: clamp(1.25rem, 4vw, 2rem); padding-bottom: 0; overflow-y: auto; border: 1px solid var(--color-ink, CanvasText); background: var(--color-paper, Canvas); color: var(--color-ink, CanvasText); font: 400 16px/1.5 var(--fa-sans); }
 .terms-box::backdrop { background: var(--color-ink, black); opacity: 0.6; }
 .terms-box h2 { margin: 0; max-width: none; font-size: 1.5rem; line-height: 1.2; } .terms-box h2:focus { outline: none; }
 .terms-box ul { margin: 1rem 0; padding: 0 0 0 1.2em; list-style: disc; } .terms-box li { display: list-item; margin: 0.5rem 0 0; padding: 0; border: 0; } .terms-box p { margin: 0.75rem 0 0; max-width: none; }
