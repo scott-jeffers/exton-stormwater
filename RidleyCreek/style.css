@@ -1,0 +1,27 @@
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--fa-ink);font:400 max(16px,var(--t,0px))/1.5 var(--fa-sans);overflow-x:clip}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;z-index:2000;background:#fff;padding:8px}
+.draft{background:#fff0c2;padding:7px max(16px,3vw);font-weight:600;font-size:max(15px,var(--t,0px))}
+header,.tools,.notes{padding-inline:max(16px,3vw)}
+header{padding-block:18px 12px}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.1;margin:0 0 6px;letter-spacing:-.01em}
+header p{margin:0;max-width:70ch}
+.tools,#storms{display:flex;flex-wrap:wrap;gap:8px}.tools{padding-bottom:12px}
+.tools button{font:600 16px var(--fa-sans);min-height:44px;padding:0 16px;border:1.5px solid var(--fa-river);background:none;color:var(--fa-river);border-radius:6px;cursor:pointer}
+.tools button[aria-pressed=true]{background:var(--fa-river);color:#fff}
+.tools button:focus-visible,.notes a:focus-visible{outline:3px solid var(--fa-ink);outline-offset:2px}
+.view{position:relative}
+#map{height:min(68vh,760px);min-height:380px;background:#dededc;z-index:0}
+.leaflet-container{font:inherit}
+.read,.key{position:absolute;z-index:1;background:#fff;border-radius:6px;box-shadow:0 1px 5px #0005;padding:8px 12px;font-size:max(15px,var(--t,0px))}
+.read{top:10px;right:10px;max-width:min(250px,60vw)}
+.read b{display:block;font-size:19px;line-height:1.2}
+.key{bottom:12px;left:10px;font-size:max(13px,var(--t,0px))}
+.key div{display:flex}.key i{width:42px;height:11px;display:block}.key span{width:42px}
+.tag{white-space:nowrap;font:600 13px var(--fa-sans);color:#5b3d1c;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;transform:translate(-50%,-50%);width:max-content}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px 48px;padding-block:28px 48px;max-width:1500px}
+.notes section{min-width:0}
+h2{font-size:22px;line-height:1.2;margin:0 0 6px}
+.notes p{margin:0 0 10px;max-width:65ch}.notes a{color:var(--fa-river)}
+svg#flow{width:100%;height:230px;display:block}#flow text{fill:var(--fa-muted);font-size:max(13px,var(--t,0px))}
+ul{margin:0;padding-left:20px;max-width:65ch}li{margin-bottom:8px}

@@ -107,6 +107,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .atlas-stats{padding-top:48px;padding-bottom:88px}
 .big{font:700 44px/1.05 var(--serif)}.big small{font:500 16px var(--sans);color:var(--mist)}
 .atlas-stats p{margin:6px 0 0;font-size:15px;color:#dcecf4}
+.atlas-stats a{color:#fff}
 .models{display:grid;grid-template-columns:repeat(8,22px);gap:6px;margin-bottom:12px}
 .models i{height:22px;border-radius:4px;border:2px solid var(--wave)}
 .models i.done{background:#fff;border-color:#fff}.models i.built{background:var(--wave)}
