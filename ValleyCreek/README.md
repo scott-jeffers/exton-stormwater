@@ -3,7 +3,7 @@
 A static web page with no build step. Open `index.html` directly, or host the folder on any static web host. GitHub Pages serves it from the `main` branch.
 
 ## What it shows
-- **Rain:** what has fallen (NOAA MRMS), and the NWS forecast for the next 6 hr, 1 day, 3 days, 5 days and 7 days. Each total is compared to a NOAA Atlas 14 design storm ("about a 10-year storm"). The forecast map layer also offers 2 days.
+- **Rain:** what has fallen (USGS rain gauges), and the NWS forecast for the next 6 hr, 24 hr, 3 days and 7 days, counted from now. Each total is compared to a NOAA Atlas 14 design storm ("about a 10-year storm"). The forecast map layer also offers 2 days.
 - **Radar:** current radar and a 50-minute loop, both off by default.
 - **Alerts:** NWS warning areas.
 - **Gauges:**
