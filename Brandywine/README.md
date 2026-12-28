@@ -3,7 +3,7 @@
 A static web page with no build step. Open `index.html` directly, or host the folder on any static web host. GitHub Pages serves it from the `main` branch.
 
 ## What it shows
-- **Conditions:** NWS alerts, rain that has fallen (NOAA MRMS) and the NWS rain forecast compared with NOAA Atlas 14, and live readings at the five NWS flood-stage gauges.
+- **Conditions:** NWS alerts, rain that has fallen (USGS rain gauges) and the NWS rain forecast, counted from now, compared with NOAA Atlas 14, and live readings at the five NWS flood-stage gauges.
 - **Flood maps:** HEC-RAS peak depths for the 10-year 6-hr, 10-year 24-hr and 100-year 24-hr storms and the Ida 2021 replay, with flooded roads, over-topped crossings and buildings with water alongside. "Follow the NWS rain forecast" picks the closest modeled storm. Exports for SARTopo / CalTopo and a road-closure CSV.
 - **River gauges:** for Honey Brook, Coatesville, Modena, Downingtown and Chadds Ford, a map colored by the NWS stage at which each spot first gets wet (Action, Minor, Moderate, Major), a slider for any stage, NWS impact statements and the live and forecast readings.
 - **Hurricane Ida:** USGS high-water marks with field photos and the USGS mapped extent (loaded from the Flood Atlas folder).
