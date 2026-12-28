@@ -2,18 +2,6 @@
  {
   "when": "2026-11-30T22:41Z",
   "kind": "agenda posted",
-  "title": "2023-01-17 Stormwater Task Force Agenda — 2024-01-17",
-  "url": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_01172024-1261"
- },
- {
-  "when": "2026-11-30T22:41Z",
-  "kind": "agenda posted",
-  "title": "Columbia Cottage LD Plan — 2024-01-09",
-  "url": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_01092024-1258"
- },
- {
-  "when": "2026-11-30T22:41Z",
-  "kind": "agenda posted",
   "title": "PC Meeting Packet 1/9/24 — 2024-01-09",
   "url": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_01092024-1257"
  },
@@ -3016,5 +3004,19 @@
   "title": "Home",
   "url": "https://www.westwhiteland.org/1/Home",
   "id": 1
+ },
+ {
+  "when": "2026-12-28T20:08Z",
+  "kind": "page updated",
+  "title": "Yard Debris",
+  "url": "https://www.westwhiteland.org/190/Yard-Debris",
+  "id": 190
+ },
+ {
+  "when": "2026-12-28T20:08Z",
+  "kind": "page updated",
+  "title": "Finance",
+  "url": "https://www.westwhiteland.org/220/Finance",
+  "id": 220
  }
 ]
