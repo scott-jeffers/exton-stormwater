@@ -19,6 +19,7 @@
     {g: 'watch', id: 'valley-creek', name: 'Valley Creek Flood Watch', short: 'Valley Creek', sub: 'Exton and West Whiteland', href: 'ValleyCreek/', lids: ['DWNP1']},
     {g: 'watch', id: 'upper-providence', name: 'Upper Providence Flood Watch', short: 'Upper Providence', sub: 'Schuylkill and Perkiomen, Montgomery County', href: 'https://upper-providence.flood-atlas.com/Dashboard/', lids: ['PTNP1', 'GRAP1']},
     {g: 'atlas', id: 'atlas', name: 'Brandywine Flood Atlas', sub: 'Ida, five years on: models, claims and projects', href: 'Atlas/'},
+    {g: 'atlas', id: 'ridley-creek', name: 'Ridley Creek flood model', sub: 'Draft depths, 10-year and 100-year storms', href: 'RidleyCreek/'},
     {g: 'guide', id: 'west-whiteland', name: 'West Whiteland', sub: 'Township flooding and stormwater guide', href: 'WestWhiteland/'},
     {g: 'guide', id: 'morrisville', name: 'Rain Ready Morrisville', sub: 'Borough guide, Bucks County', href: 'Morrisville/'}
   ];

@@ -665,7 +665,7 @@ function initProgram() {
       if (!ms.length) return;
       list.insertAdjacentHTML('beforeend', `<h4>${ph.label} · ${ms.reduce((s, p) => s + p.sq_mi, 0).toFixed(0)} sq mi</h4>`);
       ms.forEach(p => list.insertAdjacentHTML('beforeend', `<div class="model" data-id="${p.model_id}"><span class="sw" style="background:${colorFor(p)}"></span><div>` +
-        `<div class="n">${p.model}<span class="tag">${p.sq_mi} sq mi</span>${p.status !== 'Planned' ? `<span class="tag" style="background:${colorFor(p)};color:#fff">${p.status}</span>` : ''}</div><div class="m">${p.towns}</div></div></div>`));
+        `<div class="n">${p.model}<span class="tag">${p.sq_mi} sq mi</span>${p.status !== 'Planned' ? `<span class="tag" style="background:${colorFor(p)};color:${p.phase > 1 ? '#13263a' : '#fff'}">${p.status}</span>` : ''}</div><div class="m">${p.towns}</div></div></div>`));
     });
     list.querySelectorAll('.model').forEach(el => el.onclick = () => select(el.dataset.id));
     function select(id) {
@@ -678,7 +678,7 @@ function initProgram() {
       d.innerHTML = `<h3>${p.model}</h3><div class="fine">${p.status} · ${p.phase === 0 ? 'done' : 'phase ' + p.phase}</div><p style="margin:6px 0">${p.notes}</p>` +
         `<table class="fine"><tr><td>Area</td><td><b>${p.sq_mi} sq mi</b></td></tr><tr><td>Inflow from</td><td>${p.inflow_from}</td></tr><tr><td>Drains to</td><td>${p.drains_to}</td></tr><tr><td>Towns</td><td>${p.towns}</td></tr><tr><td>Gauges</td><td>${p.usgs_gauges} USGS, ${p.noaa_forecast_points} NOAA forecast</td></tr></table>` +
         (['M01', 'M02', 'M03', 'M04', 'M05', 'M12'].includes(id) ? `<p style="margin:6px 0"><a href="#brandywine">See Brandywine results →</a></p>` : '') +
-        (p.dashboard ? `<p style="margin:6px 0"><a href="${p.dashboard}" target="_blank" rel="noopener">Open the flood dashboard ↗</a></p>` : '') +
+        (p.dashboard ? `<p style="margin:6px 0"><a href="${p.dashboard}" target="_blank" rel="noopener">${esc(p.dashboard_label || 'Open the flood dashboard')} ↗</a></p>` : '') +
         (rel.length ? `<div class="fine" style="margin-top:6px"><b>Related studies, plans &amp; RFPs</b></div>` + rel.map(it => `<div class="fine" style="margin:3px 0"><span class="chip" style="background:${STYPE[it.type]}">${it.type}</span><a href="#program" data-s="${it.id}">${esc(it.title)}</a></div>`).join('') : '');
       d.querySelectorAll('a[data-s]').forEach(a => a.onclick = e => { e.preventDefault(); openStudy(a.dataset.s); });
       if (isPhone()) window.scrollTo({top: 0, behavior: 'smooth'});

@@ -2,6 +2,10 @@
  "_how_to_edit": "Newest first. One line per change, written for a non-specialist.",
  "items": [
   [
+   "2026-12-28",
+   "Added a draft flood map for Ridley Creek above West Chester Pike, for the 10-year and 100-year storms. It is not calibrated yet."
+  ],
+  [
    "2026-12-24",
    "Changed the license: still free to use and share with credit, but commercial use now needs permission. Earlier versions, including the v0.9 model downloads, keep their old license."
   ],

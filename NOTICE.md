@@ -48,4 +48,6 @@ These licenses cover only the author's own work. Material from others keeps its 
 | Chester County open data (land use, impervious surfaces, buildings, roads, streams, storm sewers, municipal boundaries) | Land cover, losses, exposure, pipes | Chester County's terms of use |
 | DVRPC land use | Land cover | DVRPC's terms of use |
 | Brandywine Flood Study, Downingtown RFP and other reports | Comparison and context | © their authors. Linked, not redistributed |
+| PennDOT roads and bridges | Ridley Creek model: streets and culverts | PennDOT's terms of use |
+| Microsoft US Building Footprints | Ridley Creek map: building outlines | Open Database License (ODbL) 1.0 |
 | Esri basemaps; Leaflet; Chart.js | Web maps and charts | Their own licenses |

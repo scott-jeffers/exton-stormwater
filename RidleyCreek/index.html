@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ridley Creek flood model (draft) · Flood Atlas</title>
+<meta name="description" content="Draft flood depths for Ridley Creek above West Chester Pike in Chester County, Pennsylvania, for the 10-year and 100-year storms. Not calibrated.">
+<link rel="canonical" href="https://flood-atlas.com/RidleyCreek/">
+<link rel="icon" href="../shared/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../shared/apple-touch-icon.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="../shared/scale.js?v=20261225"></script>
+<link rel="stylesheet" href="../shared/atlas.css?v=20261225">
+<link rel="stylesheet" href="style.css?v=20261228">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<script src="../shared/shell.js?v=20261228" data-page="ridley-creek"></script>
+<div class="draft">Draft model, not calibrated. Don't use it for design, property, insurance or safety decisions.</div>
+<main id="main">
+<header><h1>Ridley Creek flood model</h1><p id="find">Loading the results…</p></header>
+<div class="tools"><span id="storms" role="group" aria-label="Storm"></span><button type="button" id="toall">Whole area</button></div>
+<div class="view"><div id="map" role="application" aria-label="Map of the highest water depth in each storm"></div>
+<div class="read" aria-live="polite" id="read">Click the map to read the water depth.</div>
+<div class="key">Highest water depth, feet<div id="cols"></div><div><span>0.25</span><span>0.5</span><span>1</span><span>2</span><span>4+</span></div></div></div>
+<div class="notes">
+<section><h2>Flow at West Chester Pike</h2><p id="fp"></p><svg id="flow" role="img" aria-label="Creek flow and hourly rain through the storm"></svg></section>
+<section><h2>What this draft can't tell you yet</h2><ul>
+<li>It probably reads high. Peak flows are about 40% (10-year) and 10% (100-year) above a rough estimate from the stream gauge at Media.</li>
+<li>Its 100-year water levels are typically 1.2 ft above FEMA's. They are within 2 ft at 14 of the 21 places compared.</li>
+<li>Most culvert sizes are assumed. Only 9 of the 49 have a bridge record, so flooding over roads is uncertain. Where a road crosses on a bridge, the map shows the water below it.</li>
+<li>Storm drains aren't in the model, so it can't show a backed-up street inlet or a flooded basement.</li>
+</ul></section>
+<section><h2>What is in it</h2><p>The model covers 13.9 square miles above West Chester Pike, split into 187,556 cells that follow the streams and streets. It was run in OpenSWMM 6.</p>
+<p>Ground heights come from USGS lidar, soils from the USDA survey, rain from NOAA Atlas 14, roads and bridges from PennDOT, and building outlines from Microsoft.</p>
+<p>This is a screening tool, not engineering work or an official flood map. Read the <a href="../license.html#terms">terms</a>, or see <a href="../Atlas/#status">which watersheds are modeled next</a>.</p></section>
+</div>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js?v=20261228"></script>
+</body>
+</html>

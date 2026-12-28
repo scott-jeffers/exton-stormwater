@@ -113,11 +113,12 @@
   },
   "M11": {
    "model": "Eastern creeks - Chester, Ridley, Crum, Darby",
-   "status": "Planned",
+   "status": "Part built, draft",
    "phase": 3,
    "towns": "West Chester, Malvern, Paoli, Berwyn",
-   "notes": "Headwaters only (creeks flow into Delaware County); West Chester borough sewers.",
-   "dashboard": "",
+   "notes": "Headwaters only (creeks flow into Delaware County); West Chester borough sewers. Ridley Creek above West Chester Pike is built (13.9 sq mi, 188k cells, in OpenSWMM) and run for the 10-year and 100-year storms, not yet calibrated. To do: Chester, Crum and Darby Creeks, storm sewers, Ida check.",
+   "dashboard": "https://flood-atlas.com/RidleyCreek/",
+   "dashboard_label": "Open the Ridley Creek flood map",
    "build_order": 11,
    "drains_to": "Leaves county (to Delaware County)",
    "inflow_from": "None (top of its watershed)"
