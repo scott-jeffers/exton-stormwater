@@ -47,7 +47,7 @@
         <h2 class="h">River gauges <span class="hint">NWS flood stages</span></h2>
         <div class="glist" id="nowGauges"><div class="muted">Loading gauges…</div></div>
 
-        <h2 class="h">Rain <button class="info" data-tip="Past rain is the average of nearby USGS rain gauges, which can miss snow. Forecast rain is counted from now, from the NWS local forecast at the center of the map area. Anything past its end, about 3 days out, comes from the NWS national rain map, so the 7-day total is approximate. The storm size compares the amount with NOAA Atlas 14 for this location." aria-label="About the rain numbers">i</button></h2>
+        <h2 class="h">Rain <button class="info" data-tip="Past rain is the average of nearby USGS rain gauges, which can miss snow. Forecast rain is counted from now, from the NWS local forecast at the center of the watershed. Anything past its end, about 3 days out, comes from the NWS national rain map, so the 7-day total is approximate. The storm size compares the amount with NOAA Atlas 14 for this location." aria-label="About the rain numbers">i</button></h2>
         <div class="rain">
           <div class="rain-col">
             <div class="rain-h">Fallen</div>
@@ -160,7 +160,7 @@
 
 <script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
 <script>window.SITE={"rainGauges": [{"id": "01480399", "name": "Wagontown"}, {"id": "01480617", "name": "Modena"}, {"id": "01480870", "name": "Downingtown"}, {"id": "01481000", "name": "Chadds Ford"}], layout:"simple",atlas:"../Atlas/",cams:{"usgs": [{"id": "PA_Brandywine_Creek_at_Chadds_Ford", "name": "Brandywine Creek at Chadds Ford", "short": "Chadds Ford", "lat": 39.86983, "lon": -75.59326}, {"id": "PA_East_Branch_Brandywine_Creek_below_Downingtown", "name": "East Branch Brandywine Creek below Downingtown", "short": "East Branch, Downingtown", "lat": 39.96872, "lon": -75.67327}, {"id": "PA_Beaver_Creek_Reservoir_Lower_Staff", "name": "Beaver Creek Reservoir Lower Staff", "short": "Beaver Creek dam", "lat": 40.02982, "lon": -75.78393}, {"id": "PA_Barneston_Reservoir", "name": "Barneston Reservoir", "short": "Barneston dam", "lat": 40.10176, "lon": -75.78997}, {"id": "DE_Brandywine_Creek_at_Wilmington", "name": "Brandywine Creek at Wilmington", "short": "Wilmington, DE", "lat": 39.7695, "lon": -75.57669}], "relay": "https://yugeweather.com/api/webcams", "lat": 40.0, "lon": -75.75, "radius": 30}};</script>
-<script src="data/model_layers.js"></script>
+<script src="data/model_layers.js?v=20261228"></script>
 <script src="data/scenarios/index.js?v=20261201d"></script>
 <script src="app.js?v=20261228"></script>
 </body>
