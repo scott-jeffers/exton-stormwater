@@ -7,7 +7,7 @@ const SITE = {
   extra: 'The communities covered here, their counties and those working for them have extra permission.',
   owners: 'Anthropocene Engineering, LLC or Scott Jeffers',
   terms: '../license.html#terms', license: '../license.html',   // from the folder this file is in
-  version: '2026-12-24',   // change this date only when the terms change: everyone is then asked again
+  version: '2026-12-29',   // change this date only when the terms change: everyone is then asked again
   key: 'terms-flood-atlas'
 };
 // The answer stays in this browser. The cookie lets one answer cover flood-atlas.com and its subdomains; storage backs it up. It holds only the date of the terms.
@@ -41,6 +41,7 @@ else {
   box.className = 'terms-box'; box.setAttribute('aria-labelledby', 'terms-title');
   box.innerHTML = `<h2 id="terms-title" tabindex="-1" autofocus>Before you use this site</h2>
 <ul><li><b>This is not engineering work or engineering advice.</b> ${SITE.notOfficial} Don’t use it for design, permitting, construction or decisions in an emergency.</li>
+<li><b>These maps are planning drafts, not a finding about any one property.</b> Do not use them to appraise a home, set or deny insurance or a loan, or set a price or rent. Homeowners and renters may use them to understand and reduce their own flood risk, and to ask for help. Nothing here changes what the law requires you to disclose.</li>
 <li><b>Free to use with credit,</b> but not for commercial use without written permission. ${SITE.extra}</li>
 <li><b>Everything is provided as is.</b> It may be incomplete, out of date or wrong. As far as the law allows, you agree not to hold ${SITE.owners} liable, or bring a claim against them, over anything on this site.</li></ul>
 <p><a href="${address(SITE.terms)}">Read the full terms</a> or <a href="${address(SITE.license)}">the license</a>. You don’t have to agree first.</p><div><button type="button">I agree</button></div>`;
