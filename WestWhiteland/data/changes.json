@@ -2,42 +2,6 @@
  {
   "when": "2026-11-30T22:41Z",
   "kind": "agenda posted",
-  "title": "PC Meeting Packet 1/9/24 — 2024-01-09",
-  "url": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_01092024-1257"
- },
- {
-  "when": "2026-11-30T22:41Z",
-  "kind": "agenda posted",
-  "title": "HC Packet 1/8/2024 — 2024-01-08",
-  "url": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_01082024-1259"
- },
- {
-  "when": "2026-11-30T22:41Z",
-  "kind": "agenda posted",
-  "title": "2024-01-03 PSC Meeting Agenda — 2024-01-03",
-  "url": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_01032024-1254"
- },
- {
-  "when": "2026-11-30T22:41Z",
-  "kind": "agenda posted",
-  "title": "2024-01-03 Board Of Auditors Reorganization Meeting — 2024-01-03",
-  "url": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_01032024-1253"
- },
- {
-  "when": "2026-11-30T22:41Z",
-  "kind": "agenda posted",
-  "title": "1430 Grove Ave Subdivision - Plan set prepared by JMR Engineering, LLC, dated October 3, 2023, most recently revised November 20, 2023 — 2024-01-02",
-  "url": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_01022024-1251"
- },
- {
-  "when": "2026-11-30T22:41Z",
-  "kind": "agenda posted",
-  "title": "2024-01-02 Meeting Packet — 2024-01-02",
-  "url": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_01022024-1255"
- },
- {
-  "when": "2026-11-30T22:41Z",
-  "kind": "agenda posted",
   "title": "Chic Studios Land Development - Plan set prepared by DLHowell, dated and revised June 20, 2023, most recently revised November 17, 2023 — 2024-01-02",
   "url": "https://www.westwhiteland.org/AgendaCenter/ViewFile/Agenda/_01022024-1252"
  },
@@ -3018,5 +2982,47 @@
   "title": "Finance",
   "url": "https://www.westwhiteland.org/220/Finance",
   "id": 220
+ },
+ {
+  "when": "2026-12-30T17:07Z",
+  "kind": "page updated",
+  "title": "Craft Fairs",
+  "url": "https://www.westwhiteland.org/334/Craft-Fairs",
+  "id": 334
+ },
+ {
+  "when": "2026-12-30T17:07Z",
+  "kind": "page updated",
+  "title": "Egg Hunt",
+  "url": "https://www.westwhiteland.org/333/Egg-Hunt",
+  "id": 333
+ },
+ {
+  "when": "2026-12-30T17:07Z",
+  "kind": "page updated",
+  "title": "Exton Park Community Day",
+  "url": "https://www.westwhiteland.org/318/Exton-Park-Community-Day",
+  "id": 318
+ },
+ {
+  "when": "2026-12-30T17:07Z",
+  "kind": "page updated",
+  "title": "Fall Fest",
+  "url": "https://www.westwhiteland.org/518/Fall-Fest",
+  "id": 518
+ },
+ {
+  "when": "2026-12-30T17:07Z",
+  "kind": "page updated",
+  "title": "Summer Concert Series",
+  "url": "https://www.westwhiteland.org/332/Summer-Concert-Series",
+  "id": 332
+ },
+ {
+  "when": "2026-12-30T17:07Z",
+  "kind": "page updated",
+  "title": "Tree Lighting",
+  "url": "https://www.westwhiteland.org/331/Tree-Lighting",
+  "id": 331
  }
 ]
