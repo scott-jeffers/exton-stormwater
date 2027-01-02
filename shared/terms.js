@@ -4,10 +4,10 @@
 const SITE = {
   place: 'Flood Atlas',
   notOfficial: 'It is not a government website.',
-  extra: 'The communities covered here, their counties and those working for them have extra permission.',
+  extra: 'The communities covered here and their counties have extra permission. Firms they hire do not.',
   owners: 'Anthropocene Engineering, LLC or Scott Jeffers',
   terms: '../license.html#terms', license: '../license.html',   // from the folder this file is in
-  version: '2026-12-29',   // change this date only when the terms change: everyone is then asked again
+  version: '2027-01-02',   // change this date only when the terms change: everyone is then asked again
   key: 'terms-flood-atlas'
 };
 // The answer stays in this browser. The cookie lets one answer cover flood-atlas.com and its subdomains; storage backs it up. It holds only the date of the terms.
